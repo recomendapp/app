@@ -411,7 +411,15 @@ jobs:
           if [ -n "$PREVIOUS_TAG" ]; then
             if git worktree add /tmp/previous-worktree "$PREVIOUS_TAG" --detach && install_previous_release; then
               curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | sh
-              if ! oasdiff breaking --fail-on ERR /tmp/previous-worktree/apps/api/.openapi/openapi.json /tmp/current-openapi.json; then
+              # `x-language`'s enum only documents the locales we ship: the API never
+              # rejects a value, it falls back to the closest one. Dropping a locale
+              # would otherwise count as a break on every route.
+              strip_language_enum() {
+                jq 'walk(if type == "object" and .name == "x-language" and .in == "header" then del(.schema.enum) else . end)' "$1" > "$2"
+              }
+              strip_language_enum /tmp/previous-worktree/apps/api/.openapi/openapi.json /tmp/previous-openapi.compared.json
+              strip_language_enum /tmp/current-openapi.json /tmp/current-openapi.compared.json
+              if ! oasdiff breaking --fail-on ERR /tmp/previous-openapi.compared.json /tmp/current-openapi.compared.json; then
                 SIGNAL_B=true
               fi
             else
