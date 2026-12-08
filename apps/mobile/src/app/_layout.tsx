@@ -11,6 +11,7 @@ import StatusBar from '../components/StatusBar';
 import { useIsomorphicLayoutEffect } from '../hooks/useIsomorphicLayoutEffect';
 import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
 import { Stack } from 'expo-router';
+import { sheetSafeAreaLayout } from '../lib/navigation/sheet-safe-area-layout';
 import { enableFreeze, enableScreens } from 'react-native-screens';
 import { useTheme } from '../providers/ThemeProvider';
 import { useAuth } from '../providers/AuthProvider';
@@ -49,7 +50,7 @@ const RootLayoutNav = () => {
   // while it is the active one, so the two cases cannot cross.
   const guardRedirect = activeRoute ?? '/';
   return (
-    <Stack screenOptions={defaultScreenOptions}>
+    <Stack screenOptions={defaultScreenOptions} screenLayout={sheetSafeAreaLayout}>
       {/* GUARD DESTINATIONS - `activeRoute` below is what sends a reader to
           one of these, never a push: a push would land the screen on top of
           whatever is on screen, and dismissing a modal from under a presented
