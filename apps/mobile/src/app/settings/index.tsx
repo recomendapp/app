@@ -61,7 +61,8 @@ const SettingsScreen = () => {
       toast.error(upperFirst(t('common.messages.error')), { description: errorMessage });
       await forceLogout();
     }
-  }, [logout, forceLogout, t, toast]);
+    router.dismissTo('/');
+  }, [logout, forceLogout, t, toast, router]);
   const handleLogoutButtonPress = useCallback(() => {
     Alert.alert(
       upperFirst(t('common.messages.are_u_sure')),

@@ -1,5 +1,5 @@
 import tw from '../../../lib/tw';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { clamp, upperFirst } from 'lodash';
 import { useTranslations } from 'use-intl';
 import { Text } from '../../ui/text';
@@ -8,7 +8,7 @@ import { useMemo } from 'react';
 import { CardPerson } from '../../cards/CardPerson';
 import { useQuery } from '@tanstack/react-query';
 import { tvSeriesCastingOptions } from '@libs/query-client';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../providers/ThemeProvider';
 
 interface TvSeriesWidgetCastProps extends React.ComponentPropsWithoutRef<typeof View> {
@@ -19,7 +19,7 @@ const TvSeriesWidgetCast = ({ tvSeriesId, style }: TvSeriesWidgetCastProps) => {
   const { theme } = useTheme();
   const t = useTranslations();
   const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth } = useSafeAreaFrame();
   const width = useMemo(
     () => clamp(screenWidth * 0.8 - (theme.spaces.horizontal * 2 + theme.spaces.md * 2), 400),
     [screenWidth, theme],

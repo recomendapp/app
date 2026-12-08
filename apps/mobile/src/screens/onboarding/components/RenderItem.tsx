@@ -1,4 +1,4 @@
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import React from 'react';
 import Animated, {
   Extrapolation,
@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { OnboardingData } from '../data';
 import tw from '../../../lib/tw';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { useTheme } from '../../../providers/ThemeProvider';
 
@@ -21,7 +21,7 @@ type Props = {
 const RenderItem = ({ index, x, item }: Props) => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
+  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useSafeAreaFrame();
 
   const circleAnimation = useAnimatedStyle(() => {
     const scale = interpolate(

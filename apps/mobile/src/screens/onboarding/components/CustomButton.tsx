@@ -1,24 +1,27 @@
-import { FlatList, StyleSheet, TouchableWithoutFeedback, useWindowDimensions } from 'react-native';
-import React from 'react';
+import { FlatList, StyleSheet, TouchableWithoutFeedback } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
+import React, { useEffect, useState } from 'react';
 import Animated, {
   AnimatedRef,
   SharedValue,
   interpolateColor,
-  useAnimatedProps,
   useAnimatedStyle,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { OnboardingData } from '../data';
-import { useNavigation, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useUIStore } from '../../../stores/useUIStore';
 import { useAuth } from '../../../providers/AuthProvider';
 import { useTranslations } from 'use-intl';
 import { upperFirst } from 'lodash';
 import tw from '../../../lib/tw';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useFonts } from 'expo-font';
 
-const AnimatedChevron = Animated.createAnimatedComponent(Ionicons);
+// A glyph in an Animated.Text: the icon component swaps its host view once its font loads,
+// which leaves animated props pointing at the old one.
+const CHEVRON = String.fromCodePoint(Number(Ionicons.glyphMap['chevron-forward']));
 
 type Props = {
   data: OnboardingData[];
@@ -28,14 +31,20 @@ type Props = {
 };
 
 const CustomButton = ({ data, flatListRef, flatListIndex, x }: Props) => {
-  const { user } = useAuth();
   const t = useTranslations();
+  const { user } = useAuth();
   const setHasOnboarded = useUIStore((state) => state.setHasOnboarded);
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const router = useRouter();
-  const navigation = useNavigation();
-  const routes = navigation.getState()?.routes;
-  const prevRoute = routes ? routes[routes.length - 2] : null;
+  const [isFinished, setIsFinished] = useState(false);
+  const [isIconFontLoaded] = useFonts(Ionicons.font);
+
+  // First launch: the guard only registers the app on the next render, so leave from an effect.
+  useEffect(() => {
+    if (!isFinished) return;
+    router.replace('/');
+    if (!user) router.push('/auth');
+  }, [isFinished, router, user]);
 
   const inputRange = data.map((_, i) => i * SCREEN_WIDTH);
   const bgColors = data.map((d) => d.backgroundColor);
@@ -79,10 +88,9 @@ const CustomButton = ({ data, flatListRef, flatListIndex, x }: Props) => {
 
     return { backgroundColor };
   });
-  const arrowIconAnimationProps = useAnimatedProps(() => {
-    const color = interpolateColor(x.value, inputRange, bgColors);
-    return { color };
-  });
+  const arrowIconAnimatedStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(x.value, inputRange, bgColors),
+  }));
 
   return (
     <TouchableWithoutFeedback
@@ -91,15 +99,8 @@ const CustomButton = ({ data, flatListRef, flatListIndex, x }: Props) => {
           flatListRef.current?.scrollToIndex({ index: flatListIndex.value + 1 });
         } else {
           setHasOnboarded(true);
-          if (router.canGoBack()) {
-            router.back();
-          } else {
-            router.replace({ pathname: '/(tabs)/(home)' });
-          }
-
-          if (!user && (!prevRoute || !prevRoute.name.includes('auth'))) {
-            router.push({ pathname: '/auth' });
-          }
+          if (router.canGoBack()) router.back();
+          else setIsFinished(true);
         }
       }}
     >
@@ -108,11 +109,17 @@ const CustomButton = ({ data, flatListRef, flatListIndex, x }: Props) => {
           {upperFirst(t('common.messages.get_started'))}
         </Animated.Text>
         <Animated.View style={[tw`absolute`, arrowAnimationStyle]}>
-          <AnimatedChevron
-            name="chevron-forward"
-            size={30}
-            animatedProps={arrowIconAnimationProps}
-          />
+          {isIconFontLoaded && (
+            <Animated.Text
+              allowFontScaling={false}
+              style={[
+                { fontFamily: Ionicons.getFontFamily(), fontSize: 30, lineHeight: 30 },
+                arrowIconAnimatedStyle,
+              ]}
+            >
+              {CHEVRON}
+            </Animated.Text>
+          )}
         </Animated.View>
       </Animated.View>
     </TouchableWithoutFeedback>

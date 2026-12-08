@@ -3,7 +3,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslations } from 'use-intl';
 import { upperFirst } from 'lodash';
 import { useAuth } from '../../../../../providers/AuthProvider';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import tw from '../../../../../lib/tw';
 import { useActionSheet } from '@expo/react-native-action-sheet';
 import { LegendList } from '@legendapp/list/react-native';
@@ -16,7 +16,7 @@ import { tvSeriesOptions, tvSeriesPlaylistsInfiniteOptions } from '@libs/query-c
 import { PlaylistWithOwner } from '@libs/api-js';
 import { CardError } from '../../../../../components/cards/CardError';
 import { CardEmpty } from '../../../../../components/cards/CardEmpty';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isIOS } from '../../../../../platform/detection';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useTheme } from '../../../../../providers/ThemeProvider';
@@ -29,7 +29,7 @@ interface sortBy {
 const TvSeriesPlaylists = () => {
   const t = useTranslations();
   const router = useRouter();
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const { user } = useAuth();
   const { tv_series_id } = useLocalSearchParams<{ tv_series_id: string }>();
   const { id: seriesId } = getIdFromSlug(tv_series_id);

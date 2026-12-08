@@ -5,7 +5,7 @@ import tw from '../../lib/tw';
 import { useTheme } from '../../providers/ThemeProvider';
 import { Href, Link, Stack } from 'expo-router';
 import { upperFirst } from 'lodash';
-import { ScrollView, useWindowDimensions } from 'react-native';
+import { ScrollView } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useTranslations } from 'use-intl';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,7 +16,7 @@ import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useMemo, useState } from 'react';
 import { LoopCarousel } from '../../components/ui/LoopCarousel';
 import { Image } from 'expo-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { uiBackgroundsOptions } from '../../api/ui/uiOptions';
 import { useModalHeaderOptions } from '../../hooks/useModalHeaderOptions';
@@ -30,7 +30,7 @@ const AuthHeader = ({
   const { colors, theme } = useTheme();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
-  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
+  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useSafeAreaFrame();
   const bgColor = useMemo(() => Color(colors.background).rgb().object(), [colors.background]);
   const { data } = useQuery(uiBackgroundsOptions());
   return (

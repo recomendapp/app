@@ -1,5 +1,5 @@
 import tw from '../../../lib/tw';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { clamp, upperFirst } from 'lodash';
 import { Href, Link } from 'expo-router';
 import { useTheme } from '../../../providers/ThemeProvider';
@@ -12,7 +12,7 @@ import { useMemo } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { personTvSeriesInfiniteOptions } from '@libs/query-client';
 import { PersonTvSeries } from '@libs/api-js';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface PersonWidgetTvSeriesProps extends React.ComponentPropsWithoutRef<typeof View> {
   personId: number;
@@ -23,7 +23,7 @@ const PersonWidgetTvSeries = ({ personId, url, style }: PersonWidgetTvSeriesProp
   const { colors, theme } = useTheme();
   const t = useTranslations();
   const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth } = useSafeAreaFrame();
   const width = useMemo(
     () => clamp(screenWidth - (theme.spaces.horizontal * 2 + theme.spaces.md * 2), 400),
     [screenWidth, theme],

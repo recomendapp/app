@@ -1,6 +1,6 @@
 import { Link, useLocalSearchParams } from 'expo-router';
 import { lowerCase, upperFirst } from 'lodash';
-import { ScrollView, Pressable, useWindowDimensions, View, ViewProps } from 'react-native';
+import { ScrollView, Pressable, View, ViewProps } from 'react-native';
 import tw from '../../../../../lib/tw';
 import { useTheme } from '../../../../../providers/ThemeProvider';
 import {
@@ -31,7 +31,7 @@ import TvSeriesWidgetCast from '../../../../../components/screens/tv-series/TvSe
 import { useQuery } from '@tanstack/react-query';
 import { tvSeriesCastingOptions, tvSeriesOptions } from '@libs/query-client';
 import { TvSeries, TvSeriesTrailer } from '@libs/api-js';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ButtonUserBookmark } from '../../../../../components/buttons/ButtonUserBookmark';
 import { ButtonPlaylistAdd } from '../../../../../components/buttons/ButtonPlaylistAdd';
 import ButtonUserRecoSend from '../../../../../components/buttons/ButtonUserRecoSend';
@@ -278,7 +278,7 @@ const TvSeriesTrailers = ({ tvSeries }: { tvSeries: TvSeries }) => {
   const t = useTranslations();
   const insets = useSafeAreaInsets();
   // UI
-  const { width } = useWindowDimensions();
+  const { width } = useSafeAreaFrame();
   const playerWidth = width - theme.spaces.horizontal * 2;
   const playerHeight = (playerWidth * 9) / 16;
   // States

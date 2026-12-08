@@ -1,4 +1,4 @@
-import React, { useImperativeHandle, forwardRef } from 'react';
+import React, { useImperativeHandle, forwardRef, useState } from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -57,13 +57,13 @@ export const FloatingBar = forwardRef<FloatingBarRef, FloatingBarProps>(
     const { colors, isLiquidGlassAvailable, theme } = useTheme();
 
     const shouldAnimateOnMount = initialVisible && initialAnimation;
-    const isVisible = useSharedValue(initialVisible);
+    const [isVisible, setIsVisible] = useState(initialVisible);
     const scale = useSharedValue(shouldAnimateOnMount ? 0.8 : initialVisible ? 1 : 0.8);
     const translateY = useSharedValue(shouldAnimateOnMount ? 100 : initialVisible ? 0 : 100);
     const opacity = useSharedValue(shouldAnimateOnMount ? 0 : initialVisible ? 1 : 0);
 
     const show = () => {
-      isVisible.value = true;
+      setIsVisible(true);
 
       scale.value = withSpring(1, {
         damping: 12,
@@ -78,15 +78,13 @@ export const FloatingBar = forwardRef<FloatingBarRef, FloatingBarProps>(
     const hide = () => {
       scale.value = withTiming(0.8, { duration: animationDuration });
       translateY.value = withTiming(100, { duration: animationDuration });
-      opacity.value = withTiming(0, { duration: animationDuration }, () => {
-        scheduleOnRN(() => {
-          isVisible.value = false;
-        });
+      opacity.value = withTiming(0, { duration: animationDuration }, (finished) => {
+        if (finished) scheduleOnRN(setIsVisible, false);
       });
     };
 
     const toggle = () => {
-      if (isVisible.value) {
+      if (isVisible) {
         hide();
       } else {
         show();
@@ -108,7 +106,6 @@ export const FloatingBar = forwardRef<FloatingBarRef, FloatingBarProps>(
     const animatedStyle = useAnimatedStyle(() => {
       return {
         transform: [{ translateY: translateY.value }, { scale: scale.value }],
-        pointerEvents: isVisible.value ? 'auto' : 'none',
       };
     });
 
@@ -127,7 +124,8 @@ export const FloatingBar = forwardRef<FloatingBarRef, FloatingBarProps>(
           containerStyle,
           animatedStyle,
         ]}
-        pointerEvents="none"
+        // box-none: the row spans the screen width, but only the pill itself takes touches.
+        pointerEvents={isVisible ? 'box-none' : 'none'}
       >
         <GlassView
           onLayout={(e) => {

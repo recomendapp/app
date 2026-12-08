@@ -5,20 +5,20 @@ import useCollectionStaticRoutes, {
 import { useAuth } from '../../../../../providers/AuthProvider';
 import tw from '../../../../../lib/tw';
 import { Link } from 'expo-router';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { LegendList } from '@legendapp/list/react-native';
 import { Text } from '../../../../../components/ui/text';
 import { useCallback, useMemo } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { userPlaylistsInfiniteOptions } from '@libs/query-client';
 import { Playlist } from '@libs/api-js';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../../../providers/ThemeProvider';
 
 const CollectionScreen = () => {
   const { theme } = useTheme();
   const { user } = useAuth();
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
   const staticRoutes = useCollectionStaticRoutes();
   const {

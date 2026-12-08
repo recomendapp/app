@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { Stack, useRouter } from 'expo-router';
+import { ScrollView } from 'react-native';
 import tw from '../../../lib/tw';
 import { useTheme } from '../../../providers/ThemeProvider';
 import { Input } from '../../../components/ui/Input';
@@ -20,8 +21,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { authClient } from '../../../lib/auth/client';
 import { useModalHeaderOptions } from '../../../hooks/useModalHeaderOptions';
 import { useConfirmLeave } from '../../../hooks/useConfirmLeave';
-import { isAndroid, isIpad } from '../../../platform/detection';
-import { useHeaderHeight } from 'expo-router/react-navigation';
+import { isAndroid, isIOS, isIpad } from '../../../platform/detection';
 const RESEND_COOLDOWN_SECONDS = 30;
 
 const LoginOtpScreen = () => {
@@ -31,7 +31,6 @@ const LoginOtpScreen = () => {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const t = useTranslations();
-  const navigationHeaderHeight = useHeaderHeight();
   const [isLoading, setIsLoading] = useState(false);
   const modalHeaderOptions = useModalHeaderOptions({ forceCross: true });
   // iPhone sheets already clear the home indicator on their own, iPad sheets
@@ -186,10 +185,14 @@ const LoginOtpScreen = () => {
           </View>
         </View>
       )}
-      <View
-        style={{
+      <ScrollView
+        automaticallyAdjustKeyboardInsets={isIOS}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+        contentContainerStyle={{
           gap: theme.spaces.md,
-          paddingTop: navigationHeaderHeight + theme.spaces.vertical,
+          paddingTop: theme.spaces.vertical,
           paddingLeft: insets.left + theme.spaces.horizontal,
           paddingRight: insets.right + theme.spaces.horizontal,
           paddingBottom: bottomInset + theme.spaces.vertical,
@@ -207,6 +210,8 @@ const LoginOtpScreen = () => {
                   control={form.control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
+                      returnKeyType="go"
+                      onSubmitEditing={() => void form.handleSubmit(handleSubmit)()}
                       icon={Icons.Mail}
                       nativeID="email"
                       placeholder={t('common.form.email.placeholder')}
@@ -261,7 +266,7 @@ const LoginOtpScreen = () => {
             </View>
           </>
         )}
-      </View>
+      </ScrollView>
     </>
   );
 };

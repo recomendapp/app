@@ -8,14 +8,14 @@ import {
 } from '../../../../../../components/screens/user/profile/ProfileTabsProvider';
 import { upperFirst } from 'lodash';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { CardMovie } from '../../../../../../components/cards/CardMovie';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { userMovieLogsInfiniteOptions } from '@libs/query-client';
 import { CardError } from '../../../../../../components/cards/CardError';
 import { CardEmpty } from '../../../../../../components/cards/CardEmpty';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isAndroid } from '../../../../../../platform/detection';
 import { useTheme } from '../../../../../../providers/ThemeProvider';
 
@@ -27,7 +27,7 @@ interface sortBy {
 const UserCollectionMovieScreen = () => {
   const t = useTranslations();
   const { profile } = useProfileTabs();
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   // States

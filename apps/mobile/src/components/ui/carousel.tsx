@@ -1,12 +1,6 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Pressable,
-  StyleProp,
-  StyleSheet,
-  View,
-  ViewStyle,
-  useWindowDimensions,
-} from 'react-native';
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -101,7 +95,7 @@ export function Carousel<T>({
   style,
   contentStyle,
 }: CarouselProps<T>) {
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth } = useSafeAreaFrame();
   const width = widthProp ?? screenWidth;
   const count = data.length;
   const reducedMotion = useReducedMotion();

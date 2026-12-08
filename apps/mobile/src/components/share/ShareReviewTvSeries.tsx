@@ -29,7 +29,8 @@ import { CircleIcon } from 'lucide-react-native';
 import { cropImageRatio } from '../../utils/imageManipulator';
 import { router } from 'expo-router';
 import { ScaledCapture } from '../ui/ScaledCapture';
-import { LayoutChangeEvent, useWindowDimensions } from 'react-native';
+import { LayoutChangeEvent } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import { clamp, upperFirst } from 'lodash';
 import { useImagePalette } from '../../hooks/useImagePalette';
 import Color from 'color';
@@ -319,7 +320,7 @@ const BackdropImageSelector = ({
 export const ShareReviewTvSeries = forwardRef<ShareViewRef, ShareReviewTvSeriesProps>(
   ({ tvSeries, review, author, rating, variant = 'default', isPremium, ...props }, ref) => {
     const viewShotRef = useRef<ViewShotRef>(null);
-    const { height: screenHeight } = useWindowDimensions();
+    const { height: screenHeight } = useSafeAreaFrame();
     const { colors, theme } = useTheme();
     const t = useTranslations();
     const hasRating = typeof rating === 'number' && rating !== null;

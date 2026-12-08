@@ -28,7 +28,6 @@ import { UseQueryResult } from '@tanstack/react-query';
 import { CollectionItem } from './CollectionItem';
 import { ImageType } from '../utils/ImageWithFallback';
 import { LegendListRenderItemProps } from '@legendapp/list/react-native';
-import { useWindowDimensions } from 'react-native';
 import { useReanimatedHeaderHeight } from 'react-native-screens/reanimated';
 import CollectionToolbar, { CollectionToolbarItem } from './CollectionToolbar';
 import BottomSheetSort from '../bottom-sheets/sheets/BottomSheetSort';
@@ -36,7 +35,7 @@ import useBottomSheetStore from '../../stores/useBottomSheetStore';
 import { ViewType } from '@libs/api-js';
 import { CardError } from '../cards/CardError';
 import { CardEmpty } from '../cards/CardEmpty';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isIOS } from '../../platform/detection';
 import { useTheme } from '../../providers/ThemeProvider';
 
@@ -145,7 +144,7 @@ const CollectionScreen = <T extends Record<string, any>>({
   const navigationHeaderHeight = useReanimatedHeaderHeight();
   const t = useTranslations();
   const openSheet = useBottomSheetStore((state) => state.openSheet);
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const { data, isLoading, isRefetching, refetch, isError } = queryData;
 
   // Shared Values
