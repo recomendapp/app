@@ -324,6 +324,12 @@ const SignupScreen = () => {
     }
   }, [formGetValues, startResendCooldown, toast, t]);
 
+  const isNextDisabled =
+    currentStep === STEPS.USERNAME && (isUsernameChecking || isUsernameAvailable === false);
+  const handleKeyboardNext = useCallback(() => {
+    if (!isNextDisabled && !isLoading) void handleNext();
+  }, [isNextDisabled, isLoading, handleNext]);
+
   useConfirmLeave({
     enabled: currentStep !== STEPS.EMAIL_VERIFICATION && form.formState.isDirty,
     title: upperFirst(t('common.messages.are_u_sure')),
@@ -364,9 +370,7 @@ const SignupScreen = () => {
         onBack={handleBack}
         canGoBack={currentStep > STEPS.EMAIL && currentStep < STEPS.EMAIL_VERIFICATION}
         isLoading={isLoading}
-        isNextDisabled={
-          currentStep === STEPS.USERNAME && (isUsernameChecking || isUsernameAvailable === false)
-        }
+        isNextDisabled={isNextDisabled}
         nextLabel={
           currentStep === STEPS.EMAIL_VERIFICATION
             ? t('common.messages.finish')
@@ -391,6 +395,9 @@ const SignupScreen = () => {
                       control={form.control}
                       render={({ field: { onChange, onBlur, value } }) => (
                         <Input
+                          returnKeyType="next"
+                          submitBehavior="submit"
+                          onSubmitEditing={handleKeyboardNext}
                           icon={Icons.Mail}
                           placeholder={t('common.form.email.placeholder')}
                           autoFocus
@@ -441,6 +448,9 @@ const SignupScreen = () => {
                       control={form.control}
                       render={({ field: { onChange, onBlur, value } }) => (
                         <Input
+                          returnKeyType="next"
+                          submitBehavior="submit"
+                          onSubmitEditing={handleKeyboardNext}
                           icon={Icons.User}
                           placeholder={t('common.form.username.placeholder')}
                           autoFocus
@@ -494,6 +504,9 @@ const SignupScreen = () => {
                       control={form.control}
                       render={({ field: { onChange, onBlur, value } }) => (
                         <Input
+                          returnKeyType="next"
+                          submitBehavior="submit"
+                          onSubmitEditing={handleKeyboardNext}
                           // The username stands in as the placeholder because it
                           // is also what an empty field falls back to.
                           placeholder={username || t('common.form.full_name.placeholder')}
@@ -521,6 +534,9 @@ const SignupScreen = () => {
                       control={form.control}
                       render={({ field: { onChange, onBlur, value } }) => (
                         <Input
+                          returnKeyType="next"
+                          submitBehavior="submit"
+                          onSubmitEditing={handleKeyboardNext}
                           label={null}
                           placeholder={t('common.form.password.placeholder')}
                           autoFocus
@@ -550,6 +566,8 @@ const SignupScreen = () => {
                       control={form.control}
                       render={({ field: { onChange, onBlur, value } }) => (
                         <Input
+                          returnKeyType="go"
+                          onSubmitEditing={handleKeyboardNext}
                           label={null}
                           placeholder={t('common.form.password.confirm.placeholder')}
                           autoFocus
