@@ -1,6 +1,6 @@
 import { FlatList, StyleSheet, TouchableWithoutFeedback } from 'react-native';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Animated, {
   AnimatedRef,
   SharedValue,
@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { OnboardingData } from '../data';
-import { useNavigation, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useUIStore } from '../../../stores/useUIStore';
 import { useAuth } from '../../../providers/AuthProvider';
 import { useTranslations } from 'use-intl';
@@ -29,14 +29,19 @@ type Props = {
 };
 
 const CustomButton = ({ data, flatListRef, flatListIndex, x }: Props) => {
-  const { user } = useAuth();
   const t = useTranslations();
+  const { user } = useAuth();
   const setHasOnboarded = useUIStore((state) => state.setHasOnboarded);
   const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const router = useRouter();
-  const navigation = useNavigation();
-  const routes = navigation.getState()?.routes;
-  const prevRoute = routes ? routes[routes.length - 2] : null;
+  const [isFinished, setIsFinished] = useState(false);
+
+  // First launch: the guard only registers the app on the next render, so leave from an effect.
+  useEffect(() => {
+    if (!isFinished) return;
+    router.replace('/');
+    if (!user) router.push('/auth');
+  }, [isFinished, router, user]);
 
   const inputRange = data.map((_, i) => i * SCREEN_WIDTH);
   const bgColors = data.map((d) => d.backgroundColor);
@@ -92,15 +97,8 @@ const CustomButton = ({ data, flatListRef, flatListIndex, x }: Props) => {
           flatListRef.current?.scrollToIndex({ index: flatListIndex.value + 1 });
         } else {
           setHasOnboarded(true);
-          if (router.canGoBack()) {
-            router.back();
-          } else {
-            router.replace({ pathname: '/(tabs)/(home)' });
-          }
-
-          if (!user && (!prevRoute || !prevRoute.name.includes('auth'))) {
-            router.push({ pathname: '/auth' });
-          }
+          if (router.canGoBack()) router.back();
+          else setIsFinished(true);
         }
       }}
     >
