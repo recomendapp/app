@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Stack, useRouter } from 'expo-router';
+import { ScrollView } from 'react-native';
 import tw from '../../lib/tw';
 import { useTheme } from '../../providers/ThemeProvider';
 import { Input } from '../../components/ui/Input';
@@ -19,7 +20,7 @@ import { authClient } from '../../lib/auth/client';
 import { makeRedirectUri } from 'expo-auth-session';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useModalHeaderOptions } from '../../hooks/useModalHeaderOptions';
-import { isAndroid, isIpad } from '../../platform/detection';
+import { isAndroid, isIOS, isIpad } from '../../platform/detection';
 
 enum STEPS {
   EMAIL = 1,
@@ -129,8 +130,12 @@ const ForgotPasswordScreen = () => {
           </View>
         </View>
       )}
-      <View
-        style={{
+      <ScrollView
+        automaticallyAdjustKeyboardInsets={isIOS}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+        contentContainerStyle={{
           gap: theme.spaces.md,
           paddingTop: navigationHeaderHeight + theme.spaces.vertical,
           paddingLeft: insets.left + theme.spaces.horizontal,
@@ -149,6 +154,8 @@ const ForgotPasswordScreen = () => {
                 control={form.control}
                 render={({ field: { onChange, onBlur, value } }) => (
                   <Input
+                    returnKeyType="go"
+                    onSubmitEditing={() => void form.handleSubmit(handleSubmit)()}
                     icon={Icons.Mail}
                     placeholder={t('pages.auth.forgot_password.form.email.placeholder')}
                     autoFocus
@@ -191,7 +198,7 @@ const ForgotPasswordScreen = () => {
             </Button>
           </>
         )}
-      </View>
+      </ScrollView>
     </>
   );
 };

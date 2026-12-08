@@ -3,6 +3,7 @@ import { Icons } from '../../constants/Icons';
 import tw from '../../lib/tw';
 import { useCallback, useMemo, useState } from 'react';
 import { Redirect, useLocalSearchParams, useRouter, Stack } from 'expo-router';
+import { ScrollView } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { useToast } from '../../components/Toast';
 import { logger } from '../../logger';
@@ -19,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useModalHeaderOptions } from '../../hooks/useModalHeaderOptions';
 import { useConfirmLeave } from '../../hooks/useConfirmLeave';
-import { isAndroid, isIpad } from '../../platform/detection';
+import { isAndroid, isIOS, isIpad } from '../../platform/detection';
 import { USER_RULES } from '@libs/rules';
 
 enum STEPS {
@@ -165,8 +166,12 @@ const AuthResetPasswordScreen = () => {
           </View>
         </View>
       )}
-      <View
-        style={{
+      <ScrollView
+        automaticallyAdjustKeyboardInsets={isIOS}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+        contentContainerStyle={{
           gap: theme.spaces.md,
           paddingTop: navigationHeaderHeight + theme.spaces.vertical,
           paddingLeft: insets.left + theme.spaces.horizontal,
@@ -184,8 +189,12 @@ const AuthResetPasswordScreen = () => {
                 <Controller
                   name="newPassword"
                   control={form.control}
-                  render={({ field: { onChange, onBlur, value } }) => (
+                  render={({ field: { ref, onChange, onBlur, value } }) => (
                     <Input
+                      ref={ref}
+                      returnKeyType="next"
+                      submitBehavior="submit"
+                      onSubmitEditing={() => form.setFocus('confirmPassword')}
                       label={null}
                       placeholder={t('pages.settings.security.new_password.placeholder')}
                       autoFocus
@@ -209,8 +218,11 @@ const AuthResetPasswordScreen = () => {
                 <Controller
                   name="confirmPassword"
                   control={form.control}
-                  render={({ field: { onChange, onBlur, value } }) => (
+                  render={({ field: { ref, onChange, onBlur, value } }) => (
                     <Input
+                      ref={ref}
+                      returnKeyType="go"
+                      onSubmitEditing={() => void form.handleSubmit(handleSubmit)()}
                       label={null}
                       placeholder={t('pages.settings.security.confirm_password.placeholder')}
                       nativeID="confirm-password"
@@ -248,7 +260,7 @@ const AuthResetPasswordScreen = () => {
             </Button>
           </>
         )}
-      </View>
+      </ScrollView>
     </>
   );
 };

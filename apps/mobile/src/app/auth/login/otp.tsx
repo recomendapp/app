@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { Stack, useRouter } from 'expo-router';
+import { ScrollView } from 'react-native';
 import tw from '../../../lib/tw';
 import { useTheme } from '../../../providers/ThemeProvider';
 import { Input } from '../../../components/ui/Input';
@@ -20,7 +21,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { authClient } from '../../../lib/auth/client';
 import { useModalHeaderOptions } from '../../../hooks/useModalHeaderOptions';
 import { useConfirmLeave } from '../../../hooks/useConfirmLeave';
-import { isAndroid, isIpad } from '../../../platform/detection';
+import { isAndroid, isIOS, isIpad } from '../../../platform/detection';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 const RESEND_COOLDOWN_SECONDS = 30;
 
@@ -186,8 +187,12 @@ const LoginOtpScreen = () => {
           </View>
         </View>
       )}
-      <View
-        style={{
+      <ScrollView
+        automaticallyAdjustKeyboardInsets={isIOS}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+        contentContainerStyle={{
           gap: theme.spaces.md,
           paddingTop: navigationHeaderHeight + theme.spaces.vertical,
           paddingLeft: insets.left + theme.spaces.horizontal,
@@ -207,6 +212,8 @@ const LoginOtpScreen = () => {
                   control={form.control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
+                      returnKeyType="go"
+                      onSubmitEditing={() => void form.handleSubmit(handleSubmit)()}
                       icon={Icons.Mail}
                       nativeID="email"
                       placeholder={t('common.form.email.placeholder')}
@@ -261,7 +268,7 @@ const LoginOtpScreen = () => {
             </View>
           </>
         )}
-      </View>
+      </ScrollView>
     </>
   );
 };
