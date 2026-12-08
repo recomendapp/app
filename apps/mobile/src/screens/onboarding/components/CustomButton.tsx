@@ -1,4 +1,5 @@
-import { FlatList, StyleSheet, TouchableWithoutFeedback, useWindowDimensions } from 'react-native';
+import { FlatList, StyleSheet, TouchableWithoutFeedback } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import React from 'react';
 import Animated, {
   AnimatedRef,
@@ -31,7 +32,7 @@ const CustomButton = ({ data, flatListRef, flatListIndex, x }: Props) => {
   const { user } = useAuth();
   const t = useTranslations();
   const setHasOnboarded = useUIStore((state) => state.setHasOnboarded);
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const router = useRouter();
   const navigation = useNavigation();
   const routes = navigation.getState()?.routes;

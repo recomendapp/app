@@ -1,6 +1,6 @@
 import { Link, useLocalSearchParams } from 'expo-router';
 import { lowerCase, upperFirst } from 'lodash';
-import { Pressable, ScrollView, useWindowDimensions, ViewProps } from 'react-native';
+import { Pressable, ScrollView, ViewProps } from 'react-native';
 import tw from '../../../../../lib/tw';
 import { useTheme } from '../../../../../providers/ThemeProvider';
 import {
@@ -31,7 +31,7 @@ import MovieWidgetCast from '../../../../../components/screens/film/MovieWidgetC
 import { useQuery } from '@tanstack/react-query';
 import { movieCastingOptions, movieOptions } from '@libs/query-client';
 import { Movie, MovieTrailer } from '@libs/api-js';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ButtonUserBookmark } from '../../../../../components/buttons/ButtonUserBookmark';
 import { ButtonPlaylistAdd } from '../../../../../components/buttons/ButtonPlaylistAdd';
 import ButtonUserRecoSend from '../../../../../components/buttons/ButtonUserRecoSend';
@@ -258,7 +258,7 @@ const FilmTrailers = ({ movie }: { movie: Movie }) => {
   const t = useTranslations();
   const insets = useSafeAreaInsets();
   // UI
-  const { width } = useWindowDimensions();
+  const { width } = useSafeAreaFrame();
   const playerWidth = width - theme.spaces.horizontal * 2;
   const playerHeight = (playerWidth * 9) / 16;
   // States

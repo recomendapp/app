@@ -8,7 +8,7 @@ import {
   MapRef,
   PressEventWithFeatures,
 } from '@maplibre/maplibre-react-native';
-import { NativeSyntheticEvent, useWindowDimensions } from 'react-native';
+import { NativeSyntheticEvent } from 'react-native';
 import styleJSON from '../../assets/map/style.json';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -27,7 +27,7 @@ import {
 import { withModalProvider } from '../../components/utils/withModalProvider';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useExploreStore } from '../../stores/useExploreStore';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { useUIStore } from '../../stores/useUIStore';
 
@@ -42,7 +42,7 @@ const ExploreScreen = () => {
   const insets = useSafeAreaInsets();
 
   const headerHeight = useHeaderHeight();
-  const { height: screenHeight } = useWindowDimensions();
+  const { height: screenHeight } = useSafeAreaFrame();
 
   // REFs
   const mapRef = useRef<MapRef>(null);

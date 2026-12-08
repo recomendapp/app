@@ -1,7 +1,7 @@
 import { CardPlaylist } from '../../cards/CardPlaylist';
 import { useTheme } from '../../../providers/ThemeProvider';
 import tw from '../../../lib/tw';
-import { StyleProp, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { StyleProp, View, ViewStyle } from 'react-native';
 import { LegendList, LegendListRef } from '@legendapp/list/react-native';
 import { useCallback, useMemo, useRef } from 'react';
 import { useScrollToTop } from 'expo-router/react-navigation';
@@ -12,7 +12,7 @@ import { useTranslations } from 'use-intl';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { playlistFeaturedInfiniteOptions } from '@libs/query-client';
 import { PlaylistWithOwner } from '@libs/api-js';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 
 interface FeaturedPlaylistsProps {
@@ -21,7 +21,7 @@ interface FeaturedPlaylistsProps {
 
 const FeaturedPlaylists = ({ contentContainerStyle }: FeaturedPlaylistsProps) => {
   const t = useTranslations();
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const { colors, theme } = useTheme();
   const insets = useSafeAreaInsets();
   const { isVisible: keyboardVisible, height: keyboardHeight } = useKeyboardState((state) => state);

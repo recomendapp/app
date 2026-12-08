@@ -22,7 +22,7 @@ import { CaptureResult, ShareViewRef } from './type';
 import { LucideIcon } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { ScaledCapture } from '../ui/ScaledCapture';
-import { useWindowDimensions } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import { clamp } from 'lodash';
 import { useImagePalette } from '../../hooks/useImagePalette';
 import Color from 'color';
@@ -219,7 +219,7 @@ const ColorSelector = ({
 export const SharePlaylist = forwardRef<ShareViewRef, SharePlaylistProps>(
   ({ playlist, owner, variant = 'default', isPremium, ...props }, ref) => {
     const viewShotRef = useRef<ViewShotRef>(null);
-    const { height: screenHeight } = useWindowDimensions();
+    const { height: screenHeight } = useSafeAreaFrame();
     const { colors, theme } = useTheme();
     // States
     const [poster] = useState(playlist.poster || undefined);

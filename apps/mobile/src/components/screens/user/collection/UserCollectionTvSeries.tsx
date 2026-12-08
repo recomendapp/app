@@ -7,14 +7,14 @@ import { LegendList } from '@legendapp/list/react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { upperFirst } from 'lodash';
 import { useCallback, useMemo, useState } from 'react';
-import { Text, useWindowDimensions, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { CardTvSeries } from '../../../cards/CardTvSeries';
 import { FadeInDown } from 'react-native-reanimated';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { userByUsernameOptions, userTvSeriesLogsInfiniteOptions } from '@libs/query-client';
 import { LogTvSeriesWithTvSeriesNoReview } from '@libs/api-js';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface sortBy {
   label: string;
@@ -23,7 +23,7 @@ interface sortBy {
 
 const UserCollectionTvSeries = () => {
   const t = useTranslations();
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const { username } = useLocalSearchParams<{ username: string }>();
   const { data: profile } = useQuery(userByUsernameOptions({ username: username }));
   const { colors, theme } = useTheme();

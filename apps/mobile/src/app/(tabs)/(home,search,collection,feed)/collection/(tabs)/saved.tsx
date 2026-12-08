@@ -1,7 +1,7 @@
 import { CardPlaylist } from '../../../../../components/cards/CardPlaylist';
 import { useAuth } from '../../../../../providers/AuthProvider';
 import tw from '../../../../../lib/tw';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { LegendList } from '@legendapp/list/react-native';
 import { Icons } from '../../../../../constants/Icons';
 import { useTranslations } from 'use-intl';
@@ -12,14 +12,14 @@ import { PlaylistWithOwner } from '@libs/api-js';
 import { RefreshableStateContainer } from '../../../../../components/ui/RefreshableStateContainer';
 import { CardError } from '../../../../../components/cards/CardError';
 import { CardEmpty } from '../../../../../components/cards/CardEmpty';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../../../providers/ThemeProvider';
 
 const CollectionSavedScreen = () => {
   const { theme } = useTheme();
   const { user } = useAuth();
   const t = useTranslations();
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
   const { data, isLoading, fetchNextPage, refetch, hasNextPage, isError, isRefetching } =
     useInfiniteQuery(

@@ -3,12 +3,12 @@ import { forwardRef, memo, useCallback, useMemo } from 'react';
 import { Button } from '../ui/Button';
 import { FlashList } from '@shopify/flash-list';
 import { LucideIcon } from 'lucide-react-native';
-import { FlatList, FlatListProps, useWindowDimensions } from 'react-native';
+import { FlatList, FlatListProps } from 'react-native';
 import { upperFirst } from 'lodash';
 import { useTranslations } from 'use-intl';
 import { ViewType } from '@libs/api-js';
 import { SFSymbol } from 'expo-symbols';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../providers/ThemeProvider';
 
 interface CollectionToolbarItem {
@@ -46,7 +46,7 @@ const CollectionToolbar = forwardRef<React.ComponentRef<typeof FlashList>, Colle
     const { theme } = useTheme();
     const t = useTranslations();
     const insets = useSafeAreaInsets();
-    const { width: SCREEN_WIDTH } = useWindowDimensions();
+    const { width: SCREEN_WIDTH } = useSafeAreaFrame();
     const items = useMemo(
       () => [
         {

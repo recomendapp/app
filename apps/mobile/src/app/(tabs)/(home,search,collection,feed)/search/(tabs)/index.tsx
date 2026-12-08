@@ -15,11 +15,11 @@ import { useScrollToTop } from 'expo-router/react-navigation';
 import { Link } from 'expo-router';
 import { clamp, upperFirst } from 'lodash';
 import { useRef } from 'react';
-import { useWindowDimensions, ScrollView, RefreshControl } from 'react-native';
+import { ScrollView, RefreshControl } from 'react-native';
 import { useTranslations } from 'use-intl';
 import ErrorMessage from '../../../../../components/ErrorMessage';
 import { useKeyboardState } from 'react-native-keyboard-controller';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { searchGlobalOptions } from '@libs/query-client';
 import {
@@ -162,7 +162,7 @@ const SearchResultSection = <T,>({
 }) => {
   const { colors, theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth } = useSafeAreaFrame();
   const width = clamp(screenWidth - (theme.spaces.horizontal * 2 + theme.spaces.md * 2), 400);
 
   return (

@@ -1,12 +1,4 @@
-import {
-  View,
-  ViewProps,
-  useWindowDimensions,
-  ViewStyle,
-  StyleProp,
-  StyleSheet,
-  Pressable,
-} from 'react-native';
+import { View, ViewProps, ViewStyle, StyleProp, StyleSheet, Pressable } from 'react-native';
 import { Skeleton } from '../ui/Skeleton';
 import { Carousel } from '../ui/carousel';
 import Animated, { SharedValue, useAnimatedStyle } from 'react-native-reanimated';
@@ -29,7 +21,7 @@ import { getTmdbImage } from '../../lib/tmdb/getTmdbImage';
 import { RecoTrendingWithMovie, RecoTrendingWithTvSeries } from '@libs/api-js';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { widgetRecosTrendingInfiniteOptions } from '@libs/query-client';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface WidgetMostRecommendedProps extends ViewProps {
   scrollY?: SharedValue<number>;
@@ -39,7 +31,7 @@ const WidgetMostRecommended = ({ scrollY, style, ...props }: WidgetMostRecommend
   const { theme } = useTheme();
   const navigationHeaderHeight = useHeaderHeight();
   // Dimensions
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useSafeAreaFrame();
   // Queries
   const { data, isLoading, isError } = useInfiniteQuery(widgetRecosTrendingInfiniteOptions());
   const flattenRecos = data?.pages.flatMap((page) => page.data) || [];

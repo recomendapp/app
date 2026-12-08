@@ -2,7 +2,7 @@ import { getIdFromSlug } from '../../../../../utils/getIdFromSlug';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { upperFirst } from 'lodash';
 import { useCallback, useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { HeaderTitle, useHeaderHeight } from 'expo-router/react-navigation';
 import { LegendList } from '@legendapp/list/react-native';
@@ -16,7 +16,7 @@ import { Text } from '../../../../../components/ui/text';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { personMoviesInfiniteOptions, personOptions } from '@libs/query-client';
 import { PersonMovie } from '@libs/api-js';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isIOS } from '../../../../../platform/detection';
 
 interface sortBy {
@@ -26,7 +26,7 @@ interface sortBy {
 
 const PersonFilmsScreen = () => {
   const t = useTranslations();
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const { person_id } = useLocalSearchParams<{ person_id: string }>();
   const { id: personId } = getIdFromSlug(person_id);
   const { colors, isLiquidGlassAvailable, theme } = useTheme();
