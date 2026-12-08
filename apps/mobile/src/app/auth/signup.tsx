@@ -24,6 +24,7 @@ import { MultiStepScreen } from '../../components/ui/MultistepScreen';
 import { useModalHeaderOptions } from '../../hooks/useModalHeaderOptions';
 import { useConfirmLeave } from '../../hooks/useConfirmLeave';
 import { USER_RULES } from '@libs/rules';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 enum STEPS {
   EMAIL = 1,
@@ -60,6 +61,7 @@ const SignupScreen = () => {
   const locale = useLocale();
   const t = useTranslations();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const modalHeaderOptions = useModalHeaderOptions({ forceCross: true });
 
   /* ------------------------------- FORM SCHEMA ------------------------------ */
@@ -381,7 +383,11 @@ const SignupScreen = () => {
         <View
           style={[
             tw`flex-1 items-center justify-center`,
-            { gap: theme.spaces.md, paddingHorizontal: theme.spaces.horizontal },
+            {
+              gap: theme.spaces.md,
+              paddingLeft: insets.left + theme.spaces.horizontal,
+              paddingRight: insets.right + theme.spaces.horizontal,
+            },
           ]}
         >
           {(() => {
