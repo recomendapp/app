@@ -18,7 +18,6 @@ import { logger } from '../../logger';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { authClient } from '../../lib/auth/client';
 import { makeRedirectUri } from 'expo-auth-session';
-import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useModalHeaderOptions } from '../../hooks/useModalHeaderOptions';
 import { isAndroid, isIOS, isIpad } from '../../platform/detection';
 
@@ -32,7 +31,6 @@ const ForgotPasswordScreen = () => {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const t = useTranslations();
-  const navigationHeaderHeight = useHeaderHeight();
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const modalHeaderOptions = useModalHeaderOptions({ forceCross: true });
@@ -137,7 +135,7 @@ const ForgotPasswordScreen = () => {
         bounces={false}
         contentContainerStyle={{
           gap: theme.spaces.md,
-          paddingTop: navigationHeaderHeight + theme.spaces.vertical,
+          paddingTop: theme.spaces.vertical,
           paddingLeft: insets.left + theme.spaces.horizontal,
           paddingRight: insets.right + theme.spaces.horizontal,
           paddingBottom: bottomInset + theme.spaces.vertical,

@@ -17,7 +17,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { z } from 'zod';
 import { useModalHeaderOptions } from '../../../hooks/useModalHeaderOptions';
 import { isAndroid, isIOS, isIpad } from '../../../platform/detection';
-import { useHeaderHeight } from 'expo-router/react-navigation';
 
 const EmailSchema = z.email();
 
@@ -27,7 +26,6 @@ const LoginScreen = () => {
   const { colors, theme } = useTheme();
   const router = useRouter();
   const t = useTranslations();
-  const navigationHeaderHeight = useHeaderHeight();
   const modalHeaderOptions = useModalHeaderOptions({ forceCross: true });
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -95,7 +93,7 @@ const LoginScreen = () => {
         bounces={false}
         contentContainerStyle={{
           gap: theme.spaces.md,
-          paddingTop: navigationHeaderHeight + theme.spaces.vertical,
+          paddingTop: theme.spaces.vertical,
           paddingLeft: insets.left + theme.spaces.horizontal,
           paddingRight: insets.right + theme.spaces.horizontal,
           paddingBottom: bottomInset + theme.spaces.vertical,

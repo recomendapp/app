@@ -112,8 +112,7 @@ const RootLayoutNav = () => {
           name="auth/login/index"
           options={{
             headerTitle: upperFirst(t('common.messages.login')),
-            headerTransparent: true,
-            headerStyle: { backgroundColor: 'transparent' },
+            headerTransparent: false,
             presentation: 'formSheet',
             sheetGrabberVisible: false,
             sheetAllowedDetents: 'fitToContents',
@@ -124,8 +123,7 @@ const RootLayoutNav = () => {
           name="auth/login/otp"
           options={{
             headerTitle: upperFirst(t('common.messages.otp')),
-            headerTransparent: true,
-            headerStyle: { backgroundColor: 'transparent' },
+            headerTransparent: false,
             presentation: 'formSheet',
             sheetGrabberVisible: false,
             sheetAllowedDetents: 'fitToContents',
@@ -156,8 +154,7 @@ const RootLayoutNav = () => {
           name="auth/forgot-password"
           options={{
             headerTitle: upperFirst(t('common.messages.forgot_password')),
-            headerTransparent: true,
-            headerStyle: { backgroundColor: 'transparent' },
+            headerTransparent: false,
             presentation: 'formSheet',
             sheetGrabberVisible: true,
             sheetAllowedDetents: 'fitToContents',
@@ -168,8 +165,7 @@ const RootLayoutNav = () => {
           name="auth/reset-password"
           options={{
             headerTitle: upperFirst(t('common.messages.reset_your_password')),
-            headerTransparent: true,
-            headerStyle: { backgroundColor: 'transparent' },
+            headerTransparent: false,
             presentation: 'formSheet',
             sheetGrabberVisible: true,
             sheetAllowedDetents: 'fitToContents',

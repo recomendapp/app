@@ -17,7 +17,6 @@ import { authClient } from '../../lib/auth/client';
 import { useTheme } from '../../providers/ThemeProvider';
 import { upperFirst } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useModalHeaderOptions } from '../../hooks/useModalHeaderOptions';
 import { useConfirmLeave } from '../../hooks/useConfirmLeave';
 import { isAndroid, isIOS, isIpad } from '../../platform/detection';
@@ -36,7 +35,6 @@ const AuthResetPasswordScreen = () => {
   const insets = useSafeAreaInsets();
   const { token } = useLocalSearchParams<{ token: string }>();
   const [isLoading, setIsLoading] = useState(false);
-  const navigationHeaderHeight = useHeaderHeight();
   const modalHeaderOptions = useModalHeaderOptions({ forceCross: true });
   // iPhone sheets already clear the home indicator on their own, iPad sheets
   // and the Android bottom sheet do not.
@@ -173,7 +171,7 @@ const AuthResetPasswordScreen = () => {
         bounces={false}
         contentContainerStyle={{
           gap: theme.spaces.md,
-          paddingTop: navigationHeaderHeight + theme.spaces.vertical,
+          paddingTop: theme.spaces.vertical,
           paddingLeft: insets.left + theme.spaces.horizontal,
           paddingRight: insets.right + theme.spaces.horizontal,
           paddingBottom: bottomInset + theme.spaces.vertical,
