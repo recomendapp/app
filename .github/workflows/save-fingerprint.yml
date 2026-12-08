@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       platform:
-        description: 'Platform whose fingerprint to (re)compute and commit'
+        description: 'Platform whose shipped fingerprint to record'
         required: true
         type: string
 
@@ -60,8 +60,10 @@ jobs:
         working-directory: apps/mobile
         run: |
           HASH=$(bunx @expo/fingerprint fingerprint:generate --platform ${{ inputs.platform }} | jq -r '.hash')
-          echo "Computed ${{ inputs.platform }} fingerprint: $HASH"
+          VERSION=$(jq -r '.version' package.json)
+          echo "Computed ${{ inputs.platform }} fingerprint: $HASH ($VERSION)"
           echo "hash=$HASH" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: 💾 Commit and Push Fingerprint
         run: |
@@ -78,13 +80,15 @@ jobs:
             git fetch origin main
             git checkout -B main origin/main
 
-            echo "${{ steps.current.outputs.hash }}" > "$FILE"
-            git add "$FILE"
-
-            if git diff --staged --quiet; then
-              echo "No changes to commit"
+            # One `<hash> <version>` line per binary ever shipped: Mobile Router sends an OTA
+            # only to a fingerprint listed here.
+            touch "$FILE"
+            if awk -v h="${{ steps.current.outputs.hash }}" '$1 == h { found = 1 } END { exit !found }' "$FILE"; then
+              echo "Fingerprint already listed"
               break
             fi
+            echo "${{ steps.current.outputs.hash }} ${{ steps.current.outputs.version }}" >> "$FILE"
+            git add "$FILE"
 
             git commit -m "chore(mobile): update build fingerprint"
 
