@@ -36,17 +36,14 @@ and that belongs in the release notes; `fix` for everything else that ships; `!`
 stop working, or should -- an API contract they can no longer honour, a forced update through the
 minimum-version gate.
 
-Two things that bite:
+The squash commit is the pull request: its title becomes the subject Release Please reads, and its
+description becomes the body. The title is checked on every pull request (`.github/workflows/pr-title.yml`);
+any scope, or none, is accepted.
 
-- The `!` has to reach the **squash subject**. Squashing uses the pull request title when the branch
-  has several commits, but the commit's own subject when it has exactly one -- so on a single-commit
-  pull request, put the `!` in the commit too, or fix the title in the merge dialog.
-- `bump-minor-pre-major` and `bump-patch-for-minor-pre-major` in `release-please-config.json` only
-  apply **below 1.0.0**. They are there for a package that would start at `0.x`, and have no effect
-  on mobile.
+`bump-minor-pre-major` and `bump-patch-for-minor-pre-major` in `release-please-config.json` only apply
+**below 1.0.0**. They are there for a package that would start at `0.x`, and have no effect on mobile.
 
-To force an exact version, add a `Release-As:` footer to the squash commit -- in the merge dialog, or
-as the branch's last commit, since the pull request description is dropped when squashing:
+To force an exact version, end the pull request description with a `Release-As:` footer:
 
 ```
 Release-As: 2.0.0
