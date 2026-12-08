@@ -5,7 +5,6 @@ import Animated, {
   AnimatedRef,
   SharedValue,
   interpolateColor,
-  useAnimatedProps,
   useAnimatedStyle,
   withSpring,
   withTiming,
@@ -18,8 +17,11 @@ import { useTranslations } from 'use-intl';
 import { upperFirst } from 'lodash';
 import tw from '../../../lib/tw';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useFonts } from 'expo-font';
 
-const AnimatedChevron = Animated.createAnimatedComponent(Ionicons);
+// A glyph in an Animated.Text: the icon component swaps its host view once its font loads,
+// which leaves animated props pointing at the old one.
+const CHEVRON = String.fromCodePoint(Number(Ionicons.glyphMap['chevron-forward']));
 
 type Props = {
   data: OnboardingData[];
@@ -35,6 +37,7 @@ const CustomButton = ({ data, flatListRef, flatListIndex, x }: Props) => {
   const { width: SCREEN_WIDTH } = useSafeAreaFrame();
   const router = useRouter();
   const [isFinished, setIsFinished] = useState(false);
+  const [isIconFontLoaded] = useFonts(Ionicons.font);
 
   // First launch: the guard only registers the app on the next render, so leave from an effect.
   useEffect(() => {
@@ -85,10 +88,9 @@ const CustomButton = ({ data, flatListRef, flatListIndex, x }: Props) => {
 
     return { backgroundColor };
   });
-  const arrowIconAnimationProps = useAnimatedProps(() => {
-    const color = interpolateColor(x.value, inputRange, bgColors);
-    return { color };
-  });
+  const arrowIconAnimatedStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(x.value, inputRange, bgColors),
+  }));
 
   return (
     <TouchableWithoutFeedback
@@ -107,11 +109,17 @@ const CustomButton = ({ data, flatListRef, flatListIndex, x }: Props) => {
           {upperFirst(t('common.messages.get_started'))}
         </Animated.Text>
         <Animated.View style={[tw`absolute`, arrowAnimationStyle]}>
-          <AnimatedChevron
-            name="chevron-forward"
-            size={30}
-            animatedProps={arrowIconAnimationProps}
-          />
+          {isIconFontLoaded && (
+            <Animated.Text
+              allowFontScaling={false}
+              style={[
+                { fontFamily: Ionicons.getFontFamily(), fontSize: 30, lineHeight: 30 },
+                arrowIconAnimatedStyle,
+              ]}
+            >
+              {CHEVRON}
+            </Animated.Text>
+          )}
         </Animated.View>
       </Animated.View>
     </TouchableWithoutFeedback>
