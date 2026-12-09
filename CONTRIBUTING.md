@@ -67,9 +67,13 @@ and every new install.
 
 `apps/mobile/.eas-fingerprint-{ios,android}` list the runtime of every binary that shipped, one
 `<runtime> <version>` per line; each successful native build appends the runtime read from the binary
-itself, once the store submission is done (iOS goes to App Store Connect, Android to Play's
-production track). Running the router by hand on a tag with `force_native` (`ios`, `android` or
-`both`) builds those platforms for the stores even when an OTA would do, and leaves the others alone.
+itself, once it is uploaded to the stores. Uploads skip EAS Submit, whose queue can take hours:
+iOS goes to App Store Connect with `altool` (the API's `INFISICAL_APP_STORE_CONNECT_*` secrets, an
+App Manager key), Android to Google Play's production track through its API
+(`INFISICAL_GOOGLE_PLAY_PUBLISHER_B64`, a base64 service account key allowed to release; the worker's
+`GOOGLE_PLAY_RELEASE_READER_B64` only reads). Running the router by hand on a tag with
+`force_native` (`ios`, `android` or `both`) builds those platforms for the stores even when an OTA
+would do, and leaves the others alone.
 The build workflows only run through the router.
 
 A binary counts as shipped once it is submitted. If it never goes live (rejected, or never released
