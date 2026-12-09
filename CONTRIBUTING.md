@@ -86,7 +86,8 @@ To fix `1.7.0` after `1.8.0` shipped:
 
 1. Run **Start Mobile Maintenance Branch** with `1.7.0`. It creates `release/mobile-1.7.x` from the
    `mobile@v1.7.0` tag, with `main`'s `.github/` on top -- a tag runs the workflows as they are at the
-   tagged commit, and the old ones would not know how to ship a patch.
+   tagged commit, and the old ones would not know how to ship a patch. Release Please only cuts patches
+   there, even from a `feat:` commit.
 2. Open a `fix(mobile): ...` pull request against `release/mobile-1.7.x`, and merge it once Mobile
    Release Check passes.
 3. Release Please opens `1.7.1` on that branch; merging it tags `mobile@v1.7.1`, and the router sends
