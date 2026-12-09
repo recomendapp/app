@@ -94,6 +94,9 @@ To fix `1.7.0` after `1.8.0` shipped:
    newer release already went out as an OTA on the same runtime: patch that newer version then.
 4. Bring the fix to `main` too, for the next release there.
 
+Only the latest patch of a line can be patched: after `1.7.2`, no version is left to patch `1.7.1`'s
+binaries with. Fix `1.7.2` instead, and move older binaries to the stores with the version policy.
+
 An app that never applies the OTA keeps running the flaw. To shut it out, mark the first store
 version that contains the fix as breaking in `system.version_policy`, which forces every older binary
 to update from the stores.
