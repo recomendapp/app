@@ -3,6 +3,9 @@ import { useTheme } from '../../../providers/ThemeProvider';
 import { Stack } from 'expo-router';
 import { upperFirst } from 'lodash';
 import { useTranslations } from 'use-intl';
+import { useMemo } from 'react';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isAndroid } from '../../../platform/detection';
 
 export const unstable_settings = {
   // One anchor per segment of the shared route. The former value also branched on `user`,
@@ -18,7 +21,9 @@ const AppLayout = ({ segment }: { segment: string }) => {
   const { defaultScreenOptions } = useTheme();
   const t = useTranslations();
   const { user } = useAuth();
-  return (
+  const insets = useSafeAreaInsets();
+  const tabScreenInsets = useMemo(() => ({ ...insets, bottom: 0 }), [insets]);
+  const stack = (
     <Stack screenOptions={defaultScreenOptions}>
       <Stack.Protected guard={!!user}>
         <Stack.Screen
@@ -77,6 +82,13 @@ const AppLayout = ({ segment }: { segment: string }) => {
         />
       </Stack.Protected>
     </Stack>
+  );
+  // On Android, native tabs already pad each tab's content for the tab bar and the system
+  // navigation bar (expo-router wraps it in a bottom SafeAreaView): adding the window's bottom
+  // inset again leaves a gap above the tab bar.
+  if (!isAndroid) return stack;
+  return (
+    <SafeAreaInsetsContext.Provider value={tabScreenInsets}>{stack}</SafeAreaInsetsContext.Provider>
   );
 };
 
