@@ -8,6 +8,8 @@ jobs:
   build-ios:
     name: 🍏 Build & Submit iOS
     runs-on: xcode-27
+    outputs:
+      runtime_version: ${{ steps.runtime.outputs.value }}
     steps:
       - name: ⬇️ Checkout Code
         uses: actions/checkout@v7
@@ -72,6 +74,25 @@ jobs:
         timeout-minutes: 60
         run: bunx nx build mobile --platform ios --profile production --local --non-interactive --output build.ipa
 
+      - name: 🔎 Read the binary's runtime version
+        id: runtime
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          # The runtime the binary embeds, which OTA updates must match to reach it.
+          ENTRIES=$(unzip -Z1 build.ipa | grep -E '^Payload/[^/]+\.app/(.+/)?EXUpdates\.bundle/fingerprint$' || true)
+          if [ "$(grep -c . <<< "$ENTRIES")" != "1" ]; then
+            echo "::error::Expected one embedded fingerprint in build.ipa, found: ${ENTRIES:-none}"
+            exit 1
+          fi
+          RUNTIME=$(unzip -p build.ipa "$ENTRIES" | tr -d '[:space:]')
+          if ! [[ $RUNTIME =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid embedded runtime version '$RUNTIME' in build.ipa."
+            exit 1
+          fi
+          echo "Binary runtime version: $RUNTIME"
+          echo "value=$RUNTIME" >> "$GITHUB_OUTPUT"
+
       - name: 💾 Upload Artifact
         uses: actions/upload-artifact@v7
         with:
@@ -94,4 +115,5 @@ jobs:
     uses: ./.github/workflows/save-fingerprint.yml
     with:
       platform: ios
+      runtime_version: ${{ needs.build-ios.outputs.runtime_version }}
     secrets: inherit

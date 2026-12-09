@@ -8,6 +8,8 @@ jobs:
   build-android:
     name: 🤖 Build & Submit Android
     runs-on: infra-android-heavy
+    outputs:
+      runtime_version: ${{ steps.runtime.outputs.value }}
     steps:
       - name: ⬇️ Checkout Code
         uses: actions/checkout@v7
@@ -70,6 +72,25 @@ jobs:
         timeout-minutes: 120
         run: bunx nx build mobile --platform android --profile production --local --non-interactive --output build.aab
 
+      - name: 🔎 Read the binary's runtime version
+        id: runtime
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          # The runtime the binary embeds, which OTA updates must match to reach it.
+          ENTRIES=$(unzip -Z1 build.aab | grep -E '^base/assets/fingerprint$' || true)
+          if [ "$(grep -c . <<< "$ENTRIES")" != "1" ]; then
+            echo "::error::Expected one embedded fingerprint in build.aab, found: ${ENTRIES:-none}"
+            exit 1
+          fi
+          RUNTIME=$(unzip -p build.aab "$ENTRIES" | tr -d '[:space:]')
+          if ! [[ $RUNTIME =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid embedded runtime version '$RUNTIME' in build.aab."
+            exit 1
+          fi
+          echo "Binary runtime version: $RUNTIME"
+          echo "value=$RUNTIME" >> "$GITHUB_OUTPUT"
+
       - name: 💾 Upload Artifact
         uses: actions/upload-artifact@v7
         with:
@@ -92,4 +113,5 @@ jobs:
     uses: ./.github/workflows/save-fingerprint.yml
     with:
       platform: android
+      runtime_version: ${{ needs.build-android.outputs.runtime_version }}
     secrets: inherit

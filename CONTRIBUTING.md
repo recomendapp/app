@@ -54,14 +54,27 @@ Release-As: 2.0.0
 A `mobile@v*` tag starts `.github/workflows/mobile-router.yml`, which ships each platform one of two
 ways, decided by the app's fingerprint (`runtimeVersion: { policy: 'fingerprint' }`):
 
-| The fingerprint...                     | Release from `main`                      | Release from `release/mobile-*` |
-| -------------------------------------- | ---------------------------------------- | ------------------------------- |
-| matches a binary already in the stores | OTA update, reaching those binaries only | OTA update, same                |
-| matches none                           | native build, store submission           | fails -- nothing is shipped     |
+| The fingerprint...                     | Release of main's version                | Older release (`release/mobile-*`) |
+| -------------------------------------- | ---------------------------------------- | ---------------------------------- |
+| matches a binary already in the stores | OTA update, reaching those binaries only | OTA update, same                   |
+| matches none                           | native build, store submission           | fails -- nothing is shipped        |
 
-`apps/mobile/.eas-fingerprint-{ios,android}` list every fingerprint that shipped a binary, one
-`<hash> <version>` per line; each successful native build appends its own. Running the router by hand
-on a tag with `force_native` builds for the stores even when an OTA would do.
+A release is "older" when its version is below the one in `main`'s `.release-please-manifest.json`:
+a patch from a maintenance branch, or an old tag run again.
+
+`apps/mobile/.eas-fingerprint-{ios,android}` list the runtime of every binary that shipped, one
+`<runtime> <version>` per line; each successful native build appends the runtime read from the binary
+itself. Running the router by hand on a tag with `force_native` builds for the stores even when an OTA
+would do.
+
+An OTA never replaces a newer version: if the binary, or the latest update on its runtime, is already
+past the release's version, the router fails for that platform. Releases run one at a time, in tag
+order, so a release only plans once the previous one's binaries are recorded.
+
+**Mobile Release Check** runs the same plan on every pull request into `release/mobile-*` and on
+Release Please's pull request into `main`, so a release that would fail at tag time can't be merged;
+into `main`, its summary shows which platforms will go to the stores. The router checks again at tag
+time, since EAS can get a newer update in between.
 
 Only a native build is reported to the API's version policy. An OTA leaves the binary, and the
 `x-app-version` it sends, as they were -- so after a `1.8.1` OTA, phones still report `1.8.0`, and the
@@ -74,9 +87,11 @@ To fix `1.7.0` after `1.8.0` shipped:
 1. Run **Start Mobile Maintenance Branch** with `1.7.0`. It creates `release/mobile-1.7.x` from the
    `mobile@v1.7.0` tag, with `main`'s `.github/` on top -- a tag runs the workflows as they are at the
    tagged commit, and the old ones would not know how to ship a patch.
-2. Open a `fix(mobile): ...` pull request against `release/mobile-1.7.x`, and merge it.
+2. Open a `fix(mobile): ...` pull request against `release/mobile-1.7.x`, and merge it once Mobile
+   Release Check passes.
 3. Release Please opens `1.7.1` on that branch; merging it tags `mobile@v1.7.1`, and the router sends
-   it as an OTA to the `1.7.0` binaries only. If the fix touched native code, the release fails instead.
+   it as an OTA to the `1.7.0` binaries only. It fails instead if the fix touched native code, or if a
+   newer release already went out as an OTA on the same runtime: patch that newer version then.
 4. Bring the fix to `main` too, for the next release there.
 
 An app that never applies the OTA keeps running the flaw. To shut it out, mark the first store

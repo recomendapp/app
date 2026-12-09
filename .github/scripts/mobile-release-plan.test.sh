@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Tests for mobile-release-plan.sh, against a throwaway git remote and a fake `bunx eas`.
+# Run: .github/scripts/mobile-release-plan.test.sh
+set -euo pipefail
+
+PLAN="$(cd "$(dirname "$0")" && pwd)/mobile-release-plan.sh"
+TMP=$(mktemp -d)
+trap 'rm -rf -- "${TMP:?}"' EXIT
+
+hash_of() { printf "$1%.0s" {1..40}; }
+I7=$(hash_of c) A7=$(hash_of d) I8=$(hash_of a) A8=$(hash_of b) NEW=$(hash_of e)
+
+git init -q --bare "$TMP/remote.git"
+git clone -q "$TMP/remote.git" "$TMP/work" 2> /dev/null
+cd "$TMP/work"
+git checkout -q -b main
+mkdir -p apps/mobile
+echo '{"apps/mobile":"1.9.0"}' > .release-please-manifest.json
+printf '%s 1.7.0\n%s 1.8.0\n' "$I7" "$I8" > apps/mobile/.eas-fingerprint-ios
+printf '%s 1.7.0\n%s 1.8.0\n' "$A7" "$A8" > apps/mobile/.eas-fingerprint-android
+git add -A
+git -c user.name=test -c user.email=test@example.com commit -qm init
+git push -q origin main
+
+# Fake `bunx eas update:list`: the latest update on runtime <hash> has the message in $OTA_<hash>.
+mkdir "$TMP/bin"
+cat > "$TMP/bin/bunx" << 'EOF'
+#!/usr/bin/env bash
+[ -n "${EAS_FAIL:-}" ] && exit 1
+while [ $# -gt 0 ]; do [ "$1" == "--runtime-version" ] && RUNTIME="$2"; shift; done
+VAR="OTA_$RUNTIME"
+if [ -z "${!VAR:-}" ]; then
+  echo '{"name":"production","id":"N/A","currentPage":[]}'
+else
+  jq -n --arg m "\"${!VAR}\" (1 day ago by bot)" '{currentPage: [{message: $m, isRollBackToEmbedded: false}]}'
+fi
+EOF
+chmod +x "$TMP/bin/bunx"
+
+FAILURES=0
+# expect <name> <exit code> <expected `ios= android=` outputs or error substring> -- <env...> -- <args...>
+expect() {
+  local name="$1" want_code="$2" want="$3"
+  shift 4
+  local envs=()
+  while [ "$1" != "--" ]; do envs+=("$1"); shift; done
+  shift
+  : > "$TMP/output"
+  local code=0 log
+  log=$(cd apps/mobile && env PATH="$TMP/bin:$PATH" GITHUB_OUTPUT="$TMP/output" "${envs[@]}" "$PLAN" "$@" 2>&1) || code=$?
+  local got
+  got=$(tr '\n' ' ' < "$TMP/output" | sed 's/ $//')
+  if [ "$code" != "$want_code" ] || { [ "$want_code" == 0 ] && [ "$got" != "$want" ]; } || { [ "$want_code" != 0 ] && [[ $log != *"$want"* ]]; }; then
+    echo "FAIL: $name (exit $code, outputs '$got')"
+    printf '    %s\n' "${log//$'\n'/$'\n'    }"
+    FAILURES=$((FAILURES + 1))
+  else
+    echo "ok:   $name"
+  fi
+}
+
+BOTH8=(IOS_HASH="$I8" ANDROID_HASH="$A8")
+BOTH7=(IOS_HASH="$I7" ANDROID_HASH="$A7")
+
+expect "main, JS only" 0 "ios=ota android=ota" -- "${BOTH8[@]}" -- 1.9.0 false
+expect "main, iOS native change" 0 "ios=native android=ota" -- IOS_HASH="$NEW" ANDROID_HASH="$A8" -- 1.9.0 false
+expect "main, force_native" 0 "ios=native android=native" -- "${BOTH8[@]}" -- 1.9.0 true
+expect "tag newer than main" 1 "newer than main's 1.9.0" -- "${BOTH8[@]}" -- 1.9.1 false
+expect "maintenance, JS only" 0 "ios=ota android=ota" -- "${BOTH7[@]}" -- 1.7.1 false
+expect "maintenance, native change" 1 "ios fingerprint $NEW matches no binary" -- IOS_HASH="$NEW" ANDROID_HASH="$A7" -- 1.7.1 false
+expect "maintenance, force_native" 1 "can't go to the stores" -- "${BOTH7[@]}" -- 1.7.1 true
+expect "maintenance over its own line's OTA" 0 "ios=ota android=ota" -- "${BOTH8[@]}" "OTA_$I8=Release mobile@v1.8.1" -- 1.8.2 false
+expect "maintenance over a newer OTA" 1 "already runs 1.9.0" -- "${BOTH8[@]}" "OTA_$I8=Release mobile@v1.9.0" -- 1.8.2 false
+expect "old tag run again over a newer OTA" 1 "already runs 1.8.1" -- "${BOTH8[@]}" "OTA_$I8=Release mobile@v1.8.1" -- 1.8.0 false
+expect "old tag run again, nothing newer" 0 "ios=ota android=ota" -- "${BOTH8[@]}" -- 1.8.0 false
+expect "latest OTA without a version" 1 "has no release version" -- "${BOTH8[@]}" "OTA_$I8=Release main" -- 1.9.0 false
+expect "EAS unreachable" 1 "Can't list the ios updates" -- "${BOTH8[@]}" EAS_FAIL=1 -- 1.9.0 false
+expect "empty fingerprint" 1 "Invalid ios fingerprint ''" -- IOS_HASH= ANDROID_HASH="$A8" -- 1.9.0 false
+expect "null fingerprint" 1 "Invalid ios fingerprint 'null'" -- IOS_HASH=null ANDROID_HASH="$A8" -- 1.9.0 false
+expect "malformed version" 1 "isn't <major>.<minor>.<patch>" -- "${BOTH8[@]}" -- v1.9.0 false
+
+expect "PR into main, next release" 0 "ios=ota android=ota" -- "${BOTH8[@]}" -- 1.10.0 false main
+expect "PR into main, native change" 0 "ios=native android=ota" -- IOS_HASH="$NEW" ANDROID_HASH="$A8" -- 1.10.0 false main
+expect "PR into maintenance, JS only" 0 "ios=ota android=ota" -- "${BOTH7[@]}" -- 1.7.1 false release/mobile-1.7.x
+expect "PR into maintenance, native change" 1 "matches no binary" -- IOS_HASH="$NEW" ANDROID_HASH="$A7" -- 1.7.1 false release/mobile-1.7.x
+expect "PR into maintenance, newer OTA" 1 "already runs 1.9.0" -- "${BOTH8[@]}" "OTA_$A8=Release mobile@v1.9.0" -- 1.8.1 false release/mobile-1.8.x
+expect "PR version off the branch's line" 1 "doesn't belong on release/mobile-1.7.x" -- "${BOTH7[@]}" -- 1.8.1 false release/mobile-1.7.x
+expect "PR into another branch" 1 "neither main nor" -- "${BOTH8[@]}" -- 1.9.0 false develop
+
+echo "garbage" >> apps/mobile/.eas-fingerprint-ios
+git -c user.name=test -c user.email=test@example.com commit -qam "corrupt"
+git push -q origin main
+expect "malformed fingerprint list" 1 "has malformed lines: garbage" -- "${BOTH8[@]}" -- 1.9.0 false
+
+git rm -q apps/mobile/.eas-fingerprint-ios
+git -c user.name=test -c user.email=test@example.com commit -qm "remove"
+git push -q origin main
+expect "missing fingerprint list" 1 "Can't read apps/mobile/.eas-fingerprint-ios" -- "${BOTH8[@]}" -- 1.9.0 false
+
+if [ "$FAILURES" != 0 ]; then
+  echo "$FAILURES test(s) failed"
+  exit 1
+fi
+echo "All tests passed"

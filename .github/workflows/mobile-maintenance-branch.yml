@@ -38,7 +38,18 @@ jobs:
             exit 1
           fi
 
-          BRANCH="release/mobile-$(echo "$VERSION" | cut -d. -f1-2).x"
+          LINE=$(echo "$VERSION" | cut -d. -f1-2)
+          MAIN_LINE=$(git show origin/main:.release-please-manifest.json | jq -r '."apps/mobile"' | cut -d. -f1-2)
+          if ! [[ $MAIN_LINE =~ ^[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Can't read the mobile version from main's .release-please-manifest.json."
+            exit 1
+          fi
+          if [ "$(printf '%s\n%s\n' "$LINE" "$MAIN_LINE" | sort -V | tail -1)" == "$LINE" ]; then
+            echo "::error::main is still on $MAIN_LINE: fix $VERSION from main, whose next release patches it."
+            exit 1
+          fi
+
+          BRANCH="release/mobile-$LINE.x"
           if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
             echo "::error::$BRANCH already exists: merge the fix into it."
             exit 1
