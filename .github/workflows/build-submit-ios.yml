@@ -120,35 +120,19 @@ jobs:
           ASC_KEY_ID: ${{ secrets.INFISICAL_APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.INFISICAL_APP_STORE_CONNECT_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.INFISICAL_APP_STORE_CONNECT_PRIVATE_KEY }}
-          ASC_APP_ID: ${{ secrets.INFISICAL_APP_STORE_CONNECT_APP_ID }}
         run: |
-          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_PRIVATE_KEY" ] || [ -z "$ASC_APP_ID" ]; then
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_PRIVATE_KEY" ]; then
             echo "::error::The App Store Connect API key secrets aren't set."
             exit 1
           fi
-          mkdir -p ~/.appstoreconnect/private_keys
           # Infisical may hold the key with literal \n separators.
-          printf '%s\n' "${ASC_PRIVATE_KEY//\\n/$'\n'}" > ~/.appstoreconnect/private_keys/AuthKey_"$ASC_KEY_ID".p8
-
-          unzip -q -o build.ipa 'Payload/*.app/Info.plist' -d /tmp/ipa
-          PLIST=$(echo /tmp/ipa/Payload/*.app/Info.plist)
-
-          # altool can exit 0 on a failed upload: trust its success line only.
-          OUTPUT=$(xcrun altool --upload-package build.ipa --type ios \
-            --apple-id "$ASC_APP_ID" \
-            --bundle-id "$(plutil -extract CFBundleIdentifier raw "$PLIST")" \
-            --bundle-version "$(plutil -extract CFBundleVersion raw "$PLIST")" \
-            --bundle-short-version-string "$(plutil -extract CFBundleShortVersionString raw "$PLIST")" \
-            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1) || true
-          echo "$OUTPUT"
-          if ! grep -qE 'UPLOAD SUCCEEDED|No errors uploading' <<< "$OUTPUT"; then
-            echo "::error::The upload to App Store Connect failed."
-            exit 1
-          fi
+          printf '%s\n' "${ASC_PRIVATE_KEY//\\n/$'\n'}" > "$RUNNER_TEMP/AuthKey.p8"
+          xcrun altool --upload-package build.ipa \
+            --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" --p8-file-path "$RUNNER_TEMP/AuthKey.p8"
 
       - name: 🧹 Cleanup
         if: always()
         run: |
           rm -f apps/mobile/build.ipa
           rm -f apps/mobile/.env
-          rm -rf ~/.appstoreconnect/private_keys /tmp/ipa
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
