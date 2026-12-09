@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Decides, per platform, whether a mobile release ships as an OTA update or a native build.
+#
+# Usage: mobile-release-plan.sh <version> <force native: true|false> [<pull request base branch>]
+#   With a tag (no base branch): a release older than main's version is a maintenance release.
+#   With a pull request into main or release/mobile-*: the base branch says which it is, and
+#   <version> is the one the release will carry once merged. Nothing is published either way.
+# Env:   IOS_HASH, ANDROID_HASH  fingerprints of the commit to release
+#        GITHUB_OUTPUT           receives `ios=` and `android=` lines, `ota` or `native`
+# Run from apps/mobile, with EAS authenticated and the app's env vars exported.
+set -euo pipefail
+
+TAG_VERSION="$1"
+FORCE_NATIVE="$2"
+BASE_BRANCH="${3:-}"
+MAIN_REF="origin/main"
+EAS_BRANCH="production"
+SEMVER='^[0-9]+\.[0-9]+\.[0-9]+$'
+HASH='^[0-9a-f]{40}$'
+
+error() { echo "::error::$*"; }
+fail() { error "$*"; exit 1; }
+older_than() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" == "$1" ]; }
+
+[[ $TAG_VERSION =~ $SEMVER ]] || fail "Tag version '$TAG_VERSION' isn't <major>.<minor>.<patch>."
+
+git fetch --quiet origin main
+MAIN_VERSION=$(git show "$MAIN_REF:.release-please-manifest.json" | jq -r '."apps/mobile" // empty') || true
+[[ $MAIN_VERSION =~ $SEMVER ]] || fail "Can't read the mobile version from main's .release-please-manifest.json (got '$MAIN_VERSION')."
+
+if [ "$BASE_BRANCH" == "main" ]; then
+  MAINTENANCE=false
+elif [[ $BASE_BRANCH =~ ^release/mobile-([0-9]+\.[0-9]+)\.x$ ]]; then
+  [[ $TAG_VERSION == "${BASH_REMATCH[1]}".* ]] || fail "$TAG_VERSION doesn't belong on $BASE_BRANCH."
+  MAINTENANCE=true
+elif [ -n "$BASE_BRANCH" ]; then
+  fail "$BASE_BRANCH is neither main nor a release/mobile-<major>.<minor>.x branch."
+elif [ "$TAG_VERSION" == "$MAIN_VERSION" ]; then
+  MAINTENANCE=false
+elif older_than "$TAG_VERSION" "$MAIN_VERSION"; then
+  MAINTENANCE=true
+else
+  fail "$TAG_VERSION is newer than main's $MAIN_VERSION: patch the current version from main, not from a release/mobile-* branch."
+fi
+echo "Release $TAG_VERSION${BASE_BRANCH:+ into $BASE_BRANCH}, main is at $MAIN_VERSION -> maintenance release: $MAINTENANCE"
+
+if [ "$MAINTENANCE" == "true" ] && [ "$FORCE_NATIVE" == "true" ]; then
+  fail "A maintenance release ($TAG_VERSION) can't go to the stores: cut a release from main instead."
+fi
+
+# Sets LATEST_OTA to the version of the newest update on that platform's runtime, empty if none.
+LATEST_OTA=""
+read_latest_ota() {
+  local platform="$1" hash="$2" json message
+  LATEST_OTA=""
+  if ! json=$(bunx eas update:list --branch "$EAS_BRANCH" --platform "$platform" --runtime-version "$hash" --limit 10 --json --non-interactive); then
+    error "Can't list the $platform updates on runtime $hash."
+    return 1
+  fi
+  message=$(jq -r '[.currentPage[] | select(.isRollBackToEmbedded | not)][0].message // empty' <<< "$json")
+  [ -z "$message" ] && return 0
+  if [[ $message =~ Release\ mobile@v([0-9]+\.[0-9]+\.[0-9]+) ]]; then
+    LATEST_OTA="${BASH_REMATCH[1]}"
+    return 0
+  fi
+  error "The latest $platform update on runtime $hash has no release version in its message ($message): check it by hand on EAS before publishing over it."
+  return 1
+}
+
+SUMMARY="| Platform | Fingerprint | Binary | Latest OTA | Decision |
+|---|---|---|---|---|"
+FAILED=false
+for PLATFORM in ios android; do
+  if [ "$PLATFORM" == "ios" ]; then FINGERPRINT="${IOS_HASH:-}"; else FINGERPRINT="${ANDROID_HASH:-}"; fi
+  [[ $FINGERPRINT =~ $HASH ]] || fail "Invalid $PLATFORM fingerprint '$FINGERPRINT': the fingerprint computation failed."
+
+  LEDGER_FILE="apps/mobile/.eas-fingerprint-$PLATFORM"
+  LEDGER=$(git show "$MAIN_REF:$LEDGER_FILE") || fail "Can't read $LEDGER_FILE on main."
+  [ -n "$LEDGER" ] || fail "$LEDGER_FILE on main is empty."
+  if INVALID=$(grep -Evx '[0-9a-f]{40} [0-9]+\.[0-9]+\.[0-9]+' <<< "$LEDGER"); then
+    fail "$LEDGER_FILE on main has malformed lines: $INVALID"
+  fi
+  BINARY_VERSION=$(awk -v h="$FINGERPRINT" '$1 == h { print $2; exit }' <<< "$LEDGER")
+
+  LATEST_OTA=""
+  if [ "$FORCE_NATIVE" == "true" ]; then
+    ACTION=native
+  elif [ -z "$BINARY_VERSION" ]; then
+    if [ "$MAINTENANCE" == "true" ]; then
+      error "$PLATFORM fingerprint $FINGERPRINT matches no binary in the stores, so no OTA can reach it. A maintenance release must leave native code untouched."
+      ACTION=failed
+    else
+      ACTION=native
+    fi
+  elif ! read_latest_ota "$PLATFORM" "$FINGERPRINT"; then
+    ACTION=failed
+  else
+    NEWEST="$BINARY_VERSION"
+    if [ -n "$LATEST_OTA" ] && older_than "$NEWEST" "$LATEST_OTA"; then NEWEST="$LATEST_OTA"; fi
+    if older_than "$TAG_VERSION" "$NEWEST"; then
+      error "$PLATFORM runtime $FINGERPRINT already runs $NEWEST: an OTA of $TAG_VERSION would downgrade every app on it."
+      ACTION=failed
+    else
+      ACTION=ota
+    fi
+  fi
+
+  echo "$PLATFORM: $FINGERPRINT -> $ACTION (binary: ${BINARY_VERSION:-none}, latest OTA: ${LATEST_OTA:-none})"
+  SUMMARY+="
+| $PLATFORM | \`$FINGERPRINT\` | ${BINARY_VERSION:-none} | ${LATEST_OTA:-none} | $ACTION |"
+  if [ "$ACTION" == "failed" ]; then
+    FAILED=true
+  else
+    echo "$PLATFORM=$ACTION" >> "$GITHUB_OUTPUT"
+  fi
+done
+
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  printf '### Release %s (main: %s)\n\n%s\n' "$TAG_VERSION" "$MAIN_VERSION" "$SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+fi
+
+if [ "$FAILED" == "true" ]; then exit 1; fi
