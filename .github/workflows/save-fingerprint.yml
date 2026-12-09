@@ -12,6 +12,9 @@ on:
         required: true
         type: string
 
+# The binary goes on its version's GitHub release (see .github/scripts/mobile-ledger.sh): Mobile
+# Router sends an OTA update only to a runtime recorded there.
+
 jobs:
   save-fingerprint:
     name: 💾 Save Fingerprint (${{ inputs.platform }})
@@ -20,8 +23,6 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-        with:
-          token: ${{ secrets.MOBILE_FINGERPRINT_PAT }}
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -91,45 +92,13 @@ jobs:
             echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: 💾 Commit and Push Fingerprint
-        shell: bash
+      - name: 💾 Record the binary on its release
         env:
-          FILE: apps/mobile/.eas-fingerprint-${{ inputs.platform }}
+          GH_TOKEN: ${{ github.token }}
+          PLATFORM: ${{ inputs.platform }}
           RUNTIME: ${{ inputs.runtime_version }}
           VERSION: ${{ steps.current.outputs.version }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          # This job's checkout can be behind main by the time it runs (native
-          # builds take a while), and it may race another Save Fingerprint run
-          # for the other platform. Re-sync onto main's tip and retry the push
-          # a few times instead of failing outright on a non-fast-forward.
-          for attempt in 1 2 3 4 5; do
-            git fetch origin main
-            git checkout -B main origin/main
-
-            # One `<runtime> <version>` line per binary ever shipped, several per runtime once a
-            # refresh build rebuilds one: Mobile Router sends an OTA only to a runtime listed here.
-            touch "$FILE"
-            if grep -qxF "$RUNTIME $VERSION" "$FILE"; then
-              echo "$RUNTIME $VERSION already listed"
-              exit 0
-            fi
-            echo "$RUNTIME $VERSION" >> "$FILE"
-            git add "$FILE"
-            git commit -m "chore(mobile): update build fingerprint"
-
-            if git push origin main; then
-              exit 0
-            fi
-
-            echo "Push rejected (attempt $attempt/5), retrying..."
-            sleep $(( (RANDOM % 5) + 1 ))
-          done
-
-          echo "::error::Couldn't record $RUNTIME $VERSION in $FILE: OTA updates won't target this binary until it's added to main by hand."
-          exit 1
+        run: .github/scripts/mobile-ledger.sh record "$PLATFORM" "$RUNTIME" "$VERSION"
 
       - name: 🧹 Cleanup
         if: always()

@@ -6,6 +6,7 @@
 #   With a pull request into main or release/mobile-*: the base branch says which it is, and
 #   <version> is the one the release will carry once merged. Nothing is published either way.
 # Env:   IOS_HASH, ANDROID_HASH  fingerprints of the commit to release
+#        GH_TOKEN                reads the binaries already shipped (see mobile-ledger.sh)
 #        GITHUB_OUTPUT           receives `ios=` and `android=` lines: `ota`, `native` or `skip`
 #                                (nothing new to ship on that platform)
 # Run from apps/mobile, with EAS authenticated and the app's env vars exported.
@@ -18,6 +19,7 @@ MAIN_REF="origin/main"
 EAS_BRANCH="production"
 SEMVER='^[0-9]+\.[0-9]+\.[0-9]+$'
 HASH='^[0-9a-f]{40}$'
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
 
 error() { echo "::error::$*"; }
 fail() { error "$*"; exit 1; }
@@ -79,12 +81,7 @@ for PLATFORM in ios android; do
   if [ "$PLATFORM" == "ios" ]; then FINGERPRINT="${IOS_HASH:-}"; else FINGERPRINT="${ANDROID_HASH:-}"; fi
   [[ $FINGERPRINT =~ $HASH ]] || fail "Invalid $PLATFORM fingerprint '$FINGERPRINT': the fingerprint computation failed."
 
-  LEDGER_FILE="apps/mobile/.eas-fingerprint-$PLATFORM"
-  LEDGER=$(git show "$MAIN_REF:$LEDGER_FILE") || fail "Can't read $LEDGER_FILE on main."
-  [ -n "$LEDGER" ] || fail "$LEDGER_FILE on main is empty."
-  if INVALID=$(grep -Evx '[0-9a-f]{40} [0-9]+\.[0-9]+\.[0-9]+' <<< "$LEDGER"); then
-    fail "$LEDGER_FILE on main has malformed lines: $INVALID"
-  fi
+  LEDGER=$("$SCRIPTS/mobile-ledger.sh" list "$PLATFORM") || exit 1
   BINARY_VERSION=$(awk -v h="$FINGERPRINT" '$1 == h { print $2 }' <<< "$LEDGER" | sort -V | tail -1)
   NEWEST_VERSION=$(awk '{ print $2 }' <<< "$LEDGER" | sort -V | tail -1)
   NEWEST_RUNTIMES=$(awk -v v="$NEWEST_VERSION" '$2 == v { print $1 }' <<< "$LEDGER")

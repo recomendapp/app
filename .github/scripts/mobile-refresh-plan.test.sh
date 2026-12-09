@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Tests for mobile-refresh-plan.sh, against a throwaway repository with dated release tags.
+# Tests for mobile-refresh-plan.sh, against a throwaway repository with dated release tags and
+# fake releases.
 # Run: .github/scripts/mobile-refresh-plan.test.sh
 set -euo pipefail
 
-PLAN="$(cd "$(dirname "$0")" && pwd)/mobile-refresh-plan.sh"
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
+PLAN="$SCRIPTS/mobile-refresh-plan.sh"
 TMP=$(mktemp -d)
 trap 'rm -rf -- "${TMP:?}"' EXIT
+export RELEASES_DIR="$TMP/releases" PATH="$SCRIPTS/test-helpers:$PATH"
 
 DAY=86400
 NOW=$((1800000000))
@@ -15,7 +18,7 @@ cd "$TMP"
 git init -q
 git checkout -q -b main
 mkdir -p apps/mobile .github/scripts
-touch .github/scripts/mobile-refresh-plan.sh
+touch .github/scripts/mobile-ledger.sh
 
 # release <version> <days ago>: commits main's manifest at that version, dated, and tags it.
 release() {
@@ -25,12 +28,13 @@ release() {
     git -c user.name=test -c user.email=test@example.com commit -qm "release $1"
   git tag "mobile@v$1"
 }
-# binaries <ios versions> <android versions>: one runtime line per version.
+# binaries <ios versions> <android versions>: one binary per version, on its release.
 binaries() {
-  : > apps/mobile/.eas-fingerprint-ios
-  : > apps/mobile/.eas-fingerprint-android
-  for v in $1; do echo "$(printf 'a%.0s' {1..40}) $v" >> apps/mobile/.eas-fingerprint-ios; done
-  for v in $2; do echo "$(printf 'b%.0s' {1..40}) $v" >> apps/mobile/.eas-fingerprint-android; done
+  local v ios android
+  ios=$(printf 'a%.0s' {1..40}) android=$(printf 'b%.0s' {1..40})
+  rm -rf -- "${RELEASES_DIR:?}"
+  for v in $1; do mkdir -p "$RELEASES_DIR/mobile@v$v" && touch "$RELEASES_DIR/mobile@v$v/runtime-ios-$ios.txt"; done
+  for v in $2; do mkdir -p "$RELEASES_DIR/mobile@v$v" && touch "$RELEASES_DIR/mobile@v$v/runtime-android-$android.txt"; done
 }
 
 FAILURES=0
@@ -71,8 +75,11 @@ echo '{"apps/mobile":"1.7.5"}' > .release-please-manifest.json
 expect "current version not tagged yet" 1 "isn't tagged yet"
 
 echo '{"apps/mobile":"1.7.4"}' > .release-please-manifest.json
-: > apps/mobile/.eas-fingerprint-ios
-expect "empty fingerprint list" 1 "missing or empty"
+binaries "" "1.7.2"
+expect "no iOS binary recorded" 1 "No ios binary is recorded"
+
+binaries "1.7.2" "1.7.2"
+GH_FAIL=1 expect "GitHub unreachable" 1 "Can't list the GitHub releases"
 
 binaries "1.7.2" "1.7.2"
 expect "min days 0" 0 "version=1.7.4 platforms=both" 0
@@ -90,10 +97,10 @@ expect "recent release, older one pending" 0 "version=1.8.0 platforms=both"
 binaries "1.7.4" "1.7.4"
 expect "only a recent release pending" 0 "version=1.8.0 platforms=none"
 
-git rm -q .github/scripts/mobile-refresh-plan.sh
+git rm -q .github/scripts/mobile-ledger.sh
 release 1.8.1 30
 binaries "1.7.4" "1.7.4"
-expect "tag older than refresh builds" 1 "predates refresh builds"
+expect "tag older than binaries recorded on releases" 1 "predates binaries recorded on releases"
 
 if [ "$FAILURES" != 0 ]; then
   echo "$FAILURES test(s) failed"

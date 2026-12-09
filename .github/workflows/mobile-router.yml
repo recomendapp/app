@@ -8,9 +8,9 @@ name: 📱 Mobile Router
 # run again) patches binaries that are already out, so it can only go out as an OTA: it fails
 # rather than ship a new binary. No OTA ever replaces a newer version on the same runtime.
 #
-# apps/mobile/.eas-fingerprint-{ios,android} on main list the runtime of every binary that shipped,
-# one `<hash> <version>` per line, appended by save-fingerprint.yml after each successful build.
-# The decision itself is in .github/scripts/mobile-release-plan.sh.
+# Every binary that shipped is recorded on its version's GitHub release by save-fingerprint.yml,
+# with the runtime it embeds (.github/scripts/mobile-ledger.sh). The decision itself is in
+# .github/scripts/mobile-release-plan.sh.
 
 on:
   push:
@@ -130,6 +130,7 @@ jobs:
         working-directory: apps/mobile
         env:
           FORCE_NATIVE: ${{ inputs.force_native || 'none' }}
+          GH_TOKEN: ${{ github.token }}
           IOS_HASH: ${{ steps.current.outputs.ios }}
           ANDROID_HASH: ${{ steps.current.outputs.android }}
         run: |
@@ -285,6 +286,8 @@ jobs:
     name: 💾 Record iOS Binary
     needs: call-ios-build
     if: "!cancelled() && needs.call-ios-build.result == 'success'"
+    permissions:
+      contents: write
     uses: ./.github/workflows/save-fingerprint.yml
     with:
       platform: ios
@@ -295,6 +298,8 @@ jobs:
     name: 💾 Record Android Binary
     needs: [call-android-build-eas, call-android-build]
     if: "!cancelled() && (needs.call-android-build-eas.result == 'success' || needs.call-android-build.result == 'success')"
+    permissions:
+      contents: write
     uses: ./.github/workflows/save-fingerprint.yml
     with:
       platform: android
@@ -358,6 +363,8 @@ jobs:
       - name: 🔎 Determine if each platform's release is breaking
         id: breaking
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           CURRENT="${GITHUB_REF_NAME#mobile@v}"
           SKIP_ENV_VALIDATION=true bunx nx run api:generate-openapi
@@ -367,7 +374,7 @@ jobs:
           # never reported its version.
           previous_binary() {
             local ledger
-            ledger=$(git show "origin/main:apps/mobile/.eas-fingerprint-$1") || return 1
+            ledger=$(.github/scripts/mobile-ledger.sh list "$1") || return 1
             { awk '{ print $2 }' <<< "$ledger"; echo "$CURRENT"; } | sort -uV | grep -xF -B1 "$CURRENT" | grep -vxF "$CURRENT" || true
           }
 

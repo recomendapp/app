@@ -65,9 +65,11 @@ a patch from a maintenance branch, or an old tag run again. A release of main's 
 out as an OTA onto the newest binary: on an older one's runtime, it would miss the current binary
 and every new install.
 
-`apps/mobile/.eas-fingerprint-{ios,android}` list the runtime of every binary that shipped, one
-`<runtime> <version>` per line; each successful native build appends the runtime read from the binary
-itself, once it is uploaded to the stores. Uploads skip EAS Submit, whose queue can take hours:
+Every binary that shipped is recorded on its version's GitHub release, as a
+`runtime-<platform>-<runtime>.txt` asset: each successful native build attaches the runtime read
+from the binary itself, once it is uploaded to the stores, with the workflow's own token
+(`.github/scripts/mobile-ledger.sh`). Keep immutable releases off in the repository settings: they
+would refuse an asset added after the release is published. Uploads skip EAS Submit, whose queue can take hours:
 iOS goes to App Store Connect with `altool` (the API's `INFISICAL_APP_STORE_CONNECT_*` secrets, an
 App Manager key), Android to Google Play's production track through its API
 (`INFISICAL_GOOGLE_PLAY_PUBLISHER_B64`, a base64 service account key allowed to release; the worker's
@@ -77,8 +79,8 @@ would do, and leaves the others alone.
 The build workflows only run through the router.
 
 A binary counts as shipped once it is submitted. If it never goes live (rejected, or never released
-in App Store Connect), later JS-only releases still go to its runtime, which no user has: remove its
-line from the list, and the next release goes native again.
+in App Store Connect), later JS-only releases still go to its runtime, which no user has: delete its
+asset from the release, and the next release goes native again.
 
 An OTA never replaces a newer version: if the binary, or the latest update on its runtime, is already
 past the release's version, the router fails for that platform; if it's already at that version
@@ -87,9 +89,9 @@ each run waits for the earlier ones, so it plans once their binaries are recorde
 hours at most; past that it fails, and you run it again.
 
 Never re-run a release from the Actions page: its plan may be stale, so the router refuses it. Run
-Mobile Router again on the tag instead, and it plans again. Tags cut before refresh builds existed
-carry an older router, which builds both platforms and overwrites the fingerprint lists: don't run it
-by hand on those.
+Mobile Router again on the tag instead, and it plans again. Tags up to `mobile@v1.8.1` carry an older
+router, which reads the binaries from files on `main` that no longer exist: it fails on those, so
+ship from a newer tag or a maintenance branch.
 
 **Mobile Release Check** runs the same plan on every pull request into `release/mobile-*` and on
 Release Please's pull request into `main`, so a release that would fail at tag time can't be merged;

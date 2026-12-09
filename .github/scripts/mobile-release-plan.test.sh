@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
-# Tests for mobile-release-plan.sh, against a throwaway git remote and a fake `bunx eas`.
+# Tests for mobile-release-plan.sh, against a throwaway git remote, fake releases and a fake
+# `bunx eas`.
 # Run: .github/scripts/mobile-release-plan.test.sh
 set -euo pipefail
 
-PLAN="$(cd "$(dirname "$0")" && pwd)/mobile-release-plan.sh"
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
+PLAN="$SCRIPTS/mobile-release-plan.sh"
 TMP=$(mktemp -d)
 trap 'rm -rf -- "${TMP:?}"' EXIT
+export RELEASES_DIR="$TMP/releases"
+# binary <platform> <runtime> <version> [<tag prefix>]: records a binary on its release.
+binary() { mkdir -p "$RELEASES_DIR/${4:-mobile@v}$3" && echo "$2" > "$RELEASES_DIR/${4:-mobile@v}$3/runtime-$1-$2.txt"; }
 
 hash_of() { printf "$1%.0s" {1..40}; }
 I7=$(hash_of c) A7=$(hash_of d) I8=$(hash_of a) A8=$(hash_of b) NEW=$(hash_of e)
@@ -16,14 +21,18 @@ cd "$TMP/work"
 git checkout -q -b main
 mkdir -p apps/mobile
 echo '{"apps/mobile":"1.9.0"}' > .release-please-manifest.json
-printf '%s 1.7.0\n%s 1.8.0\n%s 1.7.4\n' "$I7" "$I8" "$I7" > apps/mobile/.eas-fingerprint-ios
-printf '%s 1.7.0\n%s 1.8.0\n' "$A7" "$A8" > apps/mobile/.eas-fingerprint-android
+binary ios "$I7" 1.7.0
+binary ios "$I8" 1.8.0
+binary ios "$I7" 1.7.4
+binary android "$A7" 1.7.0
+binary android "$A8" 1.8.0
 git add -A
 git -c user.name=test -c user.email=test@example.com commit -qm init
 git push -q origin main
 
 # Fake `bunx eas update:list`: the latest update on runtime <hash> has the message in $OTA_<hash>.
 mkdir "$TMP/bin"
+cp "$SCRIPTS/test-helpers/gh" "$TMP/bin/gh"
 cat > "$TMP/bin/bunx" << 'EOF'
 #!/usr/bin/env bash
 [ -n "${EAS_FAIL:-}" ] && exit 1
@@ -99,29 +108,31 @@ expect "PR version off the branch's line" 1 "doesn't belong on release/mobile-1.
 expect "PR into another branch" 1 "neither main nor" -- "${BOTH8[@]}" -- 1.9.0 none develop
 
 I9=$(hash_of f)
-echo "$I9 1.9.0" >> apps/mobile/.eas-fingerprint-ios
-git -c user.name=test -c user.email=test@example.com commit -qam "iOS 1.9.0 binary"
-git push -q origin main
+binary ios "$I9" 1.9.0
 expect "force_native when iOS already has this version's binary" 0 "ios=skip android=native" -- IOS_HASH="$I9" ANDROID_HASH="$A8" -- 1.9.0 both
 expect "OTA to the previous binary's runtime" 0 "ios=native android=ota" -- "${BOTH8[@]}" -- 1.9.0 none
 expect "run again after its native build" 0 "ios=skip android=ota" -- IOS_HASH="$I9" ANDROID_HASH="$A8" -- 1.9.0 none
 
 # Two iOS binaries of 1.9.0 (a runtime fix rebuilt), the later one with a lower hash.
 I9B=$(hash_of 0)
-echo "$I9B 1.9.0" >> apps/mobile/.eas-fingerprint-ios
-git -c user.name=test -c user.email=test@example.com commit -qam "iOS 1.9.0 rebuilt"
-git push -q origin main
+binary ios "$I9B" 1.9.0
 expect "OTA onto any of the newest version's binaries" 0 "ios=ota android=ota" -- IOS_HASH="$I9B" ANDROID_HASH="$A8" -- 1.9.1 none main
 
-echo "garbage" >> apps/mobile/.eas-fingerprint-ios
-git -c user.name=test -c user.email=test@example.com commit -qam "corrupt"
-git push -q origin main
-expect "malformed fingerprint list" 1 "has malformed lines: garbage" -- "${BOTH8[@]}" -- 1.9.0 none
+# Only published mobile releases' runtime assets count.
+I10=$(hash_of 1)
+binary ios "$I10" 1.10.0
+touch "$RELEASES_DIR/mobile@v1.10.0/.draft"
+binary ios "$I10" 2.0.0 "web@v"
+echo "build log" > "$RELEASES_DIR/mobile@v1.8.0/build.log"
+echo "$I10" > "$RELEASES_DIR/mobile@v1.9.0/runtime-ios-$I10.txt.starter"
+expect "drafts, other apps, other assets and cut-short uploads ignored" 0 "ios=native android=ota" -- IOS_HASH="$I10" ANDROID_HASH="$A8" -- 1.9.0 none
+expect "GitHub unreachable" 1 "Can't list the GitHub releases" -- "${BOTH8[@]}" GH_FAIL=1 -- 1.9.0 none
 
-git rm -q apps/mobile/.eas-fingerprint-ios
-git -c user.name=test -c user.email=test@example.com commit -qm "remove"
-git push -q origin main
-expect "missing fingerprint list" 1 "Can't read apps/mobile/.eas-fingerprint-ios" -- "${BOTH8[@]}" -- 1.9.0 none
+touch "$RELEASES_DIR/mobile@v1.8.0/runtime-ios-garbage.txt"
+expect "malformed binary record" 1 "Malformed binary record 'runtime-ios-garbage.txt'" -- "${BOTH8[@]}" -- 1.9.0 none
+
+find "$RELEASES_DIR" -name 'runtime-ios-*' -delete
+expect "no iOS binary recorded" 1 "No ios binary is recorded" -- "${BOTH8[@]}" -- 1.9.0 none
 
 if [ "$FAILURES" != 0 ]; then
   echo "$FAILURES test(s) failed"
