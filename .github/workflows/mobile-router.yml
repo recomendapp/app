@@ -271,7 +271,7 @@ jobs:
     secrets: inherit
 
   call-android-build:
-    name: 🤖 Build Android (Self-Hosted fallback)
+    name: 🤖 Build Android (local build fallback)
     needs: [plan, call-android-build-eas]
     # !cancelled(): without a status function, `if` implicitly requires every need to have
     # succeeded, so a failed EAS build would skip its own fallback.

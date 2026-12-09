@@ -86,7 +86,7 @@ jobs:
           STATUS=$(jq -r '.status' <<< "$BUILD")
           echo "Android build $ID: $STATUS"
           if [ "$STATUS" != "FINISHED" ]; then
-            echo "::error::Android build $ID did not finish (status: $STATUS): the self-hosted fallback takes over."
+            echo "::error::Android build $ID did not finish (status: $STATUS): the local build fallback takes over."
             exit 1
           fi
           curl -fsSL -o build.aab "$(jq -er '.artifacts.buildUrl' <<< "$BUILD")"
