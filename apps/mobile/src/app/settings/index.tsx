@@ -13,8 +13,10 @@ import { upperFirst } from 'lodash';
 import { LucideIcon } from 'lucide-react-native';
 import { useCallback, useMemo } from 'react';
 import { Alert, Pressable } from 'react-native';
-import { useTranslations } from 'use-intl';
+import { useFormatter, useTranslations } from 'use-intl';
 import * as Application from 'expo-application';
+import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 import app from '../../constants/app';
 import { Badge } from '../../components/ui/Badge';
 import { client } from '@libs/api-js';
@@ -40,6 +42,15 @@ type Route = BaseRoute &
       }
   );
 
+// An OTA update replaces the JS, not the binary: the version it was released as comes with
+// its config, while nativeApplicationVersion stays the store build's.
+const nativeVersion = Application.nativeApplicationVersion;
+const appVersion = Constants.expoConfig?.version ?? nativeVersion;
+const runningUpdate =
+  Updates.isEnabled && !Updates.isEmbeddedLaunch && Updates.updateId
+    ? { id: Updates.updateId.slice(0, 7), createdAt: Updates.createdAt }
+    : null;
+
 const SettingsScreen = () => {
   const { user, customerInfo, logout, forceLogout } = useAuth();
   const { colors, mode, theme } = useTheme();
@@ -47,8 +58,7 @@ const SettingsScreen = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const t = useTranslations();
-
-  const appVersion = useMemo(() => Application.nativeApplicationVersion, []);
+  const format = useFormatter();
 
   const handleLogout = useCallback(async () => {
     try {
@@ -195,7 +205,18 @@ const SettingsScreen = () => {
   const renderFooter = useCallback(
     () => (
       <Pressable
-        onPress={() => Alert.alert(`DEBUG`, `Api URL: ${client.getConfig().baseUrl}`)}
+        onPress={() =>
+          Alert.alert(
+            `DEBUG`,
+            [
+              `Api URL: ${client.getConfig().baseUrl}`,
+              `Build: ${nativeVersion} (${Application.nativeBuildVersion})`,
+              `Runtime: ${Updates.runtimeVersion}`,
+              `Channel: ${Updates.channel}`,
+              `Update: ${Updates.isEmbeddedLaunch ? 'embedded' : Updates.updateId}`,
+            ].join('\n'),
+          )
+        }
         style={[
           tw`items-center justify-center`,
           {
@@ -209,9 +230,16 @@ const SettingsScreen = () => {
           {app.name} •{' '}
           {upperFirst(t('common.messages.version_value', { value: appVersion || 'N/A' }))}
         </Text>
+        {runningUpdate && (
+          <Text textColor="muted" style={tw`text-xs`}>
+            {nativeVersion} · OTA {runningUpdate.id}
+            {runningUpdate.createdAt &&
+              ` · ${format.dateTime(runningUpdate.createdAt, { dateStyle: 'medium' })}`}
+          </Text>
+        )}
       </Pressable>
     ),
-    [appVersion, t, insets.left, insets.right, theme],
+    [format, t, insets.left, insets.right, theme],
   );
 
   return (
