@@ -1,5 +1,14 @@
 # mobile
 
+## [1.8.1](https://github.com/recomendapp/app/compare/mobile@v1.8.0...mobile@v1.8.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **mobile:** drop the doubled bottom inset in Android tab screens ([#114](https://github.com/recomendapp/app/issues/114)) ([c25a433](https://github.com/recomendapp/app/commit/c25a4338409830b0ff4ef81ace3975ca4e3e4a5a))
+* **mobile:** sheet insets, auth sheets and floating bar ([#105](https://github.com/recomendapp/app/issues/105)) ([0cb37b9](https://github.com/recomendapp/app/commit/0cb37b9e35c5d55dbf92d3ca1c9cd89b5d6699c1))
+* **mobile:** show the version an OTA update shipped as in settings ([#110](https://github.com/recomendapp/app/issues/110)) ([dfd6494](https://github.com/recomendapp/app/commit/dfd64942202e8de736f60d903b3b36ef2bfa86ec))
+
 ## [1.8.0](https://github.com/recomendapp/app/compare/mobile@v1.7.0...mobile@v1.8.0) (2026-11-26)
 
 
