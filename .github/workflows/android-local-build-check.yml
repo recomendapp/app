@@ -1,0 +1,127 @@
+name: 🧪 Android Local Build Check (temporary)
+
+# Runs the Android fallback's build on a GitHub-hosted runner, without uploading anything, to check
+# it fits in its memory and disk before #113 merges; removed before it does.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: 🤖 Android local build (no upload)
+    if: github.head_ref == 'ci/mobile-refresh-build'
+    runs-on: ubuntu-latest
+    steps:
+      # A GitHub-hosted runner has 16 GB of RAM and little free disk: make room, and size Gradle's
+      # and Kotlin's daemons for it (the user's gradle.properties wins over the generated project's).
+      - name: 🧹 Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+
+      - name: 🐘 Size Gradle for the runner
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError
+          kotlin.daemon.jvmargs=-Xmx2g
+          org.gradle.workers.max=3
+          org.gradle.parallel=true
+          org.gradle.caching=true
+          EOF
+          echo "NODE_OPTIONS=--max-old-space-size=4096" >> "$GITHUB_ENV"
+
+      - name: ⬇️ Checkout Code
+        uses: actions/checkout@v7
+
+      - name: 📦 Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: 🔧 Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: ☕ Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 🗄️ Cache Bun install
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
+      - name: ⚙️ Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: 🔨 Setup EAS
+        uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.INFISICAL_EXPO_TOKEN }}
+
+      - name: ⛏️ Setup EAS local builds
+        run: bun add -g eas-cli-local-build-plugin
+
+      - name: 📝 Prepare Environment Files
+        run: |
+          cat <<EOF > apps/mobile/.env
+          APP_VARIANT=production
+          EXPO_PUBLIC_API_URL="${{ secrets.INFISICAL_MOBILE_EXPO_PUBLIC_API_URL }}"
+          EXPO_PUBLIC_WEB_APP="${{ secrets.INFISICAL_MOBILE_EXPO_PUBLIC_WEB_APP }}"
+          EXPO_PUBLIC_FACEBOOK_APP_ID="${{ secrets.INFISICAL_MOBILE_EXPO_PUBLIC_FACEBOOK_APP_ID }}"
+          EXPO_PUBLIC_FACEBOOK_CLIENT_TOKEN="${{ secrets.INFISICAL_MOBILE_EXPO_PUBLIC_FACEBOOK_CLIENT_TOKEN }}"
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID="${{ secrets.INFISICAL_MOBILE_EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}"
+          EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID="${{ secrets.INFISICAL_MOBILE_EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID }}"
+          EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY="${{ secrets.INFISICAL_MOBILE_EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY }}"
+          EXPO_PUBLIC_SENTRY_DSN="${{ secrets.INFISICAL_MOBILE_EXPO_PUBLIC_SENTRY_DSN }}"
+          SENTRY_AUTH_TOKEN="${{ secrets.INFISICAL_MOBILE_SENTRY_AUTH_TOKEN }}"
+          SENTRY_ORG="${{ secrets.INFISICAL_MOBILE_SENTRY_ORG }}"
+          SENTRY_PROJECT="${{ secrets.INFISICAL_MOBILE_SENTRY_PROJECT }}"
+          SENTRY_DISABLE_AUTO_UPLOAD="${{ secrets.INFISICAL_MOBILE_SENTRY_DISABLE_AUTO_UPLOAD }}"
+          TMDB_IMAGE_BASE_URL="${{ secrets.INFISICAL_MOBILE_TMDB_IMAGE_BASE_URL }}"
+          EOF
+
+      - name: 🏗️ EAS Build (via Nx)
+        timeout-minutes: 120
+        run: bunx nx build mobile --platform android --profile production --local --non-interactive --output build.aab
+
+      - name: 🔎 Read the binary's runtime version
+        id: runtime
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          # The runtime the binary embeds, which OTA updates must match to reach it.
+          ENTRIES=$(unzip -Z1 build.aab | grep -E '^base/assets/fingerprint$' || true)
+          if [ "$(grep -c . <<< "$ENTRIES")" != "1" ]; then
+            echo "::error::Expected one embedded fingerprint in build.aab, found: ${ENTRIES:-none}"
+            exit 1
+          fi
+          RUNTIME=$(unzip -p build.aab "$ENTRIES" | tr -d '[:space:]')
+          if ! [[ $RUNTIME =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid embedded runtime version '$RUNTIME' in build.aab."
+            exit 1
+          fi
+          echo "Binary runtime version: $RUNTIME"
+          echo "value=$RUNTIME" >> "$GITHUB_OUTPUT"
+
+      - name: 📊 Resources after the build
+        if: always()
+        run: |
+          free -h
+          df -h /
+          ls -la apps/mobile/build.aab || true
+
+      - name: 🧹 Cleanup
+        if: always()
+        run: |
+          rm -f apps/mobile/build.aab
+          rm -f apps/mobile/.env
