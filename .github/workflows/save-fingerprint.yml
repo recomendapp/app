@@ -109,11 +109,11 @@ jobs:
             git fetch origin main
             git checkout -B main origin/main
 
-            # One `<runtime> <version>` line per binary ever shipped: Mobile Router sends an OTA
-            # only to a runtime listed here.
+            # One `<runtime> <version>` line per binary ever shipped, several per runtime once a
+            # refresh build rebuilds one: Mobile Router sends an OTA only to a runtime listed here.
             touch "$FILE"
-            if awk -v h="$RUNTIME" '$1 == h { found = 1 } END { exit !found }' "$FILE"; then
-              echo "Runtime $RUNTIME already listed"
+            if grep -qxF "$RUNTIME $VERSION" "$FILE"; then
+              echo "$RUNTIME $VERSION already listed"
               exit 0
             fi
             echo "$RUNTIME $VERSION" >> "$FILE"

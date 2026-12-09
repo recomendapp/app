@@ -121,7 +121,7 @@ jobs:
           set -a
           source .env
           set +a
-          ../../.github/scripts/mobile-release-plan.sh "$VERSION" false "$BASE"
+          ../../.github/scripts/mobile-release-plan.sh "$VERSION" none "$BASE"
 
       - name: 🧹 Cleanup
         if: always()

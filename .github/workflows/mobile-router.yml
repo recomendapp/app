@@ -19,9 +19,10 @@ on:
   workflow_dispatch:
     inputs:
       force_native:
-        description: 'Build and submit to the stores even if the fingerprint already shipped (main releases only). Run it on a mobile@v* tag.'
-        type: boolean
-        default: false
+        description: "Build and submit these platforms to the stores even if their fingerprint already shipped (main's version only). Run it on a mobile@v* tag."
+        type: choice
+        options: [none, ios, android, both]
+        default: none
 
 # One release at a time: OTA updates publish in tag order, and a release waits for the previous
 # one's native builds to record their runtimes before planning its own.
@@ -103,7 +104,7 @@ jobs:
         id: decide
         working-directory: apps/mobile
         env:
-          FORCE_NATIVE: ${{ inputs.force_native == true }}
+          FORCE_NATIVE: ${{ inputs.force_native || 'none' }}
           IOS_HASH: ${{ steps.current.outputs.ios }}
           ANDROID_HASH: ${{ steps.current.outputs.android }}
         run: |
@@ -269,7 +270,15 @@ jobs:
         id: breaking
         run: |
           CURRENT_TAG="$GITHUB_REF_NAME"
-          PREVIOUS_TAG=$(git tag -l 'mobile@*' --sort=-v:refname | grep -v "^${CURRENT_TAG}$" | head -1)
+          CURRENT="${{ steps.version.outputs.value }}"
+          # Compare with the binaries already in the stores, not the previous tag: an OTA-only
+          # release never reported its version. With both platforms, the older one's.
+          previous_binary() {
+            { git show "origin/main:apps/mobile/.eas-fingerprint-$1" | awk '{ print $2 }'; echo "$CURRENT"; } |
+              sort -uV | grep -xF -B1 "$CURRENT" | grep -vxF "$CURRENT" || true
+          }
+          PREVIOUS_VERSION=$(printf '%s\n' "$(previous_binary ios)" "$(previous_binary android)" | grep . | sort -V | head -1 || true)
+          PREVIOUS_TAG="${PREVIOUS_VERSION:+mobile@v$PREVIOUS_VERSION}"
 
           # Signal A: mobile release-please MAJOR bump -- a `BREAKING CHANGE:` footer
           # or `!` on the commit that triggered it. The only source that can know

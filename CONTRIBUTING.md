@@ -64,8 +64,8 @@ a patch from a maintenance branch, or an old tag run again.
 
 `apps/mobile/.eas-fingerprint-{ios,android}` list the runtime of every binary that shipped, one
 `<runtime> <version>` per line; each successful native build appends the runtime read from the binary
-itself. Running the router by hand on a tag with `force_native` builds for the stores even when an OTA
-would do.
+itself. Running the router by hand on a tag with `force_native` (`ios`, `android` or `both`) builds
+those platforms for the stores even when an OTA would do.
 
 An OTA never replaces a newer version: if the binary, or the latest update on its runtime, is already
 past the release's version, the router fails for that platform. Releases run one at a time, in tag
@@ -78,7 +78,13 @@ time, since EAS can get a newer update in between.
 
 Only a native build is reported to the API's version policy. An OTA leaves the binary, and the
 `x-app-version` it sends, as they were -- so after a `1.8.1` OTA, phones still report `1.8.0`, and the
-stores go from `1.8.0` to whichever version next needs a binary.
+stores go from `1.8.0` to whichever version next needs a binary. Whether that version is breaking is
+judged against the previous binary in the stores, not the previous tag.
+
+OTA updates fix the apps already installed; new installs should start on the current version.
+**Mobile Refresh Build** runs every Monday: on each platform where a release has been OTA-only for
+14 days or more, it rebuilds the current version for the stores (`force_native`). The binary keeps
+the runtime already out, so the next OTA reaches it and the older binaries alike.
 
 ### Patching a version that is already out
 

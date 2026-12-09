@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Decides, per platform, whether a mobile release ships as an OTA update or a native build.
 #
-# Usage: mobile-release-plan.sh <version> <force native: true|false> [<pull request base branch>]
+# Usage: mobile-release-plan.sh <version> <force native: none|ios|android|both> [<pull request base branch>]
 #   With a tag (no base branch): a release older than main's version is a maintenance release.
 #   With a pull request into main or release/mobile-*: the base branch says which it is, and
 #   <version> is the one the release will carry once merged. Nothing is published either way.
@@ -23,6 +23,7 @@ fail() { error "$*"; exit 1; }
 older_than() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" == "$1" ]; }
 
 [[ $TAG_VERSION =~ $SEMVER ]] || fail "Tag version '$TAG_VERSION' isn't <major>.<minor>.<patch>."
+[[ $FORCE_NATIVE =~ ^(none|ios|android|both)$ ]] || fail "Force native must be none, ios, android or both, not '$FORCE_NATIVE'."
 
 git fetch --quiet origin main
 MAIN_VERSION=$(git show "$MAIN_REF:.release-please-manifest.json" | jq -r '."apps/mobile" // empty') || true
@@ -44,7 +45,7 @@ else
 fi
 echo "Release $TAG_VERSION${BASE_BRANCH:+ into $BASE_BRANCH}, main is at $MAIN_VERSION -> maintenance release: $MAINTENANCE"
 
-if [ "$MAINTENANCE" == "true" ] && [ "$FORCE_NATIVE" == "true" ]; then
+if [ "$MAINTENANCE" == "true" ] && [ "$FORCE_NATIVE" != "none" ]; then
   fail "A maintenance release ($TAG_VERSION) can't go to the stores: cut a release from main instead."
 fi
 
@@ -80,10 +81,10 @@ for PLATFORM in ios android; do
   if INVALID=$(grep -Evx '[0-9a-f]{40} [0-9]+\.[0-9]+\.[0-9]+' <<< "$LEDGER"); then
     fail "$LEDGER_FILE on main has malformed lines: $INVALID"
   fi
-  BINARY_VERSION=$(awk -v h="$FINGERPRINT" '$1 == h { print $2; exit }' <<< "$LEDGER")
+  BINARY_VERSION=$(awk -v h="$FINGERPRINT" '$1 == h { print $2 }' <<< "$LEDGER" | sort -V | tail -1)
 
   LATEST_OTA=""
-  if [ "$FORCE_NATIVE" == "true" ]; then
+  if [ "$FORCE_NATIVE" == "both" ] || [ "$FORCE_NATIVE" == "$PLATFORM" ]; then
     ACTION=native
   elif [ -z "$BINARY_VERSION" ]; then
     if [ "$MAINTENANCE" == "true" ]; then
