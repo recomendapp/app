@@ -4,13 +4,14 @@
 # A platform needs one when a release has been OTA-only there for at least <min days>.
 #
 # Usage: mobile-refresh-plan.sh <min days>
-# Run at the root of a main checkout with its tags. Writes `version=` and `platforms=` (none, ios,
-# android or both) to $GITHUB_OUTPUT.
+# Run at the root of a main checkout with its tags, with GH_TOKEN reading the releases. Writes
+# `version=` and `platforms=` (none, ios, android or both) to $GITHUB_OUTPUT.
 set -euo pipefail
 
 MIN_DAYS="$1"
 NOW="${NOW:-$(date +%s)}"
 SEMVER='^[0-9]+\.[0-9]+\.[0-9]+$'
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
 
 fail() { echo "::error::$*"; exit 1; }
 older_than() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" == "$1" ]; }
@@ -25,9 +26,8 @@ RELEASES=$(git tag -l 'mobile@v*' --merged HEAD | sed 's/^mobile@v//' | grep -E 
 
 REFRESH=()
 for PLATFORM in ios android; do
-  FILE="apps/mobile/.eas-fingerprint-$PLATFORM"
-  [ -s "$FILE" ] || fail "$FILE is missing or empty."
-  NATIVE=$(awk '{ print $2 }' "$FILE" | sort -V | tail -1)
+  LEDGER=$("$SCRIPTS/mobile-ledger.sh" list "$PLATFORM") || exit 1
+  NATIVE=$(awk '{ print $2 }' <<< "$LEDGER" | sort -V | tail -1)
 
   if ! older_than "$NATIVE" "$VERSION"; then
     echo "$PLATFORM: $NATIVE is in the stores, up to date"
@@ -57,10 +57,10 @@ case "${REFRESH[*]:-}" in
   *) PLATFORMS="${REFRESH[0]}" ;;
 esac
 echo "Refresh: $PLATFORMS"
-# A refresh runs Mobile Router as it is at the tag: an older one rebuilds both platforms and
-# overwrites the fingerprint lists.
-if [ "$PLATFORMS" != "none" ] && ! git cat-file -e "refs/tags/mobile@v$VERSION:.github/scripts/mobile-refresh-plan.sh" 2> /dev/null; then
-  fail "mobile@v$VERSION predates refresh builds: its Mobile Router can't do one. The next release can."
+# A refresh runs Mobile Router as it is at the tag: an older one can't do refresh builds, or
+# records its binaries in files on main that nothing reads anymore.
+if [ "$PLATFORMS" != "none" ] && ! git cat-file -e "refs/tags/mobile@v$VERSION:.github/scripts/mobile-ledger.sh" 2> /dev/null; then
+  fail "mobile@v$VERSION predates binaries recorded on releases: its Mobile Router can't do a refresh build. The next release can."
 fi
 echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 echo "platforms=$PLATFORMS" >> "$GITHUB_OUTPUT"

@@ -110,6 +110,7 @@ jobs:
         working-directory: apps/mobile
         env:
           BASE: ${{ github.base_ref }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ steps.scope.outputs.release }}
           IOS_HASH: ${{ steps.current.outputs.ios }}
           ANDROID_HASH: ${{ steps.current.outputs.android }}

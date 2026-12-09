@@ -27,7 +27,10 @@ jobs:
           args: -color
 
       - name: 🐚 shellcheck
-        run: shellcheck .github/scripts/*.sh
+        run: shellcheck .github/scripts/*.sh .github/scripts/test-helpers/*
+
+      - name: 🧪 Test mobile-ledger.sh
+        run: .github/scripts/mobile-ledger.test.sh
 
       - name: 🧪 Test mobile-release-plan.sh
         run: .github/scripts/mobile-release-plan.test.sh
