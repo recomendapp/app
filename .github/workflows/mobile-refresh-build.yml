@@ -30,7 +30,9 @@ jobs:
 
       - name: 🧭 Plan the refresh
         id: plan
-        run: .github/scripts/mobile-refresh-plan.sh "${{ inputs.min_days || 14 }}"
+        env:
+          MIN_DAYS: ${{ inputs.min_days }}
+        run: .github/scripts/mobile-refresh-plan.sh "${MIN_DAYS:-14}"
 
       - name: 🚀 Start Mobile Router
         if: steps.plan.outputs.platforms != 'none'

@@ -9,7 +9,9 @@ name: 📱 Mobile Release Check
 on:
   pull_request:
     branches: [main, 'release/mobile-*']
-    types: [opened, synchronize, reopened]
+    # edited: a pull request retargeted from main to release/mobile-* must be checked again. Never
+    # skip the job on other edits: a skipped run would count as a pass for the required check.
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read

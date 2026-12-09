@@ -6,7 +6,8 @@
 #   With a pull request into main or release/mobile-*: the base branch says which it is, and
 #   <version> is the one the release will carry once merged. Nothing is published either way.
 # Env:   IOS_HASH, ANDROID_HASH  fingerprints of the commit to release
-#        GITHUB_OUTPUT           receives `ios=` and `android=` lines, `ota` or `native`
+#        GITHUB_OUTPUT           receives `ios=` and `android=` lines: `ota`, `native` or `skip`
+#                                (nothing new to ship on that platform)
 # Run from apps/mobile, with EAS authenticated and the app's env vars exported.
 set -euo pipefail
 
@@ -46,7 +47,7 @@ fi
 echo "Release $TAG_VERSION${BASE_BRANCH:+ into $BASE_BRANCH}, main is at $MAIN_VERSION -> maintenance release: $MAINTENANCE"
 
 if [ "$MAINTENANCE" == "true" ] && [ "$FORCE_NATIVE" != "none" ]; then
-  fail "A maintenance release ($TAG_VERSION) can't go to the stores: cut a release from main instead."
+  fail "$TAG_VERSION is older than main's $MAIN_VERSION (a maintenance release, or main moved on while this run waited): it can't go to the stores."
 fi
 
 # Sets LATEST_OTA to the version of the newest update on that platform's runtime, empty if none.
@@ -58,7 +59,10 @@ read_latest_ota() {
     error "Can't list the $platform updates on runtime $hash."
     return 1
   fi
-  message=$(jq -r '[.currentPage[] | select(.isRollBackToEmbedded | not)][0].message // empty' <<< "$json")
+  if ! message=$(jq -er '(.currentPage | arrays) as $page | [$page[] | select(.isRollBackToEmbedded | not)][0].message // ""' <<< "$json" 2> /dev/null); then
+    error "Unexpected output from eas update:list for $platform runtime $hash: $json"
+    return 1
+  fi
   [ -z "$message" ] && return 0
   if [[ $message =~ Release\ mobile@v([0-9]+\.[0-9]+\.[0-9]+) ]]; then
     LATEST_OTA="${BASH_REMATCH[1]}"
@@ -82,10 +86,20 @@ for PLATFORM in ios android; do
     fail "$LEDGER_FILE on main has malformed lines: $INVALID"
   fi
   BINARY_VERSION=$(awk -v h="$FINGERPRINT" '$1 == h { print $2 }' <<< "$LEDGER" | sort -V | tail -1)
+  NEWEST_VERSION=$(awk '{ print $2 }' <<< "$LEDGER" | sort -V | tail -1)
+  NEWEST_RUNTIMES=$(awk -v v="$NEWEST_VERSION" '$2 == v { print $1 }' <<< "$LEDGER")
 
   LATEST_OTA=""
-  if [ "$FORCE_NATIVE" == "both" ] || [ "$FORCE_NATIVE" == "$PLATFORM" ]; then
-    ACTION=native
+  if [ "$FORCE_NATIVE" != "none" ] && [ "$FORCE_NATIVE" != "both" ] && [ "$FORCE_NATIVE" != "$PLATFORM" ]; then
+    echo "$PLATFORM: not asked for, left as it is"
+    ACTION=skip
+  elif [ "$FORCE_NATIVE" != "none" ]; then
+    if older_than "$NEWEST_VERSION" "$TAG_VERSION"; then
+      ACTION=native
+    else
+      echo "$PLATFORM: $NEWEST_VERSION is already the newest binary, nothing to rebuild"
+      ACTION=skip
+    fi
   elif [ -z "$BINARY_VERSION" ]; then
     if [ "$MAINTENANCE" == "true" ]; then
       error "$PLATFORM fingerprint $FINGERPRINT matches no binary in the stores, so no OTA can reach it. A maintenance release must leave native code untouched."
@@ -93,6 +107,9 @@ for PLATFORM in ios android; do
     else
       ACTION=native
     fi
+  elif [ "$MAINTENANCE" == "false" ] && ! grep -qxF "$FINGERPRINT" <<< "$NEWEST_RUNTIMES"; then
+    echo "$PLATFORM: $FINGERPRINT is $BINARY_VERSION's runtime, not the newest binary's ($NEWEST_VERSION): an OTA would miss it and every new install"
+    ACTION=native
   elif ! read_latest_ota "$PLATFORM" "$FINGERPRINT"; then
     ACTION=failed
   else
@@ -101,6 +118,9 @@ for PLATFORM in ios android; do
     if older_than "$TAG_VERSION" "$NEWEST"; then
       error "$PLATFORM runtime $FINGERPRINT already runs $NEWEST: an OTA of $TAG_VERSION would downgrade every app on it."
       ACTION=failed
+    elif [ "$TAG_VERSION" == "$NEWEST" ]; then
+      echo "$PLATFORM: runtime $FINGERPRINT already runs $TAG_VERSION, nothing to publish"
+      ACTION=skip
     else
       ACTION=ota
     fi

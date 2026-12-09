@@ -24,19 +24,19 @@ on:
         options: [none, ios, android, both]
         default: none
 
-# One release at a time: OTA updates publish in tag order, and a release waits for the previous
-# one's native builds to record their runtimes before planning its own.
-concurrency:
-  group: mobile-release
-  cancel-in-progress: false
-
 jobs:
   plan:
     name: 🧭 Plan Release
     runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
     outputs:
       ios: ${{ steps.decide.outputs.ios }}
       android: ${{ steps.decide.outputs.android }}
+      ios_runtime: ${{ steps.current.outputs.ios }}
+      android_runtime: ${{ steps.current.outputs.android }}
     steps:
       - name: 🏷️ Check the ref is a release tag
         run: |
@@ -44,6 +44,31 @@ jobs:
             echo "::error::Run this workflow on a mobile@v* tag, not on '$GITHUB_REF_NAME'."
             exit 1
           fi
+
+      # One release at a time, in the order they started: OTA updates publish in tag order, and a
+      # release plans only once the previous one's binaries are recorded. Not a concurrency group,
+      # which keeps a single pending run and cancels it when a third one comes.
+      - name: ⏳ Wait for earlier releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A re-run keeps its run id, so it would skip the queue of the runs started since.
+          if [ "$GITHUB_RUN_ATTEMPT" != "1" ]; then
+            echo "::error::Don't re-run a release: run Mobile Router again on $GITHUB_REF_NAME, so it waits for the releases started since."
+            exit 1
+          fi
+          while true; do
+            if ! EARLIER=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow mobile-router.yml --limit 100 --json databaseId,status \
+              --jq "[.[] | select(.databaseId < $GITHUB_RUN_ID and .status != \"completed\")] | length"); then
+              echo "Couldn't list Mobile Router runs, retrying..."
+              sleep 60
+              continue
+            fi
+            [ "$EARLIER" == "0" ] && break
+            echo "Waiting for $EARLIER earlier Mobile Router run(s)..."
+            sleep 60
+          done
 
       - uses: actions/checkout@v7
         with:
@@ -125,6 +150,14 @@ jobs:
     if: needs.plan.outputs.ios == 'ota' || needs.plan.outputs.android == 'ota'
     runs-on: ubuntu-latest
     steps:
+      - name: 🔁 Refuse a re-run
+        run: |
+          # The plan it reuses can be stale: a newer update may have gone out on the same runtime.
+          if [ "$GITHUB_RUN_ATTEMPT" != "1" ]; then
+            echo "::error::Don't re-run an OTA update: run Mobile Router again on $GITHUB_REF_NAME, so it plans again."
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
@@ -190,6 +223,34 @@ jobs:
             --platform "${{ steps.platforms.outputs.value }}" \
             --non-interactive
 
+      - name: ✅ Check the update reached the planned runtimes
+        working-directory: apps/mobile
+        shell: bash
+        env:
+          IOS: ${{ needs.plan.outputs.ios }}
+          ANDROID: ${{ needs.plan.outputs.android }}
+          IOS_RUNTIME: ${{ needs.plan.outputs.ios_runtime }}
+          ANDROID_RUNTIME: ${{ needs.plan.outputs.android_runtime }}
+        run: |
+          # eas update computes the runtime with EAS's production env, the plan with .env: if they
+          # ever differ, the update went to a runtime no binary has.
+          set -a
+          source .env
+          set +a
+          FAILED=false
+          for PLATFORM in ios android; do
+            if [ "$PLATFORM" == "ios" ]; then ACTION="$IOS" RUNTIME="$IOS_RUNTIME"; else ACTION="$ANDROID" RUNTIME="$ANDROID_RUNTIME"; fi
+            [ "$ACTION" == "ota" ] || continue
+            LATEST=$(bunx eas update:list --branch production --platform "$PLATFORM" --limit 1 --json --non-interactive |
+              jq -er '.currentPage[0] | "\(.runtimeVersion) \(.message)"')
+            echo "$PLATFORM: latest update is $LATEST"
+            if [[ $LATEST != "$RUNTIME \"Release $GITHUB_REF_NAME\""* ]]; then
+              echo "::error::The $PLATFORM update of $GITHUB_REF_NAME isn't the latest one on runtime $RUNTIME (got: $LATEST): no binary in the stores receives it."
+              FAILED=true
+            fi
+          done
+          [ "$FAILED" == "false" ]
+
       - name: 🧹 Cleanup
         if: always()
         run: |
@@ -214,8 +275,30 @@ jobs:
     needs: [plan, call-android-build-eas]
     # !cancelled(): without a status function, `if` implicitly requires every need to have
     # succeeded, so a failed EAS build would skip its own fallback.
-    if: "!cancelled() && needs.call-android-build-eas.result == 'failure'"
+    if: "!cancelled() && needs.plan.result == 'success' && needs.call-android-build-eas.result == 'failure'"
     uses: ./.github/workflows/build-submit-android.yml
+    secrets: inherit
+
+  # Recorded in jobs of their own, so that a failure to record leaves a build's result alone: it
+  # would start the Android fallback, a second submission.
+  save-ios-runtime:
+    name: 💾 Record iOS Binary
+    needs: call-ios-build
+    if: "!cancelled() && needs.call-ios-build.result == 'success'"
+    uses: ./.github/workflows/save-fingerprint.yml
+    with:
+      platform: ios
+      runtime_version: ${{ needs.call-ios-build.outputs.runtime_version }}
+    secrets: inherit
+
+  save-android-runtime:
+    name: 💾 Record Android Binary
+    needs: [call-android-build-eas, call-android-build]
+    if: "!cancelled() && (needs.call-android-build-eas.result == 'success' || needs.call-android-build.result == 'success')"
+    uses: ./.github/workflows/save-fingerprint.yml
+    with:
+      platform: android
+      runtime_version: ${{ needs.call-android-build-eas.outputs.runtime_version || needs.call-android-build.outputs.runtime_version }}
     secrets: inherit
 
   update-version-policy:
@@ -223,12 +306,16 @@ jobs:
     needs: [call-ios-build, call-android-build-eas, call-android-build]
     # Only a native build puts a new version in the stores; an OTA leaves the binary,
     # and the version it reports, as they were.
+    # always(): a binary submitted before the run was cancelled is in the stores all the same.
     if: |
       always() &&
       (needs.call-ios-build.result == 'success' ||
        needs.call-android-build-eas.result == 'success' ||
        needs.call-android-build.result == 'success')
     runs-on: ubuntu-latest
+    env:
+      IOS_SUBMITTED: ${{ needs.call-ios-build.result == 'success' }}
+      ANDROID_SUBMITTED: ${{ needs.call-android-build-eas.result == 'success' || needs.call-android-build.result == 'success' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -260,51 +347,29 @@ jobs:
         with:
           version: 11.25.0
 
-      - name: 🔢 Extract version from tag
-        id: version
+      - name: 🧰 Install oasdiff
+        shell: bash
         run: |
-          # Tag is `mobile@vX.Y.Z` (release-please-config.json's tag-separator).
-          echo "value=${GITHUB_REF_NAME#mobile@v}" >> "$GITHUB_OUTPUT"
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://github.com/oasdiff/oasdiff/releases/download/v1.42.0/oasdiff_1.42.0_linux_amd64.tar.gz |
+            tar -xz -C "$HOME/.local/bin" oasdiff
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: 🔎 Determine if this release is breaking
+      - name: 🔎 Determine if each platform's release is breaking
         id: breaking
+        shell: bash
         run: |
-          CURRENT_TAG="$GITHUB_REF_NAME"
-          CURRENT="${{ steps.version.outputs.value }}"
-          # Compare with the binaries already in the stores, not the previous tag: an OTA-only
-          # release never reported its version. With both platforms, the older one's.
-          previous_binary() {
-            { git show "origin/main:apps/mobile/.eas-fingerprint-$1" | awk '{ print $2 }'; echo "$CURRENT"; } |
-              sort -uV | grep -xF -B1 "$CURRENT" | grep -vxF "$CURRENT" || true
-          }
-          PREVIOUS_VERSION=$(printf '%s\n' "$(previous_binary ios)" "$(previous_binary android)" | grep . | sort -V | head -1 || true)
-          PREVIOUS_TAG="${PREVIOUS_VERSION:+mobile@v$PREVIOUS_VERSION}"
-
-          # Signal A: mobile release-please MAJOR bump -- a `BREAKING CHANGE:` footer
-          # or `!` on the commit that triggered it. The only source that can know
-          # this is a deliberate, human-declared break.
-          SIGNAL_A=false
-          if [ -n "$PREVIOUS_TAG" ]; then
-            CURRENT_MAJOR="${{ steps.version.outputs.value }}"
-            CURRENT_MAJOR="${CURRENT_MAJOR%%.*}"
-            PREVIOUS_MAJOR="${PREVIOUS_TAG#mobile@v}"
-            PREVIOUS_MAJOR="${PREVIOUS_MAJOR%%.*}"
-            if [ "$CURRENT_MAJOR" != "$PREVIOUS_MAJOR" ]; then
-              SIGNAL_A=true
-            fi
-          fi
-          echo "Signal A (release-please MAJOR bump): $SIGNAL_A ($PREVIOUS_TAG -> $CURRENT_TAG)"
-
-          # Signal B: the API's own OpenAPI schema changed in a way that breaks
-          # existing clients (new required field, removed field, ...) since the last
-          # mobile release -- catches breaks nobody remembered to flag by hand.
-          # Nothing is stored: the previous release's schema is regenerated straight
-          # from its own git history (a worktree, so this checkout is untouched) and
-          # diffed, then thrown away. Never touches real secrets/DB -- see
-          # SKIP_ENV_VALIDATION in env.validation.ts.
-          SIGNAL_B=false
+          CURRENT="${GITHUB_REF_NAME#mobile@v}"
           SKIP_ENV_VALIDATION=true bunx nx run api:generate-openapi
           cp apps/api/.openapi/openapi.json /tmp/current-openapi.json
+
+          # A platform's previous binary in the stores, not the previous tag: an OTA-only release
+          # never reported its version.
+          previous_binary() {
+            local ledger
+            ledger=$(git show "origin/main:apps/mobile/.eas-fingerprint-$1") || return 1
+            { awk '{ print $2 }' <<< "$ledger"; echo "$CURRENT"; } | sort -uV | grep -xF -B1 "$CURRENT" | grep -vxF "$CURRENT" || true
+          }
 
           # The previous tag's own install step, package manager and all --
           # picked by whichever lockfile that tag committed, not today's.
@@ -315,52 +380,83 @@ jobs:
             elif [ -f pnpm-lock.yaml ]; then
               pnpm install --frozen-lockfile && SKIP_ENV_VALIDATION=true pnpm exec nx run api:generate-openapi
             else
-              echo "No recognized lockfile (bun.lock/pnpm-lock.yaml) at $PREVIOUS_TAG -- skipping"
+              echo "No recognized lockfile (bun.lock/pnpm-lock.yaml) at $1 -- skipping" >&2
               return 1
             fi
           )
 
-          if [ -n "$PREVIOUS_TAG" ]; then
-            if git worktree add /tmp/previous-worktree "$PREVIOUS_TAG" --detach && install_previous_release; then
-              curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | sh
-              if ! oasdiff breaking --fail-on ERR /tmp/previous-worktree/apps/api/.openapi/openapi.json /tmp/current-openapi.json; then
-                SIGNAL_B=true
-              fi
-            else
-              echo "Could not regenerate $PREVIOUS_TAG's OpenAPI schema -- skipping"
+          # Prints true or false: is the current version breaking for binaries at <previous>?
+          breaking_since() {
+            local previous="$1" signal_a=false signal_b=false code=0
+            if [ -z "$previous" ]; then
+              echo "No earlier binary to compare against -- not breaking" >&2
+              echo false
+              return
             fi
-            git worktree remove /tmp/previous-worktree --force 2>/dev/null || true
-          else
-            echo "No previous mobile release to compare against -- skipping"
-          fi
-          echo "Signal B (oasdiff breaking schema change): $SIGNAL_B"
 
-          IS_BREAKING=false
-          if [ "$SIGNAL_A" == "true" ] || [ "$SIGNAL_B" == "true" ]; then
-            IS_BREAKING=true
-          fi
-          echo "value=$IS_BREAKING" >> "$GITHUB_OUTPUT"
+            # Signal A: mobile release-please MAJOR bump -- a `BREAKING CHANGE:` footer
+            # or `!` on the commit that triggered it. The only source that can know
+            # this is a deliberate, human-declared break.
+            if [ "${CURRENT%%.*}" != "${previous%%.*}" ]; then signal_a=true; fi
+            echo "Signal A (release-please MAJOR bump): $signal_a ($previous -> $CURRENT)" >&2
+
+            # Signal B: the API's own OpenAPI schema changed in a way that breaks
+            # existing clients (new required field, removed field, ...) since that
+            # binary -- catches breaks nobody remembered to flag by hand.
+            # Nothing is stored: the previous release's schema is regenerated straight
+            # from its own git history (a worktree, so this checkout is untouched) and
+            # diffed, then thrown away. Never touches real secrets/DB -- see
+            # SKIP_ENV_VALIDATION in env.validation.ts.
+            if git worktree add /tmp/previous-worktree "mobile@v$previous" --detach >&2 && install_previous_release "$previous" >&2; then
+              oasdiff breaking --fail-on ERR /tmp/previous-worktree/apps/api/.openapi/openapi.json /tmp/current-openapi.json >&2 || code=$?
+              case "$code" in
+                0) ;;
+                1) signal_b=true ;;
+                *)
+                  echo "::error::oasdiff failed (exit $code) comparing $previous with $CURRENT." >&2
+                  return 1
+                  ;;
+              esac
+            else
+              echo "::warning::Could not regenerate $previous's OpenAPI schema -- Signal B skipped" >&2
+            fi
+            git worktree remove /tmp/previous-worktree --force > /dev/null 2>&1 || true
+            echo "Signal B (oasdiff breaking schema change): $signal_b" >&2
+
+            if [ "$signal_a" == "true" ] || [ "$signal_b" == "true" ]; then echo true; else echo false; fi
+          }
+
+          declare -A BREAKING_SINCE
+          for PLATFORM in ios android; do
+            if [ "$PLATFORM" == "ios" ]; then SUBMITTED="$IOS_SUBMITTED"; else SUBMITTED="$ANDROID_SUBMITTED"; fi
+            [ "$SUBMITTED" == "true" ] || continue
+            PREVIOUS=$(previous_binary "$PLATFORM")
+            if [ -z "${BREAKING_SINCE[x$PREVIOUS]:-}" ]; then
+              BREAKING_SINCE[x$PREVIOUS]=$(breaking_since "$PREVIOUS")
+            fi
+            echo "$PLATFORM: previous binary ${PREVIOUS:-none}, breaking: ${BREAKING_SINCE[x$PREVIOUS]}"
+            echo "$PLATFORM=${BREAKING_SINCE[x$PREVIOUS]}" >> "$GITHUB_OUTPUT"
+          done
 
       - name: 📡 Report shipped versions
+        shell: bash
+        env:
+          IOS_BREAKING: ${{ steps.breaking.outputs.ios }}
+          ANDROID_BREAKING: ${{ steps.breaking.outputs.android }}
+          API_URL: ${{ secrets.INFISICAL_API_URL }}
+          SECRET: ${{ secrets.INFISICAL_API_INTERNAL_VERSION_POLICY_SECRET }}
         run: |
-          VERSION="${{ steps.version.outputs.value }}"
-          IS_BREAKING="${{ steps.breaking.outputs.value }}"
-          API_URL="${{ secrets.INFISICAL_API_URL }}"
-          SECRET="${{ secrets.INFISICAL_API_INTERNAL_VERSION_POLICY_SECRET }}"
+          VERSION="${GITHUB_REF_NAME#mobile@v}"
 
           report() {
-            local platform="$1"
-            echo "Reporting $platform@$VERSION as the latest version (isBreaking=$IS_BREAKING)"
+            local platform="$1" is_breaking="$2"
+            echo "Reporting $platform@$VERSION as the latest version (isBreaking=$is_breaking)"
             curl --fail --silent --show-error --max-time 15 \
               -X POST "$API_URL/v1/internal/version-policy" \
               -H "Authorization: Bearer $SECRET" \
               -H "Content-Type: application/json" \
-              -d "{\"platform\":\"$platform\",\"version\":\"$VERSION\",\"isBreaking\":$IS_BREAKING}"
+              -d "{\"platform\":\"$platform\",\"version\":\"$VERSION\",\"isBreaking\":$is_breaking}"
           }
 
-          if [ "${{ needs.call-ios-build.result }}" == "success" ]; then
-            report ios
-          fi
-          if [ "${{ needs.call-android-build-eas.result == 'success' || needs.call-android-build.result == 'success' }}" == "true" ]; then
-            report android
-          fi
+          if [ "$IOS_SUBMITTED" == "true" ]; then report ios "$IOS_BREAKING"; fi
+          if [ "$ANDROID_SUBMITTED" == "true" ]; then report android "$ANDROID_BREAKING"; fi

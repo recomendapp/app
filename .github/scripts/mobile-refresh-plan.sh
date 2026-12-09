@@ -20,7 +20,8 @@ VERSION=$(jq -r '."apps/mobile" // empty' .release-please-manifest.json)
 [[ $VERSION =~ $SEMVER ]] || fail "Can't read the mobile version from .release-please-manifest.json (got '$VERSION')."
 git rev-parse -q --verify "refs/tags/mobile@v$VERSION" > /dev/null || fail "$VERSION isn't tagged yet."
 
-RELEASES=$(git tag -l 'mobile@v*' | sed 's/^mobile@v//' | grep -E "$SEMVER" | sort -V)
+# Main's releases only: a maintenance patch doesn't make the stores' binary any staler.
+RELEASES=$(git tag -l 'mobile@v*' --merged HEAD | sed 's/^mobile@v//' | grep -E "$SEMVER" | sort -V)
 
 REFRESH=()
 for PLATFORM in ios android; do
@@ -33,12 +34,14 @@ for PLATFORM in ios android; do
     continue
   fi
 
-  # The first release the stores' binary misses: new installs have lacked it since then.
-  FIRST=""
+  # The oldest release the stores' binary misses: new installs have lacked it since then.
+  FIRST="" FIRST_TIME=""
   while read -r RELEASE; do
-    if older_than "$NATIVE" "$RELEASE"; then FIRST="$RELEASE"; break; fi
+    older_than "$NATIVE" "$RELEASE" || continue
+    TIME=$(git log -1 --format=%ct "mobile@v$RELEASE")
+    if [ -z "$FIRST_TIME" ] || [ "$TIME" -lt "$FIRST_TIME" ]; then FIRST="$RELEASE" FIRST_TIME="$TIME"; fi
   done <<< "$RELEASES"
-  DAYS=$(( (NOW - $(git log -1 --format=%ct "mobile@v$FIRST")) / 86400 ))
+  DAYS=$(( (NOW - FIRST_TIME) / 86400 ))
 
   if [ "$DAYS" -ge "$MIN_DAYS" ]; then
     echo "$PLATFORM: $NATIVE is in the stores, $FIRST came $DAYS days ago -> refresh build of $VERSION"
@@ -54,5 +57,10 @@ case "${REFRESH[*]:-}" in
   *) PLATFORMS="${REFRESH[0]}" ;;
 esac
 echo "Refresh: $PLATFORMS"
+# A refresh runs Mobile Router as it is at the tag: an older one rebuilds both platforms and
+# overwrites the fingerprint lists.
+if [ "$PLATFORMS" != "none" ] && ! git cat-file -e "refs/tags/mobile@v$VERSION:.github/scripts/mobile-refresh-plan.sh" 2> /dev/null; then
+  fail "mobile@v$VERSION predates refresh builds: its Mobile Router can't do one. The next release can."
+fi
 echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 echo "platforms=$PLATFORMS" >> "$GITHUB_OUTPUT"

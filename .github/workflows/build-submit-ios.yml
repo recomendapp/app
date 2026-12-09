@@ -1,8 +1,12 @@
 name: Build and Submit iOS
 
+# Only through Mobile Router, which queues releases and records the binary.
 on:
-  workflow_dispatch:
   workflow_call:
+    outputs:
+      runtime_version:
+        description: 'Runtime version the submitted binary embeds'
+        value: ${{ jobs.build-ios.outputs.runtime_version }}
 
 jobs:
   build-ios:
@@ -11,6 +15,14 @@ jobs:
     outputs:
       runtime_version: ${{ steps.runtime.outputs.value }}
     steps:
+      - name: 🔁 Refuse a re-run
+        run: |
+          # Its plan can be stale: a newer release may have shipped since.
+          if [ "$GITHUB_RUN_ATTEMPT" != "1" ]; then
+            echo "::error::Don't re-run a release: run Mobile Router again on $GITHUB_REF_NAME, so it plans again."
+            exit 1
+          fi
+
       - name: ⬇️ Checkout Code
         uses: actions/checkout@v7
 
@@ -101,19 +113,10 @@ jobs:
           retention-days: 7
 
       - name: 🚀 EAS Submit (via Nx)
-        run: bunx nx submit mobile --platform ios --path build.ipa --profile production --non-interactive --no-wait
+        run: bunx nx submit mobile --platform ios --path build.ipa --profile production --non-interactive
 
       - name: 🧹 Cleanup
         if: always()
         run: |
           rm -f apps/mobile/build.ipa
           rm -f apps/mobile/.env
-
-  save-fingerprint:
-    name: 💾 Save Fingerprint
-    needs: build-ios
-    uses: ./.github/workflows/save-fingerprint.yml
-    with:
-      platform: ios
-      runtime_version: ${{ needs.build-ios.outputs.runtime_version }}
-    secrets: inherit

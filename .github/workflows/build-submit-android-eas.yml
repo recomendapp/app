@@ -1,8 +1,12 @@
 name: Build and Submit Android (EAS Cloud)
 
+# Only through Mobile Router, which queues releases and records the binary.
 on:
-  workflow_dispatch:
   workflow_call:
+    outputs:
+      runtime_version:
+        description: 'Runtime version the submitted binary embeds'
+        value: ${{ jobs.build-android.outputs.runtime_version }}
 
 jobs:
   build-android:
@@ -11,6 +15,14 @@ jobs:
     outputs:
       runtime_version: ${{ steps.verify.outputs.runtime_version }}
     steps:
+      - name: 🔁 Refuse a re-run
+        run: |
+          # Its plan can be stale: a newer release may have shipped since.
+          if [ "$GITHUB_RUN_ATTEMPT" != "1" ]; then
+            echo "::error::Don't re-run a release: run Mobile Router again on $GITHUB_REF_NAME, so it plans again."
+            exit 1
+          fi
+
       - name: ⬇️ Checkout Code
         uses: actions/checkout@v7
 
@@ -99,18 +111,9 @@ jobs:
           echo "runtime_version=$RUNTIME" >> "$GITHUB_OUTPUT"
 
       - name: 🚀 EAS Submit (via Nx)
-        run: bunx nx submit mobile --platform android --profile production --latest --non-interactive --no-wait
+        run: bunx nx submit mobile --platform android --profile production --latest --non-interactive
 
       - name: 🧹 Cleanup
         if: always()
         run: |
           rm -f apps/mobile/.env
-
-  save-fingerprint:
-    name: 💾 Save Fingerprint
-    needs: build-android
-    uses: ./.github/workflows/save-fingerprint.yml
-    with:
-      platform: android
-      runtime_version: ${{ needs.build-android.outputs.runtime_version }}
-    secrets: inherit

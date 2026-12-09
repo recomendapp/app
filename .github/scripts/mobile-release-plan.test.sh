@@ -27,6 +27,7 @@ mkdir "$TMP/bin"
 cat > "$TMP/bin/bunx" << 'EOF'
 #!/usr/bin/env bash
 [ -n "${EAS_FAIL:-}" ] && exit 1
+[ -n "${EAS_GARBAGE:-}" ] && { echo "$EAS_GARBAGE"; exit 0; }
 while [ $# -gt 0 ]; do [ "$1" == "--runtime-version" ] && RUNTIME="$2"; shift; done
 VAR="OTA_$RUNTIME"
 if [ -z "${!VAR:-}" ]; then
@@ -65,8 +66,8 @@ BOTH7=(IOS_HASH="$I7" ANDROID_HASH="$A7")
 expect "main, JS only" 0 "ios=ota android=ota" -- "${BOTH8[@]}" -- 1.9.0 none
 expect "main, iOS native change" 0 "ios=native android=ota" -- IOS_HASH="$NEW" ANDROID_HASH="$A8" -- 1.9.0 none
 expect "main, force_native" 0 "ios=native android=native" -- "${BOTH8[@]}" -- 1.9.0 both
-expect "main, force_native on iOS only" 0 "ios=native android=ota" -- "${BOTH8[@]}" -- 1.9.0 ios
-expect "main, force_native on Android only" 0 "ios=ota android=native" -- "${BOTH8[@]}" -- 1.9.0 android
+expect "main, force_native on iOS only" 0 "ios=native android=skip" -- "${BOTH8[@]}" -- 1.9.0 ios
+expect "main, force_native on Android only" 0 "ios=skip android=native" -- "${BOTH8[@]}" -- 1.9.0 android
 expect "invalid force_native" 1 "must be none, ios, android or both" -- "${BOTH8[@]}" -- 1.9.0 true
 expect "tag newer than main" 1 "newer than main's 1.9.0" -- "${BOTH8[@]}" -- 1.9.1 none
 expect "maintenance, JS only" 0 "ios=ota android=ota" -- "${BOTH7[@]}" -- 1.7.5 none
@@ -77,8 +78,13 @@ expect "maintenance, force_native on one platform" 1 "can't go to the stores" --
 expect "maintenance over its own line's OTA" 0 "ios=ota android=ota" -- "${BOTH8[@]}" "OTA_$I8=Release mobile@v1.8.1" -- 1.8.2 none
 expect "maintenance over a newer OTA" 1 "already runs 1.9.0" -- "${BOTH8[@]}" "OTA_$I8=Release mobile@v1.9.0" -- 1.8.2 none
 expect "old tag run again over a newer OTA" 1 "already runs 1.8.1" -- "${BOTH8[@]}" "OTA_$I8=Release mobile@v1.8.1" -- 1.8.0 none
-expect "old tag run again, nothing newer" 0 "ios=ota android=ota" -- "${BOTH8[@]}" -- 1.8.0 none
+expect "old tag run again, nothing newer" 0 "ios=skip android=skip" -- "${BOTH8[@]}" -- 1.8.0 none
 expect "latest OTA without a version" 1 "has no release version" -- "${BOTH8[@]}" "OTA_$I8=Release main" -- 1.9.0 none
+expect "main, fingerprint of an older binary" 0 "ios=native android=ota" -- IOS_HASH="$I7" ANDROID_HASH="$A8" -- 1.9.0 none
+expect "PR into main, fingerprint of an older binary" 0 "ios=native android=ota" -- IOS_HASH="$I7" ANDROID_HASH="$A8" -- 1.10.0 none main
+expect "run again after its OTA went out" 0 "ios=skip android=ota" -- "${BOTH8[@]}" "OTA_$I8=Release mobile@v1.9.0" -- 1.9.0 none
+expect "EAS answers something else than JSON" 1 "Unexpected output from eas update:list" -- "${BOTH8[@]}" "EAS_GARBAGE=Error: missing appID" -- 1.9.0 none
+expect "EAS answers JSON without updates" 1 "Unexpected output from eas update:list" -- "${BOTH8[@]}" 'EAS_GARBAGE={"foo":1}' -- 1.9.0 none
 expect "EAS unreachable" 1 "Can't list the ios updates" -- "${BOTH8[@]}" EAS_FAIL=1 -- 1.9.0 none
 expect "empty fingerprint" 1 "Invalid ios fingerprint ''" -- IOS_HASH= ANDROID_HASH="$A8" -- 1.9.0 none
 expect "null fingerprint" 1 "Invalid ios fingerprint 'null'" -- IOS_HASH=null ANDROID_HASH="$A8" -- 1.9.0 none
@@ -91,6 +97,21 @@ expect "PR into maintenance, native change" 1 "matches no binary" -- IOS_HASH="$
 expect "PR into maintenance, newer OTA" 1 "already runs 1.9.0" -- "${BOTH8[@]}" "OTA_$A8=Release mobile@v1.9.0" -- 1.8.1 none release/mobile-1.8.x
 expect "PR version off the branch's line" 1 "doesn't belong on release/mobile-1.7.x" -- "${BOTH7[@]}" -- 1.8.1 none release/mobile-1.7.x
 expect "PR into another branch" 1 "neither main nor" -- "${BOTH8[@]}" -- 1.9.0 none develop
+
+I9=$(hash_of f)
+echo "$I9 1.9.0" >> apps/mobile/.eas-fingerprint-ios
+git -c user.name=test -c user.email=test@example.com commit -qam "iOS 1.9.0 binary"
+git push -q origin main
+expect "force_native when iOS already has this version's binary" 0 "ios=skip android=native" -- IOS_HASH="$I9" ANDROID_HASH="$A8" -- 1.9.0 both
+expect "OTA to the previous binary's runtime" 0 "ios=native android=ota" -- "${BOTH8[@]}" -- 1.9.0 none
+expect "run again after its native build" 0 "ios=skip android=ota" -- IOS_HASH="$I9" ANDROID_HASH="$A8" -- 1.9.0 none
+
+# Two iOS binaries of 1.9.0 (a runtime fix rebuilt), the later one with a lower hash.
+I9B=$(hash_of 0)
+echo "$I9B 1.9.0" >> apps/mobile/.eas-fingerprint-ios
+git -c user.name=test -c user.email=test@example.com commit -qam "iOS 1.9.0 rebuilt"
+git push -q origin main
+expect "OTA onto any of the newest version's binaries" 0 "ios=ota android=ota" -- IOS_HASH="$I9B" ANDROID_HASH="$A8" -- 1.9.1 none main
 
 echo "garbage" >> apps/mobile/.eas-fingerprint-ios
 git -c user.name=test -c user.email=test@example.com commit -qam "corrupt"

@@ -14,7 +14,8 @@ export NOW
 cd "$TMP"
 git init -q
 git checkout -q -b main
-mkdir -p apps/mobile
+mkdir -p apps/mobile .github/scripts
+touch .github/scripts/mobile-refresh-plan.sh
 
 # release <version> <days ago>: commits main's manifest at that version, dated, and tags it.
 release() {
@@ -74,10 +75,25 @@ echo '{"apps/mobile":"1.7.4"}' > .release-please-manifest.json
 expect "empty fingerprint list" 1 "missing or empty"
 
 binaries "1.7.2" "1.7.2"
+expect "min days 0" 0 "version=1.7.4 platforms=both" 0
+
+# A patch tagged today off main's history doesn't reset the clock, though it's the lowest version
+# above the stores' binary.
+git checkout -q -b release/mobile-1.7.x mobile@v1.7.3
+release 1.7.1 0
+git checkout -q main
+binaries "1.7.0" "1.7.0"
+expect "tag off main's history ignored" 0 "version=1.7.4 platforms=both"
+
 release 1.8.0 2
 expect "recent release, older one pending" 0 "version=1.8.0 platforms=both"
 binaries "1.7.4" "1.7.4"
 expect "only a recent release pending" 0 "version=1.8.0 platforms=none"
+
+git rm -q .github/scripts/mobile-refresh-plan.sh
+release 1.8.1 30
+binaries "1.7.4" "1.7.4"
+expect "tag older than refresh builds" 1 "predates refresh builds"
 
 if [ "$FAILURES" != 0 ]; then
   echo "$FAILURES test(s) failed"
