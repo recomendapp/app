@@ -54,22 +54,42 @@ Release-As: 2.0.0
 A `mobile@v*` tag starts `.github/workflows/mobile-router.yml`, which ships each platform one of two
 ways, decided by the app's fingerprint (`runtimeVersion: { policy: 'fingerprint' }`):
 
-| The fingerprint...                     | Release of main's version                | Older release (`release/mobile-*`) |
-| -------------------------------------- | ---------------------------------------- | ---------------------------------- |
-| matches a binary already in the stores | OTA update, reaching those binaries only | OTA update, same                   |
-| matches none                           | native build, store submission           | fails -- nothing is shipped        |
+| The fingerprint...                      | Release of main's version                | Older release (`release/mobile-*`) |
+| --------------------------------------- | ---------------------------------------- | ---------------------------------- |
+| matches the newest binary in the stores | OTA update, reaching those binaries only | OTA update, same                   |
+| matches an older binary in the stores   | native build, store submission           | OTA update, same                   |
+| matches none                            | native build, store submission           | fails -- nothing is shipped        |
 
 A release is "older" when its version is below the one in `main`'s `.release-please-manifest.json`:
-a patch from a maintenance branch, or an old tag run again.
+a patch from a maintenance branch, or an old tag run again. A release of main's version only goes
+out as an OTA onto the newest binary: on an older one's runtime, it would miss the current binary
+and every new install.
 
 `apps/mobile/.eas-fingerprint-{ios,android}` list the runtime of every binary that shipped, one
 `<runtime> <version>` per line; each successful native build appends the runtime read from the binary
-itself. Running the router by hand on a tag with `force_native` builds for the stores even when an OTA
-would do.
+itself, once it is uploaded to the stores. Uploads skip EAS Submit, whose queue can take hours:
+iOS goes to App Store Connect with `altool` (the API's `INFISICAL_APP_STORE_CONNECT_*` secrets, an
+App Manager key), Android to Google Play's production track through its API
+(`INFISICAL_GOOGLE_PLAY_PUBLISHER_B64`, a base64 service account key allowed to release; the worker's
+`GOOGLE_PLAY_RELEASE_READER_B64` only reads). Running the router by hand on a tag with
+`force_native` (`ios`, `android` or `both`) builds those platforms for the stores even when an OTA
+would do, and leaves the others alone.
+The build workflows only run through the router.
+
+A binary counts as shipped once it is submitted. If it never goes live (rejected, or never released
+in App Store Connect), later JS-only releases still go to its runtime, which no user has: remove its
+line from the list, and the next release goes native again.
 
 An OTA never replaces a newer version: if the binary, or the latest update on its runtime, is already
-past the release's version, the router fails for that platform. Releases run one at a time, in tag
-order, so a release only plans once the previous one's binaries are recorded.
+past the release's version, the router fails for that platform; if it's already at that version
+(the tag run again), there is nothing to ship. Releases run one at a time, in the order they started:
+each run waits for the earlier ones, so it plans once their binaries are recorded. A run waits six
+hours at most; past that it fails, and you run it again.
+
+Never re-run a release from the Actions page: its plan may be stale, so the router refuses it. Run
+Mobile Router again on the tag instead, and it plans again. Tags cut before refresh builds existed
+carry an older router, which builds both platforms and overwrites the fingerprint lists: don't run it
+by hand on those.
 
 **Mobile Release Check** runs the same plan on every pull request into `release/mobile-*` and on
 Release Please's pull request into `main`, so a release that would fail at tag time can't be merged;
@@ -78,7 +98,15 @@ time, since EAS can get a newer update in between.
 
 Only a native build is reported to the API's version policy. An OTA leaves the binary, and the
 `x-app-version` it sends, as they were -- so after a `1.8.1` OTA, phones still report `1.8.0`, and the
-stores go from `1.8.0` to whichever version next needs a binary.
+stores go from `1.8.0` to whichever version next needs a binary. Whether that version is breaking is
+judged per platform, against that platform's previous binary in the stores, not the previous tag. So
+a break that went out by OTA protects nobody until the next binary, and that binary then forces the
+update on every older one, even those already running the new JS.
+
+OTA updates fix the apps already installed; new installs should start on the current version.
+**Mobile Refresh Build** runs every Monday: on each platform where a release has been OTA-only for
+14 days or more, it rebuilds the current version for the stores (`force_native`). The binary keeps
+the runtime already out, so the next OTA reaches it and the older binaries alike.
 
 ### Patching a version that is already out
 
