@@ -52,8 +52,8 @@ expect "second runtime of a version" 0 "Recorded ios $I7 on mobile@v1.8.0" -- --
 
 echo "$I8" > "$RELEASES_DIR/mobile@v1.8.1/runtime-ios-$I8.txt.starter"
 expect "upload cut short isn't listed" 0 "$I7 1.7.0
-$I8 1.8.0
-$I7 1.8.0" -- -- list ios
+$I7 1.8.0
+$I8 1.8.0" -- -- list ios
 expect "upload cut short is replaced" 0 "Recorded ios $I8 on mobile@v1.8.1" -- -- record ios "$I8" 1.8.1
 check "cut-short asset gone" "$(assets mobile@v1.8.1)" "runtime-ios-$I8.txt"
 

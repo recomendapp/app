@@ -10,7 +10,7 @@ releases() {
   local dir
   for dir in "$RELEASES_DIR"/*/; do
     [ -d "$dir" ] || continue
-    find "$dir" -type f ! -name '.*' -exec basename {} \; |
+    find "$dir" -type f ! -name '.*' -exec basename {} \; | sort |
       jq -R 'if endswith(".starter") then {name: .[:-8], state: "starter"} else {name: ., state: "uploaded"} end' |
       jq -s --arg tag "$(basename "$dir")" --argjson draft "$([ -e "$dir/.draft" ] && echo true || echo false)" \
         '{tag_name: $tag, draft: $draft, assets: .}'
