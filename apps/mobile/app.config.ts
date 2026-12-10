@@ -290,5 +290,5 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       projectId: getProjectId(),
     },
   },
-  owner: 'recomend',
+  owner: 'lxup',
 });
