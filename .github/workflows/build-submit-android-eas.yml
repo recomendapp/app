@@ -71,6 +71,11 @@ jobs:
           TMDB_IMAGE_BASE_URL="${{ secrets.INFISICAL_MOBILE_TMDB_IMAGE_BASE_URL }}"
           EOF
 
+      # eas build bypasses Nx: what Nx generates, such as the API client, must exist before the
+      # project is uploaded.
+      - name: 🧬 Build the workspace libraries
+        run: bunx nx run mobile:build-deps
+
       - name: ☁️ EAS Build (EAS Cloud)
         timeout-minutes: 300
         working-directory: apps/mobile
