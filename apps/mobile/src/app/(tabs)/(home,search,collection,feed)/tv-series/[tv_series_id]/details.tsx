@@ -1,6 +1,12 @@
+import { useTranslations } from 'use-intl';
+import { upperFirst } from 'lodash';
+import { Text } from '../../../../../components/ui/text';
+import { View } from '../../../../../components/ui/view';
+import tw from '../../../../../lib/tw';
 // import { useMediaTvSeriesCreditsQuery } from "@mobile/api/medias/mediaQueries";
 
 const TvSeriesDetailsScreen = () => {
+  const t = useTranslations();
   // const {
   // 	data,
   // 	isLoading,
@@ -103,7 +109,10 @@ const TvSeriesDetailsScreen = () => {
   // }, []);
 
   return (
-    <>
+    <View style={tw`flex-1 items-center justify-center p-4`}>
+      <Text textColor="muted" style={tw`text-center`}>
+        {upperFirst(t('common.messages.coming_soon'))}
+      </Text>
       {/* <FlashList
 		data={flatCredits}
 		stickyHeaderIndices={stickyHeaderIndices}
@@ -128,7 +137,7 @@ const TvSeriesDetailsScreen = () => {
 			)
 		}
 		/> */}
-    </>
+    </View>
   );
 };
 
