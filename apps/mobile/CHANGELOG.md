@@ -1,5 +1,12 @@
 # mobile
 
+## [1.8.2](https://github.com/recomendapp/app/compare/mobile@v1.8.1...mobile@v1.8.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **mobile:** update Expo SDK 58 packages to the versions it expects ([#117](https://github.com/recomendapp/app/issues/117)) ([16ecbec](https://github.com/recomendapp/app/commit/16ecbecf71d6f8de72286937ed0a720d943260ca))
+
 ## [1.8.1](https://github.com/recomendapp/app/compare/mobile@v1.8.0...mobile@v1.8.1) (2026-12-09)
 
 
