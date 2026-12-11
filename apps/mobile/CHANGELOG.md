@@ -1,5 +1,19 @@
 # mobile
 
+## [1.9.0](https://github.com/recomendapp/app/compare/mobile@v1.8.2...mobile@v1.9.0) (2026-12-11)
+
+
+### Features
+
+* **mobile:** offer the store update from settings ([#122](https://github.com/recomendapp/app/issues/122)) ([5d93ea0](https://github.com/recomendapp/app/commit/5d93ea05ee4f85b099f68a0a89dfa8afe618bc05))
+* **mobile:** rework the onboarding layout and animations ([#125](https://github.com/recomendapp/app/issues/125)) ([a1223b7](https://github.com/recomendapp/app/commit/a1223b7abb8b9a9148ccc2c808ff44d4d7a82017))
+
+
+### Bug Fixes
+
+* **mobile:** keep the onboarding steps clear of the status bar ([#126](https://github.com/recomendapp/app/issues/126)) ([870e937](https://github.com/recomendapp/app/commit/870e9377a1c2c9d5ce1bb392dfff6ad4763a93fd))
+* **mobile:** make the toast action button respond to taps ([#121](https://github.com/recomendapp/app/issues/121)) ([13d8a11](https://github.com/recomendapp/app/commit/13d8a1112c11cd9ea66ba4b17b40443b06dec914))
+
 ## [1.8.2](https://github.com/recomendapp/app/compare/mobile@v1.8.1...mobile@v1.8.2) (2026-12-10)
 
 
