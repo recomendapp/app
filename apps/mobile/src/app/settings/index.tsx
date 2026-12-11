@@ -5,6 +5,8 @@ import { View } from '../../components/ui/view';
 import { Icons } from '../../constants/Icons';
 import tw from '../../lib/tw';
 import { useAuth } from '../../providers/AuthProvider';
+import { useVersionPolicy } from '../../providers/VersionPolicyProvider';
+import { MOBILE_APP_STORE_URL } from '../../lib/api/app-version';
 import { useTheme } from '../../providers/ThemeProvider';
 import { LegendList } from '@legendapp/list/react-native';
 import { AuthError } from 'expo-auth-session';
@@ -12,7 +14,7 @@ import { Href, useRouter } from 'expo-router';
 import { upperFirst } from 'lodash';
 import { LucideIcon } from 'lucide-react-native';
 import { useCallback, useMemo } from 'react';
-import { Alert, Pressable } from 'react-native';
+import { Alert, Linking, Pressable } from 'react-native';
 import { useFormatter, useTranslations } from 'use-intl';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
@@ -59,6 +61,8 @@ const SettingsScreen = () => {
   const insets = useSafeAreaInsets();
   const t = useTranslations();
   const format = useFormatter();
+  const { isUpdateAvailable } = useVersionPolicy();
+  const storeUrl = isUpdateAvailable ? MOBILE_APP_STORE_URL : null;
 
   const handleLogout = useCallback(async () => {
     try {
@@ -95,6 +99,16 @@ const SettingsScreen = () => {
   }, [handleLogout, t, mode]);
   const routes = useMemo((): Route[] => {
     const routes: Route[] = [
+      ...(storeUrl
+        ? [
+            {
+              label: upperFirst(t('common.messages.update_app')),
+              onPress: () => Linking.openURL(storeUrl),
+              icon: Icons.Download,
+              color: colors.primary,
+            },
+          ]
+        : []),
       {
         label: upperFirst(t('pages.settings.profile.label')),
         route: '/settings/profile',
@@ -164,7 +178,16 @@ const SettingsScreen = () => {
       },
     ];
     return routes.filter((route) => !route.authOnly || (route.authOnly && user));
-  }, [t, user, handleLogoutButtonPress, colors.destructive, customerInfo, router]);
+  }, [
+    t,
+    user,
+    handleLogoutButtonPress,
+    colors.destructive,
+    colors.primary,
+    customerInfo,
+    router,
+    storeUrl,
+  ]);
 
   const renderItem = useCallback(
     ({ item, index }: { item: Route; index: number }) => (
