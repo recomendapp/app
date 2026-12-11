@@ -5,6 +5,8 @@ import { View } from '../../components/ui/view';
 import { Icons } from '../../constants/Icons';
 import tw from '../../lib/tw';
 import { useAuth } from '../../providers/AuthProvider';
+import { useVersionPolicy } from '../../providers/VersionPolicyProvider';
+import { MOBILE_APP_STORE_URL } from '../../lib/api/app-version';
 import { useTheme } from '../../providers/ThemeProvider';
 import { LegendList } from '@legendapp/list/react-native';
 import { AuthError } from 'expo-auth-session';
@@ -12,7 +14,7 @@ import { Href, useRouter } from 'expo-router';
 import { upperFirst } from 'lodash';
 import { LucideIcon } from 'lucide-react-native';
 import { useCallback, useMemo } from 'react';
-import { Alert, Pressable } from 'react-native';
+import { Alert, Linking, Pressable } from 'react-native';
 import { useFormatter, useTranslations } from 'use-intl';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
@@ -59,6 +61,8 @@ const SettingsScreen = () => {
   const insets = useSafeAreaInsets();
   const t = useTranslations();
   const format = useFormatter();
+  const { isUpdateAvailable } = useVersionPolicy();
+  const storeUrl = isUpdateAvailable ? MOBILE_APP_STORE_URL : null;
 
   const handleLogout = useCallback(async () => {
     try {
@@ -204,42 +208,49 @@ const SettingsScreen = () => {
 
   const renderFooter = useCallback(
     () => (
-      <Pressable
-        onPress={() =>
-          Alert.alert(
-            `DEBUG`,
-            [
-              `Api URL: ${client.getConfig().baseUrl}`,
-              `Build: ${nativeVersion} (${Application.nativeBuildVersion})`,
-              `Runtime: ${Updates.runtimeVersion}`,
-              `Channel: ${Updates.channel}`,
-              `Update: ${Updates.isEmbeddedLaunch ? 'embedded' : Updates.updateId}`,
-            ].join('\n'),
-          )
-        }
-        style={[
-          tw`items-center justify-center`,
-          {
-            paddingLeft: insets.left + theme.spaces.horizontal,
-            paddingRight: insets.right + theme.spaces.horizontal,
-            paddingVertical: theme.spaces.md * 2,
-          },
-        ]}
+      <View
+        style={{
+          gap: theme.spaces.md,
+          paddingLeft: insets.left + theme.spaces.horizontal,
+          paddingRight: insets.right + theme.spaces.horizontal,
+          paddingVertical: theme.spaces.md * 2,
+        }}
       >
-        <Text textColor="muted">
-          {app.name} •{' '}
-          {upperFirst(t('common.messages.version_value', { value: appVersion || 'N/A' }))}
-        </Text>
-        {runningUpdate && (
-          <Text textColor="muted" style={tw`text-xs`}>
-            {nativeVersion} · OTA {runningUpdate.id}
-            {runningUpdate.createdAt &&
-              ` · ${format.dateTime(runningUpdate.createdAt, { dateStyle: 'medium' })}`}
-          </Text>
+        {storeUrl && (
+          <Button icon={Icons.Download} onPress={() => Linking.openURL(storeUrl)}>
+            {upperFirst(t('common.messages.update_app'))}
+          </Button>
         )}
-      </Pressable>
+        <Pressable
+          onPress={() =>
+            Alert.alert(
+              `DEBUG`,
+              [
+                `Api URL: ${client.getConfig().baseUrl}`,
+                `Build: ${nativeVersion} (${Application.nativeBuildVersion})`,
+                `Runtime: ${Updates.runtimeVersion}`,
+                `Channel: ${Updates.channel}`,
+                `Update: ${Updates.isEmbeddedLaunch ? 'embedded' : Updates.updateId}`,
+              ].join('\n'),
+            )
+          }
+          style={tw`items-center justify-center`}
+        >
+          <Text textColor="muted">
+            {app.name} •{' '}
+            {upperFirst(t('common.messages.version_value', { value: appVersion || 'N/A' }))}
+          </Text>
+          {runningUpdate && (
+            <Text textColor="muted" style={tw`text-xs`}>
+              {nativeVersion} · OTA {runningUpdate.id}
+              {runningUpdate.createdAt &&
+                ` · ${format.dateTime(runningUpdate.createdAt, { dateStyle: 'medium' })}`}
+            </Text>
+          )}
+        </Pressable>
+      </View>
     ),
-    [format, t, insets.left, insets.right, theme],
+    [storeUrl, format, t, insets.left, insets.right, theme],
   );
 
   return (
