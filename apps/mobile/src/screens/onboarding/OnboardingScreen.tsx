@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, View, FlatList, Platform } from 'react-native';
+import { StyleSheet, View, FlatList } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedScrollHandler,
@@ -9,7 +9,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 import Pagination from './components/Pagination';
 import CustomButton from './components/CustomButton';
 import RenderItem from './components/RenderItem';
@@ -29,8 +28,6 @@ const OnboardingScreen = () => {
   // The offset the next button is scrolling to, or -1 when the finger drives.
   const autoScrollX = useSharedValue(-1);
   const data = useOnboardingData();
-  const router = useRouter();
-  const shouldInsetsAware = !(Platform.OS === 'ios' && router.canDismiss());
   const insets = useSafeAreaInsets();
   const { width: frameWidth, height: frameHeight } = useSafeAreaFrame();
 
@@ -54,7 +51,9 @@ const OnboardingScreen = () => {
   const gap = theme.spaces.vertical;
   const footerBottom = insets.bottom + gap;
   const contentInsets = {
-    top: (shouldInsetsAware ? insets.top : 0) + gap,
+    // Clear of the status bar where there is one, and never closer to the edge than the gap
+    // where there is not.
+    top: Math.max(insets.top, gap) + gap,
     bottom: footerBottom + FOOTER_HEIGHT + gap,
   };
 
