@@ -1,20 +1,19 @@
-import {StyleSheet, View} from 'react-native';
-import React from 'react';
-import {SharedValue} from 'react-native-reanimated';
-import {OnboardingData} from '../data';
+import { StyleSheet, View } from 'react-native';
+import { SharedValue } from 'react-native-reanimated';
+import { OnboardingData } from '../data';
 import Dot from './Dot';
 
 type Props = {
   data: OnboardingData[];
   x: SharedValue<number>;
 };
-const Pagination = ({data, x}: Props) => {
-  const colors = data.map(item => item.textColor);
+
+const Pagination = ({ data, x }: Props) => {
   return (
     <View style={styles.paginationContainer}>
-      {data.map((_, index) => {
-        return <Dot index={index} x={x} key={index} colors={colors} />;
-      })}
+      {data.map((_, index) => (
+        <Dot index={index} x={x} key={index} />
+      ))}
     </View>
   );
 };

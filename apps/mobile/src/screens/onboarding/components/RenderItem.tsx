@@ -1,112 +1,109 @@
-import { StyleSheet, View } from 'react-native';
-import React from 'react';
+import { Text, View } from 'react-native';
+import { useState } from 'react';
 import Animated, {
   Extrapolation,
   SharedValue,
   interpolate,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { OnboardingData } from '../data';
-import tw from '../../../lib/tw';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
+import { OnboardingData } from '../data';
+import tw from '../../../lib/tw';
 import { useTheme } from '../../../providers/ThemeProvider';
+
+const ENTRANCE_OFFSET = 100;
+// A fixed text block, so every step's image gets the same height.
+const TEXT_LINE_HEIGHT = 28;
+const TEXT_LINES = 3;
+// The screenshots' own ratio, so none of them is cropped.
+const IMAGE_RATIO = 1228 / 2540;
 
 type Props = {
   index: number;
   x: SharedValue<number>;
   item: OnboardingData;
+  height: number;
+  contentInsets: { top: number; bottom: number };
 };
 
-const RenderItem = ({ index, x, item }: Props) => {
-  const { theme } = useTheme();
+const RenderItem = ({ index, x, item, height, contentInsets }: Props) => {
+  const { theme, colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useSafeAreaFrame();
+  const { width: SCREEN_WIDTH } = useSafeAreaFrame();
 
-  const circleAnimation = useAnimatedStyle(() => {
-    const scale = interpolate(
-      x.value,
-      [(index - 1) * SCREEN_WIDTH, index * SCREEN_WIDTH, (index + 1) * SCREEN_WIDTH],
-      [1, 4, 4],
-      Extrapolation.CLAMP,
-    );
-
+  // Rises in with a fade when it is the step ahead, settled by the time it is
+  // 80% of the way in; only fades as it is left behind.
+  const animatedStyle = useAnimatedStyle(() => {
+    const position = x.value / SCREEN_WIDTH - index;
     return {
-      transform: [{ scale: scale }],
+      opacity: interpolate(position, [-1, 0, 1], [0, 1, 0], Extrapolation.CLAMP),
+      transform: [
+        {
+          translateY: interpolate(position, [-1, -0.2], [ENTRANCE_OFFSET, 0], Extrapolation.CLAMP),
+        },
+      ],
     };
   });
 
-  const textAnimationStyle = useAnimatedStyle(() => {
-    const progress = interpolate(
-      x.value,
-      [(index - 1) * SCREEN_WIDTH, index * SCREEN_WIDTH, (index + 1) * SCREEN_WIDTH],
-      [0, 1, 0],
-      Extrapolation.CLAMP,
-    );
-    return {
-      opacity: progress,
-    };
-  });
+  // The largest frame at the screenshots' ratio that fits the room the text leaves.
+  const [imageArea, setImageArea] = useState({ width: 0, height: 0 });
+  const imageWidth = Math.min(imageArea.width, imageArea.height * IMAGE_RATIO);
+
   return (
     <View
-      style={[
-        styles.itemContainer,
-        tw`w-full`,
-        { width: SCREEN_WIDTH, paddingTop: insets.top + theme.spaces.md },
-      ]}
+      style={{
+        width: SCREEN_WIDTH,
+        height,
+        paddingTop: contentInsets.top,
+        paddingBottom: contentInsets.bottom,
+        paddingLeft: insets.left + theme.spaces.horizontal,
+        paddingRight: insets.right + theme.spaces.horizontal,
+      }}
     >
-      <View style={tw`absolute inset-0 items-center justify-end`}>
-        <Animated.View
-          style={[
-            {
-              width: SCREEN_WIDTH,
-              height: SCREEN_WIDTH,
-              borderRadius: SCREEN_WIDTH / 2,
-              backgroundColor: item.backgroundColor,
-            },
-            circleAnimation,
-          ]}
-        />
-      </View>
       <Animated.View
         style={[
-          tw`items-center justify-center w-full`,
-          { gap: theme.spaces.lg, paddingLeft: insets.left, paddingRight: insets.right },
+          tw`flex-1 w-4/5 max-w-sm self-center items-center justify-center`,
+          { gap: theme.spaces.lg },
+          animatedStyle,
         ]}
       >
-        <Image
-          transition={500}
-          source={item.image}
+        <View
+          style={tw`flex-1 w-full items-center justify-center`}
+          onLayout={(e) => setImageArea(e.nativeEvent.layout)}
+        >
+          {imageWidth > 0 && (
+            <Image
+              transition={500}
+              source={item.image}
+              style={[
+                tw`overflow-hidden`,
+                {
+                  width: imageWidth,
+                  height: imageWidth / IMAGE_RATIO,
+                  borderRadius: theme.border.radius.lg,
+                },
+              ]}
+              contentFit="cover"
+            />
+          )}
+        </View>
+        <Text
+          numberOfLines={TEXT_LINES}
           style={[
-            tw`w-full h-full max-w-lg`,
+            tw`w-full text-center text-xl font-bold`,
             {
-              maxHeight: SCREEN_HEIGHT * 0.6,
-              borderRadius: theme.border.radius.xl,
+              color: colors.foreground,
+              lineHeight: TEXT_LINE_HEIGHT,
+              height: TEXT_LINE_HEIGHT * TEXT_LINES,
             },
-          ]}
-          contentFit={'contain'}
-        />
-        <Animated.Text
-          style={[
-            tw`text-center text-xl font-bold`,
-            { color: item.textColor, marginHorizontal: theme.spaces.horizontal },
-            textAnimationStyle,
           ]}
         >
           {item.text}
-        </Animated.Text>
+        </Text>
       </Animated.View>
     </View>
   );
 };
 
 export default RenderItem;
-
-const styles = StyleSheet.create({
-  itemContainer: {
-    flex: 1,
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    marginBottom: 120,
-  },
-});
