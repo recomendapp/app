@@ -99,6 +99,16 @@ const SettingsScreen = () => {
   }, [handleLogout, t, mode]);
   const routes = useMemo((): Route[] => {
     const routes: Route[] = [
+      ...(storeUrl
+        ? [
+            {
+              label: upperFirst(t('common.messages.update_app')),
+              onPress: () => Linking.openURL(storeUrl),
+              icon: Icons.Download,
+              color: colors.primary,
+            },
+          ]
+        : []),
       {
         label: upperFirst(t('pages.settings.profile.label')),
         route: '/settings/profile',
@@ -168,7 +178,16 @@ const SettingsScreen = () => {
       },
     ];
     return routes.filter((route) => !route.authOnly || (route.authOnly && user));
-  }, [t, user, handleLogoutButtonPress, colors.destructive, customerInfo, router]);
+  }, [
+    t,
+    user,
+    handleLogoutButtonPress,
+    colors.destructive,
+    colors.primary,
+    customerInfo,
+    router,
+    storeUrl,
+  ]);
 
   const renderItem = useCallback(
     ({ item, index }: { item: Route; index: number }) => (
@@ -208,49 +227,42 @@ const SettingsScreen = () => {
 
   const renderFooter = useCallback(
     () => (
-      <View
-        style={{
-          gap: theme.spaces.md,
-          paddingLeft: insets.left + theme.spaces.horizontal,
-          paddingRight: insets.right + theme.spaces.horizontal,
-          paddingVertical: theme.spaces.md * 2,
-        }}
+      <Pressable
+        onPress={() =>
+          Alert.alert(
+            `DEBUG`,
+            [
+              `Api URL: ${client.getConfig().baseUrl}`,
+              `Build: ${nativeVersion} (${Application.nativeBuildVersion})`,
+              `Runtime: ${Updates.runtimeVersion}`,
+              `Channel: ${Updates.channel}`,
+              `Update: ${Updates.isEmbeddedLaunch ? 'embedded' : Updates.updateId}`,
+            ].join('\n'),
+          )
+        }
+        style={[
+          tw`items-center justify-center`,
+          {
+            paddingLeft: insets.left + theme.spaces.horizontal,
+            paddingRight: insets.right + theme.spaces.horizontal,
+            paddingVertical: theme.spaces.md * 2,
+          },
+        ]}
       >
-        {storeUrl && (
-          <Button icon={Icons.Download} onPress={() => Linking.openURL(storeUrl)}>
-            {upperFirst(t('common.messages.update_app'))}
-          </Button>
-        )}
-        <Pressable
-          onPress={() =>
-            Alert.alert(
-              `DEBUG`,
-              [
-                `Api URL: ${client.getConfig().baseUrl}`,
-                `Build: ${nativeVersion} (${Application.nativeBuildVersion})`,
-                `Runtime: ${Updates.runtimeVersion}`,
-                `Channel: ${Updates.channel}`,
-                `Update: ${Updates.isEmbeddedLaunch ? 'embedded' : Updates.updateId}`,
-              ].join('\n'),
-            )
-          }
-          style={tw`items-center justify-center`}
-        >
-          <Text textColor="muted">
-            {app.name} •{' '}
-            {upperFirst(t('common.messages.version_value', { value: appVersion || 'N/A' }))}
+        <Text textColor="muted">
+          {app.name} •{' '}
+          {upperFirst(t('common.messages.version_value', { value: appVersion || 'N/A' }))}
+        </Text>
+        {runningUpdate && (
+          <Text textColor="muted" style={tw`text-xs`}>
+            {nativeVersion} · OTA {runningUpdate.id}
+            {runningUpdate.createdAt &&
+              ` · ${format.dateTime(runningUpdate.createdAt, { dateStyle: 'medium' })}`}
           </Text>
-          {runningUpdate && (
-            <Text textColor="muted" style={tw`text-xs`}>
-              {nativeVersion} · OTA {runningUpdate.id}
-              {runningUpdate.createdAt &&
-                ` · ${format.dateTime(runningUpdate.createdAt, { dateStyle: 'medium' })}`}
-            </Text>
-          )}
-        </Pressable>
-      </View>
+        )}
+      </Pressable>
     ),
-    [storeUrl, format, t, insets.left, insets.right, theme],
+    [format, t, insets.left, insets.right, theme],
   );
 
   return (
