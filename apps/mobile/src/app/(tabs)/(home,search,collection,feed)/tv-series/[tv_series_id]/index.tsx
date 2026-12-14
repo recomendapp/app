@@ -27,9 +27,11 @@ import { Icons } from '../../../../../constants/Icons';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import { LegendList } from '@legendapp/list/react-native';
 import { Vimeo } from 'react-native-vimeo-iframe';
-import TvSeriesWidgetCast from '../../../../../components/screens/tv-series/TvSeriesWidgetCast';
-import { useQuery } from '@tanstack/react-query';
-import { tvSeriesCastingOptions, tvSeriesOptions } from '@libs/query-client';
+import TvSeriesWidgetCast, {
+  CAST_FILTERS,
+} from '../../../../../components/screens/tv-series/TvSeriesWidgetCast';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { tvSeriesCastingInfiniteOptions, tvSeriesOptions } from '@libs/query-client';
 import { TvSeries, TvSeriesTrailer } from '@libs/api-js';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ButtonUserBookmark } from '../../../../../components/buttons/ButtonUserBookmark';
@@ -50,7 +52,7 @@ const TvSeriesScreen = () => {
     }),
   );
   // Prefetch
-  useQuery(tvSeriesCastingOptions({ tvSeriesId: seriesId }));
+  useInfiniteQuery(tvSeriesCastingInfiniteOptions({ tvSeriesId: seriesId, filters: CAST_FILTERS }));
 
   const loading = series === undefined || isLoading;
 
