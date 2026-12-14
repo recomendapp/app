@@ -104,6 +104,7 @@ jobs:
           echo "android=$ANDROID" >> "$GITHUB_OUTPUT"
 
       - name: 🧭 Plan the release
+        id: plan
         if: steps.scope.outputs.run == 'true'
         working-directory: apps/mobile
         env:
@@ -123,6 +124,21 @@ jobs:
           source .env
           set +a
           ../../.github/scripts/mobile-release-plan.sh "$VERSION" none "$BASE"
+
+      # A native iOS release creates an App Store version, which App Review can't take without
+      # release notes: store.config.ts falls back to generic ones, worth replacing before merging.
+      - name: 📝 Check the App Store release notes
+        if: steps.scope.outputs.release == 'true' && steps.plan.outputs.ios == 'native'
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          VERSION=$(jq -r '.version' package.json)
+          LOCALES=$(node -e "console.log(Object.keys(require('./store.config.ts').default.apple.info).join(' '))")
+          for LOCALE in $LOCALES; do
+            if [ ! -f "store/release-notes/$VERSION/$LOCALE.txt" ]; then
+              echo "::warning::No apps/mobile/store/release-notes/$VERSION/$LOCALE.txt: the App Store version $VERSION gets the generic $LOCALE release notes."
+            fi
+          done
 
       - name: 🧹 Cleanup
         if: always()

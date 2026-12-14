@@ -1,14 +1,22 @@
 name: 📝 Push iOS Metadata
 
 # Only through Mobile Router, once the iOS binary is uploaded: creates the App Store version from
-# apps/mobile/package.json if it doesn't exist yet, and fills it from apps/mobile/store.config.ts.
+# apps/mobile/package.json if it doesn't exist yet, fills it from apps/mobile/store.config.ts, then
+# submits it for review with its build. Releasing it stays manual.
 on:
   workflow_call:
+    inputs:
+      build_number:
+        description: 'Build number (CFBundleVersion) of the uploaded binary, empty to skip the review submission'
+        required: false
+        type: string
 
 jobs:
   push-metadata:
     name: 📝 Push iOS Metadata
     runs-on: ubuntu-latest
+    # Apple's processing of the build usually takes 5 to 30 minutes.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
 
@@ -60,6 +68,24 @@ jobs:
           # Infisical may hold the key with literal \n separators.
           printf '%s\n' "${ASC_PRIVATE_KEY//\\n/$'\n'}" > "$RUNNER_TEMP/AuthKey.p8"
           EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" eas metadata:push --profile production --non-interactive
+
+      - name: 🚀 Submit for review
+        if: inputs.build_number != ''
+        working-directory: apps/mobile
+        env:
+          ASC_KEY_ID: ${{ secrets.INFISICAL_APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.INFISICAL_APP_STORE_CONNECT_ISSUER_ID }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" \
+          ASC_APP_ID=$(jq -r '.submit.production.ios.ascAppId' eas.json) \
+          APP_VERSION=$(jq -r '.version' package.json) \
+            node ../../.github/scripts/asc-submit-for-review.mts
+
+      - name: ⏭️ Review submission skipped
+        if: inputs.build_number == ''
+        run: |
+          echo "::warning::No build number from the iOS build: submit the version for review by hand."
 
       - name: 🧹 Cleanup
         if: always()

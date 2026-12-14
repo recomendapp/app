@@ -78,8 +78,9 @@ const config: StoreConfig = {
     version: packageInfo.version,
     copyright: `${new Date().getFullYear()} Recomend`,
     categories: ['SOCIAL_NETWORKING', 'ENTERTAINMENT'],
+    // Submitted for review by CI, released by hand once the TestFlight build checks out.
     release: {
-      automaticRelease: true,
+      automaticRelease: false,
     },
     info: {
       'en-US': {
