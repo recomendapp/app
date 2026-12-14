@@ -1,0 +1,64 @@
+name: 🤖 Push Play Listing
+
+# The Google Play listing doesn't belong to a version, unlike the App Store's: it goes out as soon as
+# a change to apps/mobile/store/google/ reaches main, with no release. Release notes go with each
+# Android upload instead (.github/scripts/play-release-notes.sh).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/store/google/**'
+      - '.github/fastlane/**'
+      - '.github/workflows/push-play-listing.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: push-play-listing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  push-listing:
+    name: 🤖 Push Play Listing
+    runs-on: ubuntu-latest
+    env:
+      BUNDLE_GEMFILE: ${{ github.workspace }}/.github/fastlane/Gemfile
+      FASTLANE_OPT_OUT_USAGE: '1'
+      FASTLANE_SKIP_UPDATE_CHECK: '1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: 🔑 Write the Google Play key
+        shell: bash
+        env:
+          KEY_B64: ${{ secrets.INFISICAL_GOOGLE_PLAY_PUBLISHER_B64 }}
+        run: |
+          if [ -z "$KEY_B64" ]; then
+            echo "::error::The Google Play publisher key secret isn't set."
+            exit 1
+          fi
+          base64 -d <<< "$KEY_B64" > "$RUNNER_TEMP/google-play.json"
+          jq -e '.client_email' "$RUNNER_TEMP/google-play.json" > /dev/null
+
+      # sync_image_upload compares checksums: only changed images are uploaded again.
+      - name: 🚀 Push the listing
+        run: |
+          bundle exec fastlane supply \
+            --json_key "$RUNNER_TEMP/google-play.json" \
+            --package_name com.recomend.app \
+            --metadata_path apps/mobile/store/google \
+            --skip_upload_apk true \
+            --skip_upload_aab true \
+            --skip_upload_changelogs true \
+            --sync_image_upload true
+
+      - name: 🧹 Cleanup
+        if: always()
+        run: rm -f "$RUNNER_TEMP/google-play.json"

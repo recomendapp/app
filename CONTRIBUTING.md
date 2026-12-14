@@ -151,16 +151,28 @@ not in App Store Connect: the next release would overwrite the edit. A failed pu
 leaves the build and its record alone: finish it by hand in App Store Connect.
 
 - **What's New**: put the notes for a version in `apps/mobile/store/release-notes/<version>/<locale>.txt`
-  (`en-US.txt`, `fr-FR.txt`), written for users. Without them, the version gets a generic "bug fixes
-  and performance improvements"; Mobile Release Check warns about it on Release Please's pull request
-  when iOS ships a native build.
+  (`en-US.txt`, `fr-FR.txt`), written for users. Without them, the version gets the generic ones in
+  `store/release-notes/default/`; Mobile Release Check warns about it on Release Please's pull request
+  when a platform ships a native build. Google Play uses the same files (500 characters at most there).
 - **Secrets**: the review phone number and demo password come from `INFISICAL_APP_STORE_REVIEW_PHONE`
   and `INFISICAL_APP_STORE_REVIEW_DEMO_PASSWORD`, never from the repository.
 - **By hand**: the release itself, plus what EAS Metadata doesn't cover: App Privacy, pricing and
-  availability, content rights, and the Google Play listing.
+  availability, and content rights.
 
 `eas metadata:pull` (from `apps/mobile`, with the variables of `.env.local` exported: EAS CLI doesn't
 load it) writes what App Store Connect holds to `store.config.json`, to compare with the file.
+
+### The Google Play listing
+
+The listing lives in `apps/mobile/store/google/<locale>/`, in fastlane's layout: `title.txt`,
+`short_description.txt` (80 characters), `full_description.txt` and `images/`. It doesn't belong to a
+version: `.github/workflows/push-play-listing.yml` pushes it with fastlane `supply` as soon as a
+change to it reaches `main`, uploading only the images whose checksum changed. Each Android upload
+carries the version's release notes, from the same files as the App Store
+(`.github/scripts/play-release-notes.sh`).
+
+`fastlane supply init --metadata_path store/google` (from `apps/mobile`, with the publisher key)
+downloads what Google Play holds, to compare with the files.
 
 ## License of contributions
 

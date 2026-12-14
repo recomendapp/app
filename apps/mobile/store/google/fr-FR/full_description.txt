@@ -1,0 +1,23 @@
+Marre de faire semblant de te souvenir du film qu’un·e ami·e t’a conseillé ? Recomend te couvre !
+
+Recomend est une application pensée pour découvrir, recommander et organiser tes œuvres audiovisuelles. Créer une application différente et performante dans ce domaine nous semble aujourd’hui être une mission d’intérêt général tant la consommation de contenu est de plus en plus régie par des multinationales qui orientent leurs utilisateurs par le biais d’algorithmes ou de partenariats commerciaux. 
+
+Notre objectif est simple : renforcer le bouche-à-oreille en lui offrant le meilleur support numérique possible. Cette approche centrée sur l’humain et ses relations nous semble être plus saine et plus honnête pour les spectateur·rices comme pour le cinéma.
+
+Fonctionnalités :
+-	Note, like, critique des films et séries
+-	Recommande des œuvres à tes ami·es
+-	Ajoute tes envies dans ta watchlist
+-	Crée un nombre illimité de playlists et 
+-	Partage tes playlists avec tes ami·es
+-	Crée des playlists collaboratives*
+-	Partage des films en story Instagram
+-	Personnalise tes stories Instagram*
+-	Suis les activités des utilisateur·rices que tu suis
+-	Suis les activités des professionnel·les du cinéma*
+-	Découvre des films au sein de notre carte du cinéma
+*Fonctionnalités accessibles aux membres premium (4€/mois pour nous soutenir)
+
+N’hésite pas à nous faire des retours sur l’application, l’idée est de faire vivre Recomend ensemble.
+
+Conditions Générales d'Utilisation : https://recomend.app/fr-FR/legal/terms-of-use

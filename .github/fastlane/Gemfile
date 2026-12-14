@@ -1,0 +1,4 @@
+source 'https://rubygems.org'
+
+# Pushes the Google Play listing (.github/workflows/push-play-listing.yml).
+gem 'fastlane', '~> 2.243'

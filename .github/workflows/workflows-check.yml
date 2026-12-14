@@ -37,3 +37,6 @@ jobs:
 
       - name: 🧪 Test mobile-refresh-plan.sh
         run: .github/scripts/mobile-refresh-plan.test.sh
+
+      - name: 🧪 Test play-release-notes.sh
+        run: .github/scripts/play-release-notes.test.sh
