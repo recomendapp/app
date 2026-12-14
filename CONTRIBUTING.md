@@ -151,7 +151,9 @@ not in App Store Connect: the next release would overwrite the edit. A failed pu
 leaves the build and its record alone: finish it by hand in App Store Connect.
 
 - **What's New**: put the notes for a version in `apps/mobile/store/release-notes/<version>/<locale>.txt`
-  (`en-US.txt`, `fr-FR.txt`), written for users. Without them, the version gets the generic ones in
+  (`en-US.txt`, `fr-FR.txt`), written for users, and merge them into `main` in a pull request of
+  their own before Release Please's: Release Please rewrites its branch on every push to `main`, which
+  would drop a commit added to it. Without them, the version gets the generic ones in
   `store/release-notes/default/`; Mobile Release Check warns about it on Release Please's pull request
   when a platform ships a native build. Google Play uses the same files (500 characters at most there).
 - **Secrets**: the review phone number and demo password come from `INFISICAL_APP_STORE_REVIEW_PHONE`
