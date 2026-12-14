@@ -136,7 +136,7 @@ jobs:
           LOCALES=$(node -e "console.log(Object.keys(require('./store.config.ts').default.apple.info).join(' '))")
           for LOCALE in $LOCALES; do
             if [ ! -f "store/release-notes/$VERSION/$LOCALE.txt" ]; then
-              echo "::warning::No apps/mobile/store/release-notes/$VERSION/$LOCALE.txt: $VERSION ships the generic $LOCALE release notes."
+              echo "::warning::No apps/mobile/store/release-notes/$VERSION/$LOCALE.txt: $VERSION ships the generic $LOCALE release notes. Add it to main in a pull request of its own, not to this one."
             fi
           done
 
