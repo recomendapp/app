@@ -19,7 +19,10 @@
         "cwd": "{projectRoot}",
         "command": "bunx openapi-ts"
       },
-      "inputs": ["{projectRoot}/openapi-ts.config.ts", "{workspaceRoot}/apps/api/.openapi/*"],
+      "inputs": [
+        "{projectRoot}/openapi-ts.config.ts",
+        { "dependentTasksOutputFiles": "**/openapi.json" }
+      ],
       "outputs": ["{projectRoot}/src/__generated__"],
       "dependsOn": [
         {
