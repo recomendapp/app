@@ -157,6 +157,15 @@ jobs:
           base64 -d <<< "$KEY_B64" > "$RUNNER_TEMP/google-play.json"
           jq -e '.client_email' "$RUNNER_TEMP/google-play.json" > /dev/null
 
+      - name: 📝 Prepare the release notes
+        shell: bash
+        run: |
+          # Notes are never worth a failed release: without them, Play just shows none.
+          mkdir -p "$RUNNER_TEMP/whatsnew"
+          VERSION=$(jq -r '.version' apps/mobile/package.json)
+          .github/scripts/play-release-notes.sh "$VERSION" "$RUNNER_TEMP/whatsnew" ||
+            echo "::warning::Couldn't prepare the Google Play release notes: $VERSION ships without them."
+
       - name: 🚀 Upload to Google Play
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
@@ -165,6 +174,7 @@ jobs:
           releaseFiles: apps/mobile/build.aab
           track: production
           status: completed
+          whatsNewDirectory: ${{ runner.temp }}/whatsnew
 
       - name: 🧹 Cleanup
         if: always()

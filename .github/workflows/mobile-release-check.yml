@@ -125,10 +125,10 @@ jobs:
           set +a
           ../../.github/scripts/mobile-release-plan.sh "$VERSION" none "$BASE"
 
-      # A native iOS release creates an App Store version, which App Review can't take without
-      # release notes: store.config.ts falls back to generic ones, worth replacing before merging.
-      - name: 📝 Check the App Store release notes
-        if: steps.scope.outputs.release == 'true' && steps.plan.outputs.ios == 'native'
+      # A native release ships release notes to its store (App Review even requires them): without
+      # notes for the version, both stores get the generic ones, worth replacing before merging.
+      - name: 📝 Check the store release notes
+        if: steps.scope.outputs.release == 'true' && (steps.plan.outputs.ios == 'native' || steps.plan.outputs.android == 'native')
         working-directory: apps/mobile
         shell: bash
         run: |
@@ -136,7 +136,7 @@ jobs:
           LOCALES=$(node -e "console.log(Object.keys(require('./store.config.ts').default.apple.info).join(' '))")
           for LOCALE in $LOCALES; do
             if [ ! -f "store/release-notes/$VERSION/$LOCALE.txt" ]; then
-              echo "::warning::No apps/mobile/store/release-notes/$VERSION/$LOCALE.txt: the App Store version $VERSION gets the generic $LOCALE release notes."
+              echo "::warning::No apps/mobile/store/release-notes/$VERSION/$LOCALE.txt: $VERSION ships the generic $LOCALE release notes."
             fi
           done
 

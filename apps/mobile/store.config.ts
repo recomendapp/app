@@ -46,20 +46,15 @@ interface StoreConfig {
   };
 }
 
-const DEFAULT_RELEASE_NOTES: Record<Locale, string> = {
-  'en-US': 'Bug fixes and performance improvements.',
-  'fr-FR': 'Corrections de bugs et améliorations des performances.',
-};
-
-// store/release-notes/<version>/<locale>.txt, written for users: the CHANGELOG is for developers.
+// store/release-notes/<version>/<locale>.txt, written for users (the CHANGELOG is for developers),
+// else store/release-notes/default/<locale>.txt. Google Play reads the same files at upload.
 const releaseNotes = (locale: Locale) => {
-  const file = join(
-    import.meta.dirname,
-    'store/release-notes',
-    packageInfo.version,
-    `${locale}.txt`,
-  );
-  return existsSync(file) ? readFileSync(file, 'utf8').trim() : DEFAULT_RELEASE_NOTES[locale];
+  const dir = join(import.meta.dirname, 'store/release-notes');
+  const file = join(dir, packageInfo.version, `${locale}.txt`);
+  return readFileSync(
+    existsSync(file) ? file : join(dir, 'default', `${locale}.txt`),
+    'utf8',
+  ).trim();
 };
 
 const screenshots = (displayType: ScreenshotDisplayType, count: number) =>
