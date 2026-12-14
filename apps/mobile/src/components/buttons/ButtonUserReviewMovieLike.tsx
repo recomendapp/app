@@ -37,7 +37,7 @@ const ButtonUserReviewMovieLike = forwardRef<
   ) => {
     const { colors } = useTheme();
     const { user } = useAuth();
-    const { isLiked, isLoading, isPending, toggle } = useUserReviewMovieLike({
+    const { isLiked, isPending, toggle } = useUserReviewMovieLike({
       reviewId: review.id,
       userId: user?.id,
       movieId: review.movieId,
@@ -53,7 +53,7 @@ const ButtonUserReviewMovieLike = forwardRef<
             toggle();
             onPress?.(event);
           }}
-          disabled={!user || isLoading || isLiked === undefined || isPending}
+          disabled={!user || isLiked === undefined || isPending}
           hitSlop={8}
           style={tw`flex-row items-center gap-1 py-1`}
         >

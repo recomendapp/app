@@ -30,7 +30,7 @@ const TvSeriesWidgetReviews = ({
   const t = useTranslations();
   const {
     data: reviews,
-    isLoading,
+    isPending: loading,
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery(
@@ -39,7 +39,6 @@ const TvSeriesWidgetReviews = ({
     }),
   );
   const flattenedReviews = reviews?.pages.flatMap((page) => page.data) || [];
-  const loading = reviews === undefined || isLoading;
 
   return (
     <View style={[tw`gap-1`, style]}>

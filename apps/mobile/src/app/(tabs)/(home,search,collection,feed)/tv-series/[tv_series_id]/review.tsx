@@ -1,5 +1,6 @@
 import ReviewForm from '../../../../../components/screens/review/ReviewForm';
 import { Icons } from '../../../../../constants/Icons';
+import { CardError } from '../../../../../components/cards/CardError';
 import { useAuth } from '../../../../../providers/AuthProvider';
 import { getIdFromSlug } from '../../../../../utils/getIdFromSlug';
 import tw from '../../../../../lib/tw';
@@ -25,18 +26,18 @@ const TvSeriesReviewScreen = () => {
   const { tv_series_id } = useLocalSearchParams();
   const { id: tvSeriesId } = getIdFromSlug(tv_series_id as string);
   // Requetes
-  const { data: tvSeries, isLoading: tvSeriesLoading } = useQuery(
+  const { data: tvSeries, isPending: tvSeriesPending } = useQuery(
     tvSeriesOptions({
       tvSeriesId,
     }),
   );
-  const { data: log, isLoading } = useQuery(
+  const { data: log, isPending: logPending } = useQuery(
     userTvSeriesLogOptions({
       userId: user?.id,
       tvSeriesId: tvSeries?.id,
     }),
   );
-  const loading = tvSeriesLoading || tvSeries === undefined || isLoading || log === undefined;
+  const loading = tvSeriesPending || (!!tvSeries && logPending);
   // Mutations
   const { mutateAsync: upsertReview } = useTvSeriesReviewUpsertMutation();
   const { mutateAsync: deleteReview } = useTvSeriesReviewDeleteMutation();
@@ -140,6 +141,8 @@ const TvSeriesReviewScreen = () => {
         <View style={tw`flex-1 items-center justify-center`}>
           <Icons.Loader />
         </View>
+      ) : !tvSeries || log === undefined ? (
+        <CardError style={tw`flex-1`} />
       ) : (
         <ReviewForm
           review={log?.review}

@@ -25,7 +25,7 @@ export const ProfileFollowButton = ({ className, profileId }: UserFollowButtonPr
   const { user } = useAuth();
   const { createConfirmModal } = useModal();
 
-  const { data: isFollow, isLoading } = useQuery(
+  const { data: isFollow, isPending } = useQuery(
     userFollowOptions({
       userId: user?.id,
       profileId: profileId,
@@ -75,7 +75,7 @@ export const ProfileFollowButton = ({ className, profileId }: UserFollowButtonPr
 
   return (
     <div className={cn('flex items-center', className)}>
-      {isLoading ? (
+      {isPending ? (
         <Skeleton className="h-10 w-20 rounded-full" />
       ) : (
         <Button

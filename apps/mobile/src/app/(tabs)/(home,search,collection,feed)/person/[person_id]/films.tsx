@@ -50,7 +50,14 @@ const PersonFilmsScreen = () => {
       personId,
     }),
   );
-  const { data, isLoading, fetchNextPage, hasNextPage, isRefetching, refetch } = useInfiniteQuery(
+  const {
+    data,
+    isPending: loading,
+    fetchNextPage,
+    hasNextPage,
+    isRefetching,
+    refetch,
+  } = useInfiniteQuery(
     personMoviesInfiniteOptions({
       personId: personId,
       filters: {
@@ -60,7 +67,6 @@ const PersonFilmsScreen = () => {
     }),
   );
   const movies = useMemo(() => data?.pages.flatMap((page) => page.data), [data]);
-  const loading = useMemo(() => data === undefined || isLoading, [data, isLoading]);
   // Handlers
   const handleSortBy = () => {
     const sortByOptionsWithCancel = [

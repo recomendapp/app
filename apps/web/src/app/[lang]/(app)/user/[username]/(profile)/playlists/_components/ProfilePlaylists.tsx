@@ -66,7 +66,7 @@ export default function ProfilePlaylists({ userId }: UserPlaylistsProps) {
 
   const {
     data: playlists,
-    isLoading,
+    isPending,
     fetchNextPage,
     isFetchingNextPage,
     hasNextPage,
@@ -139,11 +139,11 @@ export default function ProfilePlaylists({ userId }: UserPlaylistsProps) {
           </ButtonGroup>
         </ButtonGroup>
       </div>
-      {isLoading || playlists == undefined ? (
+      {isPending ? (
         <div className="flex justify-center h-full">
           <Loader />
         </div>
-      ) : !isLoading && playlists?.pages[0]?.data.length ? (
+      ) : playlists?.pages[0]?.data.length ? (
         <div
           className={` gap-2
               ${

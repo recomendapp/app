@@ -54,7 +54,7 @@ interface ModalWelcomeProps {
 export const ModalWelcome = ({ open, onOpenChange, onCloseEnd }: ModalWelcomeProps) => {
   const t = useTranslations();
   const { mutate: updateMe } = useMeUpdateMutation();
-  const { data: features, isLoading } = useQuery(uiFeaturesOptions());
+  const { data: features, isPending } = useQuery(uiFeaturesOptions());
   const bgImage = useRandomImage(Images.welcome.background);
 
   const markWelcomed = () => updateMe({ body: { welcomed: true } });
@@ -98,7 +98,7 @@ export const ModalWelcome = ({ open, onOpenChange, onCloseEnd }: ModalWelcomePro
             </AlertDialogDescription>
           </AlertDialogHeader>
 
-          {features === undefined || isLoading ? (
+          {isPending ? (
             <Skeleton className="h-full aspect-video rounded-md" />
           ) : (
             <Carousel
@@ -181,9 +181,9 @@ const MAX_VISIBLE_SOURCES = 3;
 
 const ImportSourcesPreview = () => {
   const { theme } = useTheme();
-  const { data: sources, isLoading } = useQuery(importSourcesListAllOptions());
+  const { data: sources, isPending } = useQuery(importSourcesListAllOptions());
 
-  if (isLoading) {
+  if (isPending) {
     return <Skeleton className="h-10 w-32 rounded-md" />;
   }
 

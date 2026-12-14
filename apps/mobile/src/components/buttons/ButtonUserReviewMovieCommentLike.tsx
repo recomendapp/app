@@ -28,7 +28,7 @@ const ButtonUserReviewMovieCommentLike = ({
   const { colors } = useTheme();
   const { user } = useAuth();
 
-  const { data: liked, isLoading } = useQuery(
+  const { data: liked } = useQuery(
     reviewMovieCommentLikeOptions({ userId: user?.id, reviewId, commentId }),
   );
   const { mutate: like, isPending: isLikePending } = useReviewMovieCommentLikeMutation({
@@ -55,7 +55,7 @@ const ButtonUserReviewMovieCommentLike = ({
   return (
     <Pressable
       onPress={handleToggle}
-      disabled={!user || isLoading || liked === undefined || isPending}
+      disabled={!user || liked === undefined || isPending}
       hitSlop={8}
       style={tw`flex-row items-center gap-1 py-1`}
     >

@@ -49,7 +49,7 @@ export const CommentRepliesLoader = ({
   );
 
   const query = type === 'movie' ? movieQuery : tvSeriesQuery;
-  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = query;
+  const { data, isPending, isFetchingNextPage, hasNextPage, fetchNextPage } = query;
 
   const replies = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
 
@@ -58,10 +58,10 @@ export const CommentRepliesLoader = ({
       replies,
       hasNextPage: !!hasNextPage,
       isFetchingNextPage,
-      isLoading,
+      isLoading: isPending,
       fetchNextPage,
     });
-  }, [onChange, parentId, replies, hasNextPage, isFetchingNextPage, isLoading, fetchNextPage]);
+  }, [onChange, parentId, replies, hasNextPage, isFetchingNextPage, isPending, fetchNextPage]);
 
   return null;
 };

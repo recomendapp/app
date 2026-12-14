@@ -12,7 +12,7 @@ import { CardTvSeries } from '@/components/Card/CardTvSeries';
 
 export const UserTvSeriesLog = ({ log: logProp }: { log: UserTvSeriesWithUserTvSeries }) => {
   const router = useRouter();
-  const { data: log, isLoading } = useQuery({
+  const { data: log, isPending } = useQuery({
     ...userTvSeriesLogOptions({
       userId: logProp.userId,
       tvSeriesId: logProp.tvSeriesId,
@@ -21,12 +21,12 @@ export const UserTvSeriesLog = ({ log: logProp }: { log: UserTvSeriesWithUserTvS
   });
 
   useEffect(() => {
-    if (log === null && !isLoading) {
+    if (log === null && !isPending) {
       router.replace({
         pathname: `/tv-series/${logProp.tvSeries.slug ?? logProp.tvSeries.id}`,
       });
     }
-  }, [log, isLoading, router]);
+  }, [log, isPending, router]);
 
   if (!log) return null;
 

@@ -123,7 +123,7 @@ const RightPanelSocialRequests = () => {
   const { ref, inView } = useInView();
   const {
     data: requests,
-    isLoading,
+    isPending,
     isError,
     isFetching,
     fetchNextPage,
@@ -218,7 +218,7 @@ const RightPanelSocialRequests = () => {
             <div ref={ref} />
           )}
         </>
-      ) : isLoading || requests === undefined ? (
+      ) : isPending ? (
         <Icons.loader className="w-8 h-8 mx-auto" />
       ) : isError ? (
         <div className="text-center text-muted-foreground">

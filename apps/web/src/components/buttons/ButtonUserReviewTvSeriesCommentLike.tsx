@@ -36,7 +36,7 @@ export default function ButtonUserReviewTvSeriesCommentLike({
   const t = useTranslations();
   const pathname = usePathname();
 
-  const { data: liked, isLoading } = useQuery(
+  const { data: liked } = useQuery(
     reviewTvSeriesCommentLikeOptions({ userId: user?.id, reviewId, commentId }),
   );
 
@@ -92,7 +92,7 @@ export default function ButtonUserReviewTvSeriesCommentLike({
       variant="ghost"
       size="xs"
       onClick={handleToggle}
-      disabled={isLoading || liked === undefined || isPending}
+      disabled={liked === undefined || isPending}
       className={cn(
         'text-xs gap-1 px-1.5',
         liked

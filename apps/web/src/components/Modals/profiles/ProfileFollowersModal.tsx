@@ -22,7 +22,7 @@ export function ProfileFollowersModal({ userId }: { userId: string }) {
   const { ref, inView } = useInView();
   const {
     data: followers,
-    isLoading: loading,
+    isPending: loading,
     fetchNextPage,
     isFetchingNextPage,
     hasNextPage,

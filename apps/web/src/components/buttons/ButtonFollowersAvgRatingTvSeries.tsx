@@ -23,7 +23,7 @@ const ButtonFollowersAvgRatingTvSeries = forwardRef<
   const t = useTranslations();
   const { openModal } = useModal();
 
-  const { data, isLoading } = useQuery(
+  const { data } = useQuery(
     tvSeriesFollowingAverageRatingOptions({
       userId: user?.id,
       tvSeriesId: tvSeriesId,
@@ -42,7 +42,7 @@ const ButtonFollowersAvgRatingTvSeries = forwardRef<
     [stopPropagation, onClick, openModal, tvSeriesId],
   );
 
-  if (!data?.averageRating || isLoading) return null;
+  if (!data?.averageRating) return null;
 
   return (
     <TooltipBox tooltip={upperFirst(t('common.messages.followers_ratings'))}>

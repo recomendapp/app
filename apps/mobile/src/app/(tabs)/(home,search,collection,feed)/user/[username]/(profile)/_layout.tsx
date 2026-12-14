@@ -36,12 +36,11 @@ const ProfileLayout = () => {
 
   const {
     data: profile,
-    isLoading,
+    isPending: loading,
     isError,
     isRefetching,
     refetch: refreshProfile,
   } = useQuery(userByUsernameOptions({ username }));
-  const loading = isLoading || (!isError && profile === undefined);
   const isOwnProfile = profile?.id === user?.id || user?.username === username;
 
   const { onMenuPress, headerRightItems } = useUserHeaderMenu({ profile });

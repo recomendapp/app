@@ -45,7 +45,7 @@ const FilmScreen = () => {
   const insets = useSafeAreaInsets();
   const t = useTranslations();
 
-  const { data: movie, isLoading } = useQuery(
+  const { data: movie, isPending } = useQuery(
     movieOptions({
       movieId: movieId,
     }),
@@ -53,8 +53,6 @@ const FilmScreen = () => {
 
   // Prefetch related data
   useQuery(movieCastingOptions({ movieId: movieId }));
-
-  const loading = movie === undefined || isLoading;
 
   // SharedValue
   const headerHeight = useSharedValue<number>(0);
@@ -96,7 +94,7 @@ const FilmScreen = () => {
       >
         <MovieHeader
           movie={movie}
-          loading={loading}
+          loading={isPending}
           scrollY={scrollY}
           triggerHeight={headerHeight}
         />

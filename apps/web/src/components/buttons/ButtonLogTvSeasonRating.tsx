@@ -36,7 +36,7 @@ const ButtonLogTvSeasonRating = React.forwardRef<
 
   const {
     data: activity,
-    isLoading,
+    isPending: isActivityPending,
     isError,
   } = useQuery(
     tvSeasonLogOptions({
@@ -111,7 +111,7 @@ const ButtonLogTvSeasonRating = React.forwardRef<
         <DialogTrigger asChild>
           <Button
             ref={ref}
-            disabled={isLoading || isError || activity === undefined || isPending}
+            disabled={isActivityPending || isError || isPending}
             variant={'outline'}
             size={activity?.rating ? 'default' : 'icon'}
             className={cn(
@@ -122,7 +122,7 @@ const ButtonLogTvSeasonRating = React.forwardRef<
             )}
             {...props}
           >
-            {isLoading || activity === undefined ? (
+            {isActivityPending ? (
               <Icons.spinner className="animate-spin" />
             ) : isError ? (
               <AlertCircleIcon />

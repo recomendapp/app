@@ -27,13 +27,12 @@ const BottomSheetTvSeriesFollowersRating = React.forwardRef<
   const insets = useSafeAreaInsets();
   const t = useTranslations();
   const { user } = useAuth();
-  const { data: followersRating, isLoading } = useQuery(
+  const { data: followersRating, isPending: loading } = useQuery(
     tvSeriesFollowingLogsOptions({
       userId: user?.id,
       tvSeriesId: tvSeriesId,
     }),
   );
-  const loading = followersRating === undefined || isLoading;
   const chartsData = useMemo(() => {
     if (!followersRating) return null;
     const startColor = '#ff6f6fff';

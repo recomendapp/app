@@ -5,6 +5,8 @@ import { useRouter } from '@/lib/i18n/navigation';
 import ReviewForm from '@/components/Review/ReviewForm';
 import { Spinner } from '@libs/ui/components/spinner';
 import { useCallback } from 'react';
+import { useTranslations } from 'next-intl';
+import { upperFirst } from 'lodash';
 import { useQuery } from '@tanstack/react-query';
 import { TvSeries } from '@libs/api-js';
 import { userTvSeriesLogOptions, useTvSeriesReviewUpsertMutation } from '@libs/query-client';
@@ -13,7 +15,13 @@ export const TvSeriesReview = ({ tvSeries }: { tvSeries: TvSeries }) => {
   const { user } = useAuth();
   const router = useRouter();
 
-  const { data: log, isLoading } = useQuery(
+  const t = useTranslations();
+
+  const {
+    data: log,
+    isPending,
+    isError,
+  } = useQuery(
     userTvSeriesLogOptions({
       tvSeriesId: tvSeries.id,
       userId: user?.id,
@@ -53,11 +61,19 @@ export const TvSeriesReview = ({ tvSeries }: { tvSeries: TvSeries }) => {
     router.push(`/@${user.username}/tv-series/${tvSeries.slug || tvSeries.id}`);
   }, [user, router, tvSeries]);
 
-  if (isLoading || log === undefined) {
+  if (isPending) {
     return (
       <div className="flex items-center justify-center flex-1 p-4">
         <Spinner />
       </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <p className="p-4 text-center text-muted-foreground">
+        {upperFirst(t('common.messages.an_error_occurred'))}
+      </p>
     );
   }
 

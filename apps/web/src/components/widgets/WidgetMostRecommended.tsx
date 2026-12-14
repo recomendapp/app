@@ -35,7 +35,7 @@ import { Genre, RecoTrendingWithMovie, RecoTrendingWithTvSeries } from '@libs/ap
 import { useLocale } from 'next-intl';
 
 export const WidgetMostRecommended = ({ className }: React.HTMLAttributes<HTMLDivElement>) => {
-  const { data, isLoading, isError } = useInfiniteQuery(widgetRecosTrendingInfiniteOptions());
+  const { data, isPending, isError } = useInfiniteQuery(widgetRecosTrendingInfiniteOptions());
   const flattenRecos = data?.pages.flatMap((page) => page.data) || [];
 
   const [isPlaying, setIsPlaying] = useState(true);
@@ -45,7 +45,7 @@ export const WidgetMostRecommended = ({ className }: React.HTMLAttributes<HTMLDi
     }),
   );
 
-  if (data === undefined || isLoading) {
+  if (isPending) {
     return <Skeleton className={cn('w-full h-80', className)} />;
   }
 

@@ -33,7 +33,7 @@ const CastCrewFeedScreen = () => {
   const { colors, theme } = useTheme();
   const { user } = useAuth();
   const { data: backgrounds } = useQuery(uiBackgroundsOptions());
-  const { data, isLoading, fetchNextPage, hasNextPage, refetch, isRefetching, isError } =
+  const { data, isPending, fetchNextPage, hasNextPage, refetch, isRefetching, isError } =
     useInfiniteQuery({
       ...userFeedPersonsInfiniteOptions({
         userId: user?.id,
@@ -139,7 +139,7 @@ const CastCrewFeedScreen = () => {
     );
   }
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <RefreshableStateContainer
         onRefresh={refetch}

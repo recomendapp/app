@@ -28,13 +28,17 @@ const PersonWidgetFilms = ({ personId, url, style }: PersonWidgetFilmsProps) => 
     () => clamp(screenWidth - (theme.spaces.horizontal * 2 + theme.spaces.md * 2), 400),
     [screenWidth, theme],
   );
-  const { data, isLoading, fetchNextPage, hasNextPage } = useInfiniteQuery(
+  const {
+    data,
+    isPending: loading,
+    fetchNextPage,
+    hasNextPage,
+  } = useInfiniteQuery(
     personMoviesInfiniteOptions({
       personId,
     }),
   );
   const movies = useMemo(() => data?.pages.flatMap((page) => page.data) || [], [data]);
-  const loading = data === undefined || isLoading;
   return (
     <View style={[tw`gap-1`, style]}>
       <Link

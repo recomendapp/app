@@ -30,7 +30,7 @@ const MovieWidgetPlaylists = ({
   const t = useTranslations();
   const {
     data: playlists,
-    isLoading,
+    isPending: loading,
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery(
@@ -39,7 +39,6 @@ const MovieWidgetPlaylists = ({
     }),
   );
   const flattenedPlaylists = playlists?.pages.flatMap((page) => page.data) || [];
-  const loading = playlists === undefined || isLoading;
 
   return (
     <View style={[tw`gap-1`, style]}>

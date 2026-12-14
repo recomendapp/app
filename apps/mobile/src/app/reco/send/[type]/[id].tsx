@@ -86,7 +86,7 @@ const RecoSend = () => {
     data: friends,
     isRefetching,
     refetch,
-    isLoading,
+    isPending,
     isError,
   } = useQuery(
     userRecoSendAllOptions({
@@ -217,7 +217,7 @@ const RecoSend = () => {
         behavior="padding"
         keyboardVerticalOffset={insets.bottom}
       >
-        {isLoading ? (
+        {isPending ? (
           <RefreshableStateContainer bottomOffset={0} onRefresh={refetch} refreshing={isRefetching}>
             <Icons.Loader />
           </RefreshableStateContainer>

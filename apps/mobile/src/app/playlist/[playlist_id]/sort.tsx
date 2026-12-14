@@ -45,7 +45,7 @@ const PlaylistSortScreen = () => {
     () => (playlist ? canEditPlaylistItem(playlist?.role) : undefined),
     [playlist],
   );
-  const { data: playlistItemsRequest, isLoading: playlistItemsRequestIsLoading } = useQuery(
+  const { data: playlistItemsRequest, isPending: playlistItemsRequestIsPending } = useQuery(
     playlistItemsAllOptions({
       playlistId: playlist?.id,
     }),
@@ -61,13 +61,7 @@ const PlaylistSortScreen = () => {
   const [playlistItems, setPlaylistItems] = useState<PlaylistItemWithMedia[] | undefined>(
     undefined,
   );
-  const loading = useMemo(
-    () =>
-      playlistItems === undefined ||
-      playlistItemsRequest === undefined ||
-      playlistItemsRequestIsLoading,
-    [playlistItems, playlistItemsRequest, playlistItemsRequestIsLoading],
-  );
+  const loading = playlistItems === undefined || playlistItemsRequestIsPending;
 
   // Handlers
   const handleSaveItem = useCallback(

@@ -25,7 +25,7 @@ const FeaturedPlaylists = ({ contentContainerStyle }: FeaturedPlaylistsProps) =>
   const { colors, theme } = useTheme();
   const insets = useSafeAreaInsets();
   const { isVisible: keyboardVisible, height: keyboardHeight } = useKeyboardState((state) => state);
-  const { data, isLoading, fetchNextPage, hasNextPage, refetch } = useInfiniteQuery(
+  const { data, isPending, fetchNextPage, hasNextPage, refetch } = useInfiniteQuery(
     playlistFeaturedInfiniteOptions(),
   );
   const playlists = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
@@ -72,7 +72,7 @@ const FeaturedPlaylists = ({ contentContainerStyle }: FeaturedPlaylistsProps) =>
         contentContainerStyle,
       ]}
       ListEmptyComponent={
-        isLoading ? (
+        isPending ? (
           <Icons.Loader />
         ) : (
           <View style={tw`flex-1 items-center justify-center p-4`}>

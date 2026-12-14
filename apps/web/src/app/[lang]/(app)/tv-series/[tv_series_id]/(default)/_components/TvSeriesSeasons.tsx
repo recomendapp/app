@@ -17,7 +17,7 @@ import { tvSeriesSeasonsOptions } from '@libs/query-client';
 export const TvSeriesSeasons = ({ tvSeries }: { tvSeries: TvSeries }) => {
   const t = useTranslations();
 
-  const { data, isLoading } = useQuery(
+  const { data, isPending } = useQuery(
     tvSeriesSeasonsOptions({
       tvSeriesId: tvSeries.id,
     }),
@@ -26,7 +26,7 @@ export const TvSeriesSeasons = ({ tvSeries }: { tvSeries: TvSeries }) => {
   return (
     <ScrollArea>
       <div className="flex space-x-4 pb-4">
-        {isLoading
+        {isPending
           ? Array.from({ length: tvSeries.numberOfSeasons || 5 }).map((_, i) => (
               <Skeleton
                 key={i}

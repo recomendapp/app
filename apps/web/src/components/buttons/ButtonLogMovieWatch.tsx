@@ -33,7 +33,7 @@ const ButtonLogMovieWatch = React.forwardRef<
   const pathname = usePathname();
   const {
     data: activity,
-    isLoading,
+    isPending: isActivityPending,
     isError,
   } = useQuery(
     movieLogOptions({
@@ -119,13 +119,13 @@ const ButtonLogMovieWatch = React.forwardRef<
       <Button
         ref={ref}
         onClick={activity ? handleDeleteActivity : handleInsertActivity}
-        disabled={isLoading || isError || activity === undefined || isLogPending || isUnlogPending}
+        disabled={isActivityPending || isError || isLogPending || isUnlogPending}
         size="icon"
         variant={'outline'}
         className={cn('rounded-full', activity ? 'bg-accent-blue!' : '', className)}
         {...props}
       >
-        {isLoading || activity === undefined ? (
+        {isActivityPending ? (
           <Icons.spinner className="animate-spin" />
         ) : isError ? (
           <AlertCircleIcon />

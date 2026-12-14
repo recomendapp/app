@@ -26,7 +26,7 @@ export const SearchFilms = () => {
 const SearchResults = ({ search }: { search: string }) => {
   const t = useTranslations();
   const { ref, inView } = useInView();
-  const { data, isLoading, isError, fetchNextPage, hasNextPage } = useInfiniteQuery(
+  const { data, isPending, isError, fetchNextPage, hasNextPage } = useInfiniteQuery(
     searchMoviesInfiniteOptions({
       filters: {
         q: search,
@@ -41,7 +41,7 @@ const SearchResults = ({ search }: { search: string }) => {
   }, [inView, hasNextPage, fetchNextPage]);
   return (
     <div className="flex flex-col gap-4">
-      {isLoading ? (
+      {isPending ? (
         Array.from({ length: 16 }).map((_, index) => (
           <Skeleton
             key={index}

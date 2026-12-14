@@ -38,7 +38,7 @@ const WelcomeFollowScreen = () => {
     enabled: isSearching,
   });
 
-  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = isSearching
+  const { data, isPending, isFetchingNextPage, hasNextPage, fetchNextPage } = isSearching
     ? searchResults
     : popularResults;
   const users = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
@@ -86,7 +86,7 @@ const WelcomeFollowScreen = () => {
           paddingBottom: insets.bottom + theme.spaces.md,
         }}
         ListEmptyComponent={() =>
-          isLoading ? (
+          isPending ? (
             <Icons.Loader />
           ) : query.length > 0 ? (
             <Text textColor="muted" style={tw`text-center`}>

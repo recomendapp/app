@@ -1,5 +1,6 @@
 import ReviewForm from '../../../../../components/screens/review/ReviewForm';
 import { Icons } from '../../../../../constants/Icons';
+import { CardError } from '../../../../../components/cards/CardError';
 import { useAuth } from '../../../../../providers/AuthProvider';
 import { getIdFromSlug } from '../../../../../utils/getIdFromSlug';
 import tw from '../../../../../lib/tw';
@@ -25,18 +26,18 @@ const MovieReviewScreen = () => {
   const { film_id } = useLocalSearchParams();
   const { id: filmId } = getIdFromSlug(film_id as string);
   // Requetes
-  const { data: movie, isLoading: movieLoading } = useQuery(
+  const { data: movie, isPending: moviePending } = useQuery(
     movieOptions({
       movieId: filmId,
     }),
   );
-  const { data: log, isLoading } = useQuery(
+  const { data: log, isPending: logPending } = useQuery(
     userMovieLogOptions({
       userId: user?.id,
       movieId: movie?.id,
     }),
   );
-  const loading = movieLoading || movie === undefined || isLoading || log === undefined;
+  const loading = moviePending || (!!movie && logPending);
   // Mutations
   const { mutateAsync: upsertReview } = useMovieReviewUpsertMutation();
   const { mutateAsync: deleteReview } = useMovieReviewDeleteMutation();
@@ -140,6 +141,8 @@ const MovieReviewScreen = () => {
         <View style={tw`flex-1 items-center justify-center`}>
           <Icons.Loader />
         </View>
+      ) : !movie || log === undefined ? (
+        <CardError style={tw`flex-1`} />
       ) : (
         <ReviewForm
           review={log?.review}

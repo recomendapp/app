@@ -15,13 +15,13 @@ import { useTranslations } from 'next-intl';
 export const TvSeriesCasting = ({ tvSeries }: { tvSeries: TvSeries }) => {
   const t = useTranslations();
 
-  const { data, isLoading } = useQuery(
+  const { data, isPending } = useQuery(
     tvSeriesCastingOptions({
       tvSeriesId: tvSeries.id,
     }),
   );
 
-  if (!isLoading && data !== undefined && data?.length === 0) {
+  if (data?.length === 0) {
     return (
       <p className="text-justify text-muted-foreground">
         {upperFirst(t('common.messages.no_cast'))}
@@ -32,7 +32,7 @@ export const TvSeriesCasting = ({ tvSeries }: { tvSeries: TvSeries }) => {
   return (
     <ScrollArea>
       <div className="flex space-x-4 pb-4">
-        {isLoading
+        {isPending
           ? Array.from({ length: 5 }).map((_, i) => (
               <Skeleton
                 key={i}

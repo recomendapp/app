@@ -41,7 +41,7 @@ const UserPlaylistsScreen = () => {
   );
   const [sortBy, setSortBy] = useState<sortBy>(sortByOptions[0]);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-  const { data, isLoading, fetchNextPage, hasNextPage, refetch, isError } = useInfiniteQuery(
+  const { data, isPending, fetchNextPage, hasNextPage, refetch, isError } = useInfiniteQuery(
     userPlaylistsInfiniteOptions({
       userId: profile?.id,
       filters: {
@@ -119,7 +119,7 @@ const UserPlaylistsScreen = () => {
       renderItem={({ item }) => <CardPlaylist playlist={item} showItemsCount />}
       ListEmptyComponent={
         <View style={tw`flex-1 items-center justify-center`}>
-          {isLoading ? (
+          {isPending ? (
             <Icons.Loader />
           ) : isError ? (
             <CardError />

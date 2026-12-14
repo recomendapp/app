@@ -23,7 +23,7 @@ const ButtonFollowersAvgRatingMovie = forwardRef<
   const t = useTranslations();
   const { openModal } = useModal();
 
-  const { data, isLoading } = useQuery(
+  const { data } = useQuery(
     movieFollowingAverageRatingOptions({
       userId: user?.id,
       movieId: movieId,
@@ -42,7 +42,7 @@ const ButtonFollowersAvgRatingMovie = forwardRef<
     [stopPropagation, onClick, openModal, movieId],
   );
 
-  if (!data?.averageRating || isLoading) return null;
+  if (!data?.averageRating) return null;
 
   return (
     <TooltipBox tooltip={upperFirst(t('common.messages.followers_ratings'))}>
