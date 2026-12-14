@@ -42,7 +42,7 @@ const UserCollectionMovieScreen = () => {
   );
   const [sortBy, setSortBy] = useState<sortBy>(sortByOptions[0]);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-  const { data, isLoading, fetchNextPage, hasNextPage, refetch, isError } = useInfiniteQuery(
+  const { data, isPending, fetchNextPage, hasNextPage, refetch, isError } = useInfiniteQuery(
     userMovieLogsInfiniteOptions({
       userId: profile?.id,
       filters: {
@@ -141,7 +141,7 @@ const UserCollectionMovieScreen = () => {
       )}
       ListEmptyComponent={
         <View style={tw`flex-1 items-center justify-center`}>
-          {isLoading ? (
+          {isPending ? (
             <Icons.Loader />
           ) : isError ? (
             <CardError />

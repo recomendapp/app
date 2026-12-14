@@ -51,7 +51,7 @@ export const SearchResults = ({ search, ...props }: SearchResultsProps) => {
   const t = useTranslations();
   const { isVisible: keyboardVisible, height: keyboardHeight } = useKeyboardState((state) => state);
 
-  const { data, isLoading, isError, refetch, isRefetching } = useQuery(
+  const { data, isPending, isLoading, isError, refetch, isRefetching } = useQuery(
     searchGlobalOptions({
       filters: {
         q: search,
@@ -59,7 +59,6 @@ export const SearchResults = ({ search, ...props }: SearchResultsProps) => {
     }),
   );
 
-  const loading = data === undefined || isLoading;
   const scrollRef = useRef<ScrollView>(null);
 
   useScrollToTop(scrollRef);
@@ -82,7 +81,7 @@ export const SearchResults = ({ search, ...props }: SearchResultsProps) => {
     >
       {isError ? (
         <ErrorMessage />
-      ) : loading ? (
+      ) : isPending ? (
         <Icons.Loader />
       ) : (
         <>

@@ -40,7 +40,7 @@ export const ModalUserActivityMovieFollowersRating = ({
   const { closeModal } = useModal();
   const {
     data: followersRating,
-    isLoading,
+    isPending,
     isError,
   } = useQuery(
     movieFollowingLogsOptions({
@@ -122,7 +122,7 @@ export const ModalUserActivityMovieFollowersRating = ({
               </div>
             </ScrollArea>
           </div>
-        ) : isLoading || followersRating === undefined ? (
+        ) : isPending ? (
           <Skeleton className="h-[40vh]" />
         ) : isError ? (
           <div className="text-muted-foreground">

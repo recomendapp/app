@@ -40,7 +40,7 @@ const UserCollectionTvSeries = () => {
   );
   const [sortBy, setSortBy] = useState<sortBy>(sortByOptions[0]);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-  const { data, isLoading, fetchNextPage, hasNextPage, isRefetching, refetch } = useInfiniteQuery(
+  const { data, isPending, fetchNextPage, hasNextPage, isRefetching, refetch } = useInfiniteQuery(
     userTvSeriesLogsInfiniteOptions({
       userId: profile?.id || undefined,
       filters: {
@@ -49,7 +49,6 @@ const UserCollectionTvSeries = () => {
       },
     }),
   );
-  const loading = data === undefined || isLoading;
   const tvSeries = useMemo(() => data?.pages.flatMap((page) => page.data) || [], [data]);
   // Handlers
   const handleSortBy = () => {
@@ -111,7 +110,7 @@ const UserCollectionTvSeries = () => {
           </View>
         }
         ListEmptyComponent={
-          loading ? (
+          isPending ? (
             <Icons.Loader />
           ) : (
             <View style={tw`flex-1 items-center justify-center p-4`}>

@@ -30,7 +30,7 @@ export const SearchResults = ({ search }: { search: string }) => {
   const { ref, inView } = useInView();
   const {
     data: playlists,
-    isLoading,
+    isPending,
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery(
@@ -47,7 +47,7 @@ export const SearchResults = ({ search }: { search: string }) => {
     }
   }, [inView, hasNextPage, playlists, fetchNextPage]);
 
-  if (!isLoading && playlists?.pages[0]?.data.length === 0) {
+  if (!isPending && playlists?.pages[0]?.data.length === 0) {
     return (
       <p className="text-muted-foreground w-full">
         {t.rich('common.messages.no_results_for', {
@@ -60,7 +60,7 @@ export const SearchResults = ({ search }: { search: string }) => {
 
   return (
     <div className="grid grid-cols-3 md:grid-cols-5 xl:grid-cols-8 2xl:grid-cols-10 gap-4 overflow-x-auto overflow-y-hidden">
-      {isLoading
+      {isPending
         ? Array.from({ length: 16 }).map((_, index) => (
             <Skeleton
               key={index}

@@ -65,7 +65,7 @@ export default function ProfileFilms({ user }: { user: UserSummary }) {
 
   const {
     data: activities,
-    isLoading,
+    isPending,
     fetchNextPage,
     isFetchingNextPage,
     hasNextPage,
@@ -156,11 +156,11 @@ export default function ProfileFilms({ user }: { user: UserSummary }) {
           </ButtonGroup>
         </ButtonGroup>
       </div>
-      {isLoading || activities == undefined ? (
+      {isPending ? (
         <div className="flex justify-center h-full">
           <Spinner />
         </div>
-      ) : !isLoading && activities?.pages[0]?.data.length ? (
+      ) : activities?.pages[0]?.data.length ? (
         <div
           className={` gap-2
               ${

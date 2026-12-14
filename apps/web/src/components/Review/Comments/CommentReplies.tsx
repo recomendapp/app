@@ -48,14 +48,14 @@ export function CommentReplies({
     }),
   );
 
-  const { data, isLoading, fetchNextPage, isFetchingNextPage, hasNextPage } =
+  const { data, isPending, fetchNextPage, isFetchingNextPage, hasNextPage } =
     type === 'movie' ? movieQuery : tvSeriesQuery;
 
   const replies = data?.pages.flatMap((page) => page.data) ?? [];
 
   return (
     <div className="flex flex-col gap-3 mt-2 pl-4 border-l-2 border-muted">
-      {isLoading ? (
+      {isPending ? (
         <Icons.loader size={16} className="text-muted-foreground" />
       ) : (
         replies.map((reply) => (

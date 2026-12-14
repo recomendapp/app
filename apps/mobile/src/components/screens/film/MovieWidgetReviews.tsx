@@ -30,7 +30,7 @@ const MovieWidgetReviews = ({
   const t = useTranslations();
   const {
     data: reviews,
-    isLoading,
+    isPending,
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery(
@@ -39,7 +39,6 @@ const MovieWidgetReviews = ({
     }),
   );
   const flattenedReviews = reviews?.pages.flatMap((page) => page.data) || [];
-  const loading = reviews === undefined || isLoading;
 
   return (
     <View style={[tw`gap-1`, style]}>
@@ -52,11 +51,11 @@ const MovieWidgetReviews = ({
         </View>
       </Link>
       <LegendList<ReviewMovieWithAuthor>
-        key={loading ? 'loading' : 'reviews'}
-        data={loading ? new Array(3).fill(null) : flattenedReviews}
+        key={isPending ? 'loading' : 'reviews'}
+        data={isPending ? new Array(3).fill(null) : flattenedReviews}
         renderItem={({ item: { rating, author, ...review } }) => (
           <CardReviewMovie
-            {...(!loading
+            {...(!isPending
               ? {
                   review: review,
                   author: author,
@@ -77,7 +76,7 @@ const MovieWidgetReviews = ({
         }
         snapToInterval={352}
         decelerationRate="fast"
-        keyExtractor={(item, index) => (loading ? index.toString() : item.id.toString())}
+        keyExtractor={(item, index) => (isPending ? index.toString() : item.id.toString())}
         horizontal
         showsHorizontalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={tw`w-2`} />}

@@ -52,7 +52,7 @@ export const MovieReviews = ({ movie }: { movie: Movie }) => {
   // Requests
   const {
     data: reviews,
-    isLoading,
+    isPending,
     fetchNextPage,
     isFetchingNextPage,
     hasNextPage,
@@ -133,7 +133,7 @@ export const MovieReviews = ({ movie }: { movie: Movie }) => {
       </div>
       <div className="flex flex-col gap-2 w-full max-w-xl">
         {/* ALL */}
-        {isLoading || reviews === undefined ? (
+        {isPending ? (
           <div className="w-full overflow-hidden">
             {Array.from({ length: 5 }).map((_, i) => (
               <Skeleton
@@ -177,7 +177,7 @@ export const MovieReviews = ({ movie }: { movie: Movie }) => {
 const MyReviewButton = ({ movie }: { movie: Movie }) => {
   const t = useTranslations();
   const { user } = useAuth();
-  const { data: activity, isLoading } = useQuery(
+  const { data: activity, isPending } = useQuery(
     movieLogOptions({
       movieId: movie.id,
       userId: user?.id,
@@ -186,7 +186,7 @@ const MyReviewButton = ({ movie }: { movie: Movie }) => {
 
   if (!user) return;
 
-  if (isLoading || activity === undefined) return <Skeleton className="w-36 h-10 rounded-full" />;
+  if (isPending) return <Skeleton className="w-36 h-10 rounded-full" />;
 
   return (
     <Button variant={'outline'} asChild>

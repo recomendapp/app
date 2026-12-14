@@ -29,7 +29,7 @@ const ButtonLogTvSeriesLike = React.forwardRef<
 
   const {
     data: activity,
-    isLoading,
+    isPending: isActivityPending,
     isError,
   } = useQuery(
     tvSeriesLogOptions({
@@ -114,13 +114,13 @@ const ButtonLogTvSeriesLike = React.forwardRef<
       <Button
         ref={ref}
         onClick={(e) => (activity?.isLiked ? handleUnlike(e) : handleLike(e))}
-        disabled={isLoading || isError || activity === undefined || isPending}
+        disabled={isActivityPending || isError || isPending}
         size="icon"
         variant={'outline'}
         className={cn('rounded-full', activity?.isLiked ? 'bg-accent-pink!' : '', className)}
         {...props}
       >
-        {isLoading || activity === undefined ? (
+        {isActivityPending ? (
           <Icons.spinner className="animate-spin" />
         ) : isError ? (
           <AlertCircleIcon />

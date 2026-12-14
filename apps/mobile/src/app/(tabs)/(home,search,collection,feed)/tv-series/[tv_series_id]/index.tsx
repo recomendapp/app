@@ -46,15 +46,13 @@ const TvSeriesScreen = () => {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const t = useTranslations();
-  const { data: series, isLoading } = useQuery(
+  const { data: series, isPending } = useQuery(
     tvSeriesOptions({
       tvSeriesId: seriesId,
     }),
   );
   // Prefetch
   useInfiniteQuery(tvSeriesCastingInfiniteOptions({ tvSeriesId: seriesId, filters: CAST_FILTERS }));
-
-  const loading = series === undefined || isLoading;
 
   // SharedValue
   const headerHeight = useSharedValue<number>(0);
@@ -97,7 +95,7 @@ const TvSeriesScreen = () => {
       >
         <TvSeriesHeader
           tvSeries={series}
-          loading={loading}
+          loading={isPending}
           scrollY={scrollY}
           triggerHeight={headerHeight}
         />

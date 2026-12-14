@@ -26,7 +26,7 @@ export const SearchCrewCast = () => {
 const SearchResults = ({ search }: { search: string }) => {
   const t = useTranslations();
   const { ref, inView } = useInView();
-  const { data, isLoading, fetchNextPage, hasNextPage } = useInfiniteQuery(
+  const { data, isPending, fetchNextPage, hasNextPage } = useInfiniteQuery(
     searchPersonsInfiniteOptions({
       filters: {
         q: search,
@@ -41,7 +41,7 @@ const SearchResults = ({ search }: { search: string }) => {
   }, [inView, hasNextPage, fetchNextPage]);
   return (
     <div className="flex flex-col gap-4">
-      {isLoading ? (
+      {isPending ? (
         Array.from({ length: 16 }).map((_, index) => (
           <Skeleton
             key={index}

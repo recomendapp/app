@@ -28,13 +28,12 @@ const PersonWidgetTvSeries = ({ personId, url, style }: PersonWidgetTvSeriesProp
     () => clamp(screenWidth - (theme.spaces.horizontal * 2 + theme.spaces.md * 2), 400),
     [screenWidth, theme],
   );
-  const { data, isLoading, fetchNextPage, hasNextPage } = useInfiniteQuery(
+  const { data, isPending, fetchNextPage, hasNextPage } = useInfiniteQuery(
     personTvSeriesInfiniteOptions({
       personId,
     }),
   );
   const tvSeries = useMemo(() => data?.pages.flatMap((page) => page.data) || [], [data]);
-  const loading = data === undefined || isLoading;
   return (
     <View style={[tw`gap-1`, style]}>
       <Link
@@ -52,12 +51,12 @@ const PersonWidgetTvSeries = ({ personId, url, style }: PersonWidgetTvSeriesProp
         </View>
       </Link>
       <MultiRowHorizontalList<PersonTvSeries>
-        key={loading ? 'loading' : 'tv_series'}
-        data={loading ? new Array(3).fill(null) : tvSeries}
+        key={isPending ? 'loading' : 'tv_series'}
+        data={isPending ? new Array(3).fill(null) : tvSeries}
         renderItem={(item) => (
           <CardTvSeries
             variant="list"
-            {...(!loading
+            {...(!isPending
               ? {
                   tvSeries: item.tvSeries,
                 }
@@ -71,7 +70,7 @@ const PersonWidgetTvSeries = ({ personId, url, style }: PersonWidgetTvSeriesProp
             {upperFirst(t('common.messages.no_tv_series'))}
           </Text>
         }
-        keyExtractor={(item, index) => (loading ? index.toString() : item.tvSeries.id.toString())}
+        keyExtractor={(item, index) => (isPending ? index.toString() : item.tvSeries.id.toString())}
         contentContainerStyle={{
           paddingLeft: insets.left + theme.spaces.horizontal,
           paddingRight: insets.right + theme.spaces.horizontal,

@@ -30,7 +30,7 @@ const ProfileFeedScreen = () => {
   const { colors, theme } = useTheme();
   const { profile, refreshProfile } = useProfileTabs();
 
-  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage } = useInfiniteQuery(
+  const { data, isPending, isError, refetch, fetchNextPage, hasNextPage } = useInfiniteQuery(
     userFeedInfiniteOptions({ userId: profile?.id }),
   );
   const feed = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
@@ -96,7 +96,7 @@ const ProfileFeedScreen = () => {
       keyExtractor={(item) => item.id.toString()}
       ListEmptyComponent={
         <View style={tw`flex-1 items-center justify-center`}>
-          {isLoading ? (
+          {isPending ? (
             <Icons.Loader />
           ) : isError ? (
             <CardError />

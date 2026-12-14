@@ -35,13 +35,13 @@ const ButtonUserFollow = forwardRef<React.ComponentRef<typeof Button>, ButtonUse
     const { user } = useAuth();
     const { mode, theme } = useTheme();
 
-    const { data: isFollow, isLoading } = useQuery(
+    const { data: isFollow } = useQuery(
       userFollowOptions({
         userId: user?.id,
         profileId: profileId,
       }),
     );
-    const loading = skeleton || !profileId || isLoading || isFollow === undefined;
+    const loading = skeleton || !profileId || isFollow === undefined;
 
     const { mutateAsync: insertFollow } = useUserFollowMutation();
     const { mutateAsync: deleteFollow } = useUserUnfollowMutation();

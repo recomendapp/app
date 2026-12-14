@@ -35,7 +35,7 @@ const ButtonLogTvSeasonWatch = React.forwardRef<
   const t = useTranslations();
   const {
     data: activity,
-    isLoading,
+    isPending: isActivityPending,
     isError,
   } = useQuery(
     tvSeasonLogOptions({
@@ -98,9 +98,7 @@ const ButtonLogTvSeasonWatch = React.forwardRef<
       <DropdownMenuTrigger asChild>
         <Button
           ref={ref}
-          disabled={
-            isLoading || isError || activity === undefined || isInsertPending || isDeletePending
-          }
+          disabled={isActivityPending || isError || isInsertPending || isDeletePending}
           size="icon"
           variant={'outline'}
           className={cn(
@@ -114,7 +112,7 @@ const ButtonLogTvSeasonWatch = React.forwardRef<
           )}
           {...props}
         >
-          {isLoading || activity === undefined ? (
+          {isActivityPending ? (
             <Icons.spinner className="animate-spin" />
           ) : isError ? (
             <AlertCircleIcon />

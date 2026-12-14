@@ -45,7 +45,7 @@ export function ReviewComments({
     }),
   );
 
-  const { data, isLoading, fetchNextPage, isFetchingNextPage, hasNextPage } =
+  const { data, isPending, fetchNextPage, isFetchingNextPage, hasNextPage } =
     type === 'movie' ? movieQuery : tvSeriesQuery;
 
   React.useEffect(() => {
@@ -68,7 +68,7 @@ export function ReviewComments({
       />
 
       <div className="flex flex-col gap-4">
-        {isLoading ? (
+        {isPending ? (
           Array.from({ length: 3 }).map((_, i) => (
             <Skeleton
               key={i}

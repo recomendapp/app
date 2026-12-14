@@ -46,7 +46,7 @@ const SettingsDataImportPlaylistItemsScreen = () => {
     [playlists, playlistId],
   );
 
-  const { data, isLoading, isError, isRefetching, refetch, hasNextPage, fetchNextPage } =
+  const { data, isPending, isError, isRefetching, refetch, hasNextPage, fetchNextPage } =
     useInfiniteQuery(importPlaylistItemsInfiniteOptions({ id: jobId, playlistId }));
   const items = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
 
@@ -70,7 +70,7 @@ const SettingsDataImportPlaylistItemsScreen = () => {
             : {}),
         }}
       />
-      {isLoading ? (
+      {isPending ? (
         <RefreshableStateContainer onRefresh={refetch} refreshing={isRefetching}>
           <Icons.Loader />
         </RefreshableStateContainer>

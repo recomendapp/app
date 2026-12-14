@@ -33,7 +33,7 @@ const FollowRequestsScreen = () => {
     forceCross: true,
   });
   const insets = useSafeAreaInsets();
-  const { data, isLoading, isRefetching, refetch, hasNextPage, fetchNextPage, isError } =
+  const { data, isPending, isRefetching, refetch, hasNextPage, fetchNextPage, isError } =
     useInfiniteQuery(
       userFollowRequestsInfiniteOptions({
         userId: user?.id,
@@ -122,7 +122,7 @@ const FollowRequestsScreen = () => {
   return (
     <>
       <Stack.Screen options={modalHeaderOptions} />
-      {isLoading ? (
+      {isPending ? (
         <RefreshableStateContainer onRefresh={refetch} refreshing={isRefetching}>
           <Icons.Loader />
         </RefreshableStateContainer>

@@ -33,7 +33,7 @@ const SettingsDataImportsScreen = () => {
   const insets = useSafeAreaInsets();
   const { getImporterStatusBadgeVariant, getImporterStatusLabel } = useImporter();
 
-  const { data, isLoading, isRefetching, refetch, hasNextPage, fetchNextPage, isError } =
+  const { data, isPending, isRefetching, refetch, hasNextPage, fetchNextPage, isError } =
     useInfiniteQuery(importsListInfiniteOptions());
   const jobs = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
 
@@ -137,7 +137,7 @@ const SettingsDataImportsScreen = () => {
 
   return (
     <>
-      {isLoading ? (
+      {isPending ? (
         <RefreshableStateContainer onRefresh={refetch} refreshing={isRefetching}>
           <Icons.Loader />
         </RefreshableStateContainer>

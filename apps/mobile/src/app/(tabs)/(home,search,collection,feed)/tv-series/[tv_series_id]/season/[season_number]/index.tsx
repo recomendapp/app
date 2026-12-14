@@ -222,7 +222,7 @@ const TvSeriesSeasonScreen = () => {
   const [floatingBarHeight, setFloatingBarHeight] = useState(0);
   const {
     data: season,
-    isLoading,
+    isPending: seasonPending,
     isRefetching,
     refetch,
   } = useQuery(
@@ -231,10 +231,9 @@ const TvSeriesSeasonScreen = () => {
       seasonNumber: Number(season_number),
     }),
   );
-  const seasonLoading = useMemo(() => season === undefined || isLoading, [season, isLoading]);
   const {
     data: episodes,
-    isLoading: isEpisodesLoading,
+    isPending: episodesPending,
     refetch: refetchEpisodes,
     fetchNextPage,
     hasNextPage,
@@ -243,10 +242,6 @@ const TvSeriesSeasonScreen = () => {
       tvSeriesId: season?.tvSeriesId,
       seasonNumber: season?.seasonNumber,
     }),
-  );
-  const episodesLoading = useMemo(
-    () => episodes === undefined || isEpisodesLoading,
-    [episodes, isEpisodesLoading],
   );
   const flatEpisodes = useMemo(
     () => episodes?.pages.flatMap((page) => page.data) ?? [],
@@ -349,13 +344,13 @@ const TvSeriesSeasonScreen = () => {
           <TvSeriesSeasonHeader
             season={season}
             episodes={flatEpisodes}
-            loading={seasonLoading}
+            loading={seasonPending}
             scrollY={scrollY}
             triggerHeight={headerHeight}
           />
         }
         ListEmptyComponent={
-          episodesLoading ? (
+          episodesPending ? (
             <Icons.Loader />
           ) : (
             <View

@@ -22,7 +22,7 @@ export function ProfileFollowersModal({ userId }: { userId: string }) {
   const { ref, inView } = useInView();
   const {
     data: followers,
-    isLoading: loading,
+    isPending,
     fetchNextPage,
     isFetchingNextPage,
     hasNextPage,
@@ -75,14 +75,14 @@ export function ProfileFollowersModal({ userId }: { userId: string }) {
               </Link>
             )),
           )
-        ) : debouncedSearch && !loading && !isFetchingNextPage ? (
+        ) : debouncedSearch && !isPending && !isFetchingNextPage ? (
           <p className="text-center p-2">{upperFirst(t('common.messages.no_results'))}</p>
         ) : followers != null ? (
           <p className="text-center p-2">{upperFirst(t('common.messages.no_followers'))}</p>
         ) : (
           <></>
         )}
-        {(loading || isFetchingNextPage) && <Loader />}
+        {(isPending || isFetchingNextPage) && <Loader />}
       </ScrollArea>
     </>
   );

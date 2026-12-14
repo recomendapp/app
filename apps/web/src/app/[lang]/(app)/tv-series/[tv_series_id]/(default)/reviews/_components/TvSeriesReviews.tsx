@@ -52,7 +52,7 @@ export const TvSeriesReviews = ({ tvSeries }: { tvSeries: TvSeries }) => {
   // Requests
   const {
     data: reviews,
-    isLoading,
+    isPending,
     fetchNextPage,
     isFetchingNextPage,
     hasNextPage,
@@ -134,7 +134,7 @@ export const TvSeriesReviews = ({ tvSeries }: { tvSeries: TvSeries }) => {
       </div>
       <div className="flex flex-col gap-2 w-full max-w-xl">
         {/* ALL */}
-        {isLoading || reviews === undefined ? (
+        {isPending ? (
           <div className="w-full overflow-hidden">
             {Array.from({ length: 5 }).map((_, i) => (
               <Skeleton
@@ -178,7 +178,7 @@ export const TvSeriesReviews = ({ tvSeries }: { tvSeries: TvSeries }) => {
 const MyReviewButton = ({ tvSeries }: { tvSeries: TvSeries }) => {
   const t = useTranslations();
   const { user } = useAuth();
-  const { data: activity, isLoading } = useQuery(
+  const { data: activity, isPending } = useQuery(
     tvSeriesLogOptions({
       tvSeriesId: tvSeries.id,
       userId: user?.id,
@@ -187,7 +187,7 @@ const MyReviewButton = ({ tvSeries }: { tvSeries: TvSeries }) => {
 
   if (!user) return;
 
-  if (isLoading || activity === undefined) return <Skeleton className="w-36 h-10 rounded-full" />;
+  if (isPending) return <Skeleton className="w-36 h-10 rounded-full" />;
 
   return (
     <Button variant={'outline'} asChild>

@@ -34,13 +34,13 @@ const ButtonPersonFollow = forwardRef<React.ComponentRef<typeof Button>, ButtonP
     const { user } = useAuth();
     const { mode } = useTheme();
 
-    const { data: isFollow, isLoading } = useQuery(
+    const { data: isFollow } = useQuery(
       userPersonFollowOptions({
         userId: user?.id,
         personId: personId,
       }),
     );
-    const loading = skeleton || !personId || isLoading || isFollow === undefined;
+    const loading = skeleton || !personId || isFollow === undefined;
 
     const { mutateAsync: insertFollow } = useUserPersonFollowMutation({
       userId: user?.id,

@@ -225,7 +225,7 @@ const SettingsDataImportDetailScreen = () => {
 
   const {
     data: job,
-    isLoading,
+    isPending,
     isRefetching,
     refetch,
     isError,
@@ -265,7 +265,7 @@ const SettingsDataImportDetailScreen = () => {
         <ImportList job={job} />
       ) : (
         <RefreshableStateContainer onRefresh={refetch} refreshing={isRefetching}>
-          {isLoading ? (
+          {isPending ? (
             <Icons.Loader />
           ) : isError || !job ? (
             <CardError />

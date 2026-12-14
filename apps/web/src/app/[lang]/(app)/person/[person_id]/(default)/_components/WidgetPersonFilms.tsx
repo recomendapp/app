@@ -25,7 +25,7 @@ export const WidgetPersonFilms = ({ personId, personSlug }: WidgetPersonFilmsPro
 
   const { ref, inView } = useInView();
 
-  const { data, isFetching, isLoading, hasNextPage, fetchNextPage } = useInfiniteQuery(
+  const { data, isFetching, isPending, hasNextPage, fetchNextPage } = useInfiniteQuery(
     personMoviesInfiniteOptions({
       personId: personId,
     }),
@@ -38,7 +38,7 @@ export const WidgetPersonFilms = ({ personId, personSlug }: WidgetPersonFilmsPro
     }
   }, [inView, hasNextPage, fetchNextPage]);
 
-  if (!isLoading && movies.length === 0) return null;
+  if (!isPending && movies.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-2">
@@ -50,7 +50,7 @@ export const WidgetPersonFilms = ({ personId, personSlug }: WidgetPersonFilmsPro
       </Link>
       <ScrollArea className="rounded-md">
         <div className="flex space-x-4 pb-4">
-          {isLoading
+          {isPending
             ? Array.from({ length: DEFAULT_PER_PAGE }).map((_, i) => (
                 <Skeleton
                   key={i}

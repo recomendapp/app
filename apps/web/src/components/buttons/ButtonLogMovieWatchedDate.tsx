@@ -22,7 +22,7 @@ const ButtonLogMovieWatchedDate = React.forwardRef<
   const { openModal } = useModal();
   const {
     data: activity,
-    isLoading,
+    isPending,
     isError,
   } = useQuery(
     movieLogOptions({
@@ -36,7 +36,7 @@ const ButtonLogMovieWatchedDate = React.forwardRef<
   return (
     <TooltipBox tooltip={'Changer la date de visionnage'}>
       <Button
-        disabled={isLoading || isError || activity === undefined}
+        disabled={isPending || isError}
         variant="outline"
         size="icon"
         onClick={() => openModal(ModalLogMovieWatchedDates, { movieId })}

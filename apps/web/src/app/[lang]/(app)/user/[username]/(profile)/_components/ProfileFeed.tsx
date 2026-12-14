@@ -20,7 +20,7 @@ export const ProfileFeed = ({ profileId }: { profileId: string }) => {
 
   const {
     data: feed,
-    isLoading,
+    isPending,
     isFetching,
     fetchNextPage,
     hasNextPage,
@@ -37,11 +37,11 @@ export const ProfileFeed = ({ profileId }: { profileId: string }) => {
   return (
     <div className="w-full flex flex-col items-center">
       <div className="w-full max-w-2xl">
-        {isLoading || feed == undefined ? (
+        {isPending ? (
           <div className="flex justify-center h-full">
             <Spinner />
           </div>
-        ) : !isLoading && feed?.pages[0]?.data.length ? (
+        ) : feed?.pages[0]?.data.length ? (
           <div className="flex flex-col gap-4">
             {feed.pages.map((page, i) =>
               page?.data.map((item, index) =>

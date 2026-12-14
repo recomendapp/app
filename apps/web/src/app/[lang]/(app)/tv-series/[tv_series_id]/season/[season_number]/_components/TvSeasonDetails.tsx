@@ -19,7 +19,7 @@ export const TvSeasonDetails = ({ season }: { season: TvSeasonGet }) => {
   const t = useTranslations();
   const format = useFormatter();
   const { ref, inView } = useInView();
-  const { data, isLoading, isFetching, fetchNextPage, hasNextPage } = useInfiniteQuery(
+  const { data, isPending, isFetching, fetchNextPage, hasNextPage } = useInfiniteQuery(
     tvSeasonEpisodesInfiniteOptions({
       tvSeriesId: season.tvSeriesId,
       seasonNumber: season.seasonNumber,
@@ -38,7 +38,7 @@ export const TvSeasonDetails = ({ season }: { season: TvSeasonGet }) => {
           {upperFirst(t('common.messages.tv_episode', { count: season.episodeCount }))}
         </h2>
         <div className="mx-auto max-w-xl space-y-2">
-          {isLoading
+          {isPending
             ? Array.from({ length: season.episodeCount || 5 }).map((_, i) => (
                 <Skeleton
                   key={i}

@@ -12,7 +12,7 @@ import { useEffect } from 'react';
 
 export const UserMovieLog = ({ log: logProp }: { log: UserMovieWithUserMovie }) => {
   const router = useRouter();
-  const { data: log, isLoading } = useQuery({
+  const { data: log, isPending } = useQuery({
     ...userMovieLogOptions({
       userId: logProp.userId,
       movieId: logProp.movieId,
@@ -21,12 +21,12 @@ export const UserMovieLog = ({ log: logProp }: { log: UserMovieWithUserMovie }) 
   });
 
   useEffect(() => {
-    if (log === null && !isLoading) {
+    if (log === null && !isPending) {
       router.replace({
         pathname: `/film/${logProp.movie.slug ?? logProp.movie.id}`,
       });
     }
-  }, [log, isLoading, router]);
+  }, [log, isPending, router]);
 
   if (!log) return null;
 

@@ -32,7 +32,7 @@ const ButtonUserReviewMovieLike = React.forwardRef<
   const pathname = usePathname();
   const {
     data: like,
-    isLoading,
+    isPending: isLikePending,
     isError,
   } = useQuery(
     reviewMovieLikeOptions({
@@ -122,7 +122,7 @@ const ButtonUserReviewMovieLike = React.forwardRef<
       <Button
         ref={ref}
         onClick={like ? handleUnlike : handleLike}
-        disabled={isLoading || isError || like === undefined || isInsertPending || isDeletePending}
+        disabled={isLikePending || isError || isInsertPending || isDeletePending}
         size="sm"
         variant={'outline'}
         className={cn(
@@ -134,7 +134,7 @@ const ButtonUserReviewMovieLike = React.forwardRef<
         )}
         {...props}
       >
-        {isLoading || like === undefined ? (
+        {isLikePending ? (
           <Icons.spinner size={20} className="animate-spin" />
         ) : isError ? (
           <AlertCircleIcon size={20} />

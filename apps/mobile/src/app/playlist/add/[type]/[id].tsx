@@ -93,7 +93,7 @@ const PlaylistAddTo = () => {
     data: playlists,
     isRefetching,
     refetch,
-    isLoading,
+    isPending,
     isError,
   } = useQuery(
     userPlaylistsAddTargetsAllOptions({
@@ -272,7 +272,7 @@ const PlaylistAddTo = () => {
         behavior="padding"
         keyboardVerticalOffset={insets.bottom}
       >
-        {isLoading ? (
+        {isPending ? (
           <RefreshableStateContainer bottomOffset={0} onRefresh={refetch} refreshing={isRefetching}>
             <Icons.Loader />
           </RefreshableStateContainer>

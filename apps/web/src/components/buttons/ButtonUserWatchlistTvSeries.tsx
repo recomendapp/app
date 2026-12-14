@@ -33,7 +33,7 @@ const ButtonUserWatchlistTvSeries = React.forwardRef<
 
   const {
     data: watchlist,
-    isLoading,
+    isPending: isWatchlistPending,
     isError,
   } = useQuery(
     userBookmarkByMediaOptions({
@@ -120,15 +120,13 @@ const ButtonUserWatchlistTvSeries = React.forwardRef<
         <Button
           ref={ref}
           onClick={watchlist ? handleUnwatchlist : handleWatchlist}
-          disabled={
-            isLoading || isError || watchlist === undefined || isAddPending || isDeletePending
-          }
+          disabled={isWatchlistPending || isError || isAddPending || isDeletePending}
           size="icon"
           variant={'outline'}
           className={cn(`rounded-full`, className)}
           {...props}
         >
-          {isLoading || watchlist === undefined ? (
+          {isWatchlistPending ? (
             <Icons.spinner className="animate-spin" />
           ) : isError ? (
             <AlertCircleIcon />

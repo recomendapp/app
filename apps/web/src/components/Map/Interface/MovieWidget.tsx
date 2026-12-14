@@ -27,7 +27,7 @@ export const MovieWidget = () => {
 
   const {
     data: movie,
-    isLoading,
+    isPending,
     isError,
   } = useQuery(
     movieOptions({
@@ -52,7 +52,7 @@ export const MovieWidget = () => {
           <TriangleAlert />
           <>Une erreur s&apos;est produite</>
         </div>
-      ) : isLoading || !movie ? (
+      ) : isPending ? (
         <div className="h-full w-full flex items-center justify-center">
           <Loader />
         </div>

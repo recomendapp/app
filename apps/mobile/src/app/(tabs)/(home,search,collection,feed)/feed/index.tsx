@@ -26,7 +26,7 @@ const FeedScreen = () => {
   const { user } = useAuth();
   const { colors, theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const { data, isLoading, fetchNextPage, hasNextPage, refetch, isRefetching, isError } =
+  const { data, isPending, fetchNextPage, hasNextPage, refetch, isRefetching, isError } =
     useInfiniteQuery(
       meFeedInfiniteOptions({
         userId: user?.id,
@@ -64,7 +64,7 @@ const FeedScreen = () => {
     [colors.muted],
   );
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <RefreshableStateContainer
         onRefresh={refetch}

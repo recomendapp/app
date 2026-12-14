@@ -27,13 +27,12 @@ const BottomSheetTvSeriesFollowersRating = React.forwardRef<
   const insets = useSafeAreaInsets();
   const t = useTranslations();
   const { user } = useAuth();
-  const { data: followersRating, isLoading } = useQuery(
+  const { data: followersRating, isPending } = useQuery(
     tvSeriesFollowingLogsOptions({
       userId: user?.id,
       tvSeriesId: tvSeriesId,
     }),
   );
-  const loading = followersRating === undefined || isLoading;
   const chartsData = useMemo(() => {
     if (!followersRating) return null;
     const startColor = '#ff6f6fff';
@@ -78,7 +77,7 @@ const BottomSheetTvSeriesFollowersRating = React.forwardRef<
           ) : null
         }
         ListEmptyComponent={
-          loading ? (
+          isPending ? (
             <Icons.Loader />
           ) : (
             <View style={tw`flex-1 items-center justify-center p-4`}>

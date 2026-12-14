@@ -50,7 +50,7 @@ const TvSeriesPlaylists = () => {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   // Requests
   const { data: tvSeries } = useQuery(tvSeriesOptions({ tvSeriesId: seriesId }));
-  const { data, isLoading, fetchNextPage, hasNextPage, isRefetching, refetch, isError } =
+  const { data, isPending, fetchNextPage, hasNextPage, isRefetching, refetch, isError } =
     useInfiniteQuery(
       tvSeriesPlaylistsInfiniteOptions({
         tvSeriesId: seriesId,
@@ -209,7 +209,7 @@ const TvSeriesPlaylists = () => {
         }
         ListEmptyComponent={
           <View style={tw`flex-1 items-center justify-center`}>
-            {isLoading ? (
+            {isPending ? (
               <Icons.Loader />
             ) : isError ? (
               <CardError />

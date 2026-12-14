@@ -29,7 +29,7 @@ const PlaylistActionSave = React.forwardRef<HTMLDivElement, PlaylistActionSavePr
 
     const {
       data: saved,
-      isLoading,
+      isPending: isSavedPending,
       isError,
     } = useQuery(
       userPlaylistSavedOptions({
@@ -103,14 +103,12 @@ const PlaylistActionSave = React.forwardRef<HTMLDivElement, PlaylistActionSavePr
       >
         <Button
           onClick={saved ? handleUnsave : handleSave}
-          disabled={
-            isLoading || isError || saved === undefined || insertIsPending || deleteIsPending
-          }
+          disabled={isSavedPending || isError || insertIsPending || deleteIsPending}
           size="icon"
           variant={'outline'}
           {...props}
         >
-          {isLoading || saved === undefined ? (
+          {isSavedPending ? (
             <Icons.spinner className="animate-spin" />
           ) : isError ? (
             <AlertCircleIcon />

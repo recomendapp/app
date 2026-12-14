@@ -29,7 +29,7 @@ const PlaylistActionLike = React.forwardRef<HTMLDivElement, PlaylistActionLikePr
 
     const {
       data: liked,
-      isLoading,
+      isPending: isLikedPending,
       isError,
     } = useQuery(
       userPlaylistLikeOptions({
@@ -101,14 +101,12 @@ const PlaylistActionLike = React.forwardRef<HTMLDivElement, PlaylistActionLikePr
       >
         <Button
           onClick={liked ? handleUnsave : handleLike}
-          disabled={
-            isLoading || isError || liked === undefined || insertIsPending || deleteIsPending
-          }
+          disabled={isLikedPending || isError || insertIsPending || deleteIsPending}
           size="icon"
           variant={'outline'}
           {...props}
         >
-          {isLoading || liked === undefined ? (
+          {isLikedPending ? (
             <Icons.spinner className="animate-spin" />
           ) : isError ? (
             <AlertCircleIcon />

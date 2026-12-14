@@ -33,12 +33,12 @@ const WidgetMostRecommended = ({ scrollY, style, ...props }: WidgetMostRecommend
   // Dimensions
   const { width: screenWidth, height: screenHeight } = useSafeAreaFrame();
   // Queries
-  const { data, isLoading, isError } = useInfiniteQuery(widgetRecosTrendingInfiniteOptions());
+  const { data, isPending, isError } = useInfiniteQuery(widgetRecosTrendingInfiniteOptions());
   const flattenRecos = data?.pages.flatMap((page) => page.data) || [];
 
   const height = clamp(screenHeight / 2, 200, 400);
 
-  if (data === undefined || isLoading) {
+  if (isPending) {
     return <Skeleton style={[{ height: height }, tw`w-full`, style]} />;
   }
   if (!flattenRecos.length || isError)

@@ -56,7 +56,7 @@ const TvSeriesReviews = () => {
       tvSeriesId: tvSeriesId,
     }),
   );
-  const { data, isLoading, fetchNextPage, hasNextPage, isRefetching, refetch, isError } =
+  const { data, isPending, fetchNextPage, hasNextPage, isRefetching, refetch, isError } =
     useInfiniteQuery(
       tvSeriesReviewsInfiniteOptions({
         tvSeriesId: tvSeriesId,
@@ -233,7 +233,7 @@ const TvSeriesReviews = () => {
         }
         ListEmptyComponent={
           <View style={tw`flex-1 items-center justify-center`}>
-            {isLoading ? (
+            {isPending ? (
               <Icons.Loader />
             ) : isError ? (
               <CardError />

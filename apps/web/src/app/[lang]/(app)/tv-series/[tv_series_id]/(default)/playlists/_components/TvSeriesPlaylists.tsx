@@ -59,7 +59,7 @@ export function TvSeriesPlaylists({ tvSeriesId }: TvSeriesPlaylistsProps) {
 
   const {
     data: playlists,
-    isLoading,
+    isPending,
     fetchNextPage,
     isFetchingNextPage,
     hasNextPage,
@@ -133,9 +133,9 @@ export function TvSeriesPlaylists({ tvSeriesId }: TvSeriesPlaylistsProps) {
         </ButtonGroup>
       </div>
       {/* PLAYLISTS */}
-      {isLoading || playlists === undefined || playlists?.pages[0]?.data.length ? (
+      {isPending || playlists?.pages[0]?.data.length ? (
         <div className="w-full grid gap-2 grid-cols-2 @xs/movie-playlists:grid-cols-3 @md/movie-playlists:grid-cols-4 @lg/movie-playlists:grid-cols-5 @2xl/movie-playlists:grid-cols-6 @4xl/movie-playlists:grid-cols-7 @5xl/movie-playlists:grid-cols-8 @7xl/movie-playlists:grid-cols-10">
-          {isLoading || playlists === undefined
+          {isPending
             ? Array.from({ length: 40 }).map((_, i) => (
                 <Skeleton
                   key={i}

@@ -56,7 +56,7 @@ const FilmReviews = () => {
       movieId: movieId,
     }),
   );
-  const { data, isLoading, fetchNextPage, hasNextPage, isRefetching, refetch, isError } =
+  const { data, isPending, fetchNextPage, hasNextPage, isRefetching, refetch, isError } =
     useInfiniteQuery(
       movieReviewsInfiniteOptions({
         movieId: movieId,
@@ -232,7 +232,7 @@ const FilmReviews = () => {
         }
         ListEmptyComponent={
           <View style={tw`flex-1 items-center justify-center`}>
-            {isLoading ? (
+            {isPending ? (
               <Icons.Loader />
             ) : isError ? (
               <CardError />

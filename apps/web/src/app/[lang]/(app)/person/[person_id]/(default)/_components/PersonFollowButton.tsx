@@ -25,7 +25,7 @@ export function PersonFollowButton({ className, personId }: PersonFollowButtonPr
   const t = useTranslations();
   const { createConfirmModal } = useModal();
 
-  const { data: isFollow, isLoading } = useQuery(
+  const { data: isFollow, isPending } = useQuery(
     userPersonFollowOptions({
       userId: user?.id,
       personId: personId,
@@ -78,7 +78,7 @@ export function PersonFollowButton({ className, personId }: PersonFollowButtonPr
 
   return (
     <div className={cn('flex items-center', className)}>
-      {isLoading ? (
+      {isPending ? (
         <Skeleton className="h-10 w-20 rounded-full" />
       ) : (
         <Button

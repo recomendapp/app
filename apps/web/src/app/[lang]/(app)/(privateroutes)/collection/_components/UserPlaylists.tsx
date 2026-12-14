@@ -18,7 +18,7 @@ export function UserPlaylists({ grid = false }: { grid?: boolean }) {
 
   const {
     data: playlists,
-    isLoading,
+    isPending,
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery(
@@ -30,13 +30,12 @@ export function UserPlaylists({ grid = false }: { grid?: boolean }) {
       },
     }),
   );
-  const loading = playlists === undefined || isLoading;
 
   useEffect(() => {
     if (inView && hasNextPage) fetchNextPage();
   }, [inView, hasNextPage, fetchNextPage]);
 
-  if (loading) return <Loader />;
+  if (isPending) return <Loader />;
 
   if (playlists?.pages[0]?.data.length === 0) return null;
 

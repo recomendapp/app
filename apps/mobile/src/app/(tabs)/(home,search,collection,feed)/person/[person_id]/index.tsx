@@ -12,7 +12,6 @@ import tw from '../../../../../lib/tw';
 import { useAuth } from '../../../../../providers/AuthProvider';
 import { getIdFromSlug } from '../../../../../utils/getIdFromSlug';
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,12 +24,11 @@ const PersonScreen = () => {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   // Queries
-  const { data: person, isLoading } = useQuery(
+  const { data: person, isPending } = useQuery(
     personOptions({
       personId: personId,
     }),
   );
-  const loading = useMemo(() => person === undefined || isLoading, [person, isLoading]);
   // SharedValue
   const headerHeight = useSharedValue(0);
   const scrollY = useSharedValue(0);
@@ -78,11 +76,11 @@ const PersonScreen = () => {
       >
         <PersonHeader
           person={person}
-          loading={loading}
+          loading={isPending}
           scrollY={scrollY}
           triggerHeight={headerHeight}
         />
-        {!loading && (
+        {!isPending && (
           <>
             <PersonWidgetFilms
               personId={personId}
