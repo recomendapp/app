@@ -294,6 +294,19 @@ jobs:
       runtime_version: ${{ needs.call-ios-build.outputs.runtime_version }}
     secrets: inherit
 
+  # Apart from the build and its record: a failed push or submission only leaves the listing to fill
+  # and the version to submit by hand.
+  push-ios-metadata:
+    name: 📝 Push iOS Metadata
+    needs: call-ios-build
+    if: "!cancelled() && needs.call-ios-build.result == 'success'"
+    permissions:
+      contents: read
+    uses: ./.github/workflows/push-ios-metadata.yml
+    with:
+      build_number: ${{ needs.call-ios-build.outputs.build_number }}
+    secrets: inherit
+
   save-android-runtime:
     name: 💾 Record Android Binary
     needs: [call-android-build-eas, call-android-build]

@@ -7,6 +7,9 @@ on:
       runtime_version:
         description: 'Runtime version the submitted binary embeds'
         value: ${{ jobs.build-ios.outputs.runtime_version }}
+      build_number:
+        description: 'Build number (CFBundleVersion) of the submitted binary'
+        value: ${{ jobs.build-ios.outputs.build_number }}
 
 jobs:
   build-ios:
@@ -14,6 +17,7 @@ jobs:
     runs-on: xcode-27
     outputs:
       runtime_version: ${{ steps.runtime.outputs.value }}
+      build_number: ${{ steps.build-number.outputs.value }}
     steps:
       - name: 🔁 Refuse a re-run
         run: |
@@ -104,6 +108,27 @@ jobs:
           fi
           echo "Binary runtime version: $RUNTIME"
           echo "value=$RUNTIME" >> "$GITHUB_OUTPUT"
+
+      - name: 🔢 Read the binary's build number
+        id: build-number
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          # Picks the build to attach to the App Store version for review: without it, the review
+          # submission is skipped, the release itself goes on.
+          ENTRIES=$(unzip -Z1 build.ipa | grep -E '^Payload/[^/]+\.app/Info\.plist$' || true)
+          if [ "$(grep -c . <<< "$ENTRIES")" != "1" ]; then
+            echo "::warning::Expected one app Info.plist in build.ipa, found: ${ENTRIES:-none}"
+            exit 0
+          fi
+          unzip -p build.ipa "$ENTRIES" > "$RUNNER_TEMP/Info.plist"
+          BUILD_NUMBER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$RUNNER_TEMP/Info.plist" || true)
+          if ! [[ $BUILD_NUMBER =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::warning::Invalid build number '$BUILD_NUMBER' in build.ipa."
+            exit 0
+          fi
+          echo "Binary build number: $BUILD_NUMBER"
+          echo "value=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
 
       - name: 💾 Upload Artifact
         uses: actions/upload-artifact@v7
