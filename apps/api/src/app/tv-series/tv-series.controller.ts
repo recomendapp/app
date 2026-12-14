@@ -1,4 +1,4 @@
-import { Controller, Param, Get, ParseIntPipe, UseGuards } from '@nestjs/common';
+import { Controller, Param, Get, ParseIntPipe, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { TvSeriesService } from './tv-series.service';
 import { OptionalAuthGuard } from '../auth/guards';
@@ -7,7 +7,11 @@ import { User } from '../auth/auth.service';
 import { CurrentLocale } from '../../common/decorators/current-locale.decorator';
 import { SupportedLocale } from '@libs/i18n';
 import { TvSeriesDto } from './dto/tv-series.dto';
-import { TvSeriesCastingDto } from './dto/tv-series-credits.dto';
+import {
+  ListInfiniteTvSeriesCastingDto,
+  ListInfiniteTvSeriesCastingQueryDto,
+  TvSeriesCastingDto,
+} from './dto/tv-series-credits.dto';
 import { TvSeasonCompactDto } from './seasons/tv-seasons.dto';
 
 @ApiTags('Tv Series')
@@ -64,6 +68,24 @@ export class TvSeriesController {
   ): Promise<TvSeriesCastingDto[]> {
     return this.tvSeriesService.getCasting({
       tvSeriesId,
+      locale,
+    });
+  }
+
+  @Get(':tv_series_id/casting/infinite')
+  @UseGuards(OptionalAuthGuard)
+  @ApiOkResponse({
+    description: 'Get an infinite scrolling list of the tv series casting',
+    type: ListInfiniteTvSeriesCastingDto,
+  })
+  async getCastingInfinite(
+    @Param('tv_series_id', ParseIntPipe) tvSeriesId: number,
+    @Query() query: ListInfiniteTvSeriesCastingQueryDto,
+    @CurrentLocale() locale: SupportedLocale,
+  ): Promise<ListInfiniteTvSeriesCastingDto> {
+    return this.tvSeriesService.getCastingInfinite({
+      tvSeriesId,
+      query,
       locale,
     });
   }

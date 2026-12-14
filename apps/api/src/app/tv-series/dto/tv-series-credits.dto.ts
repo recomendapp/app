@@ -3,6 +3,10 @@ import { Expose, Type } from 'class-transformer';
 import { IsInt, IsString, ValidateNested } from 'class-validator';
 import { PersonCompactDto } from '../../persons/dto/persons.dto';
 import { IsNullable } from '../../../common/decorators/is-nullable.decorator';
+import {
+  CursorPaginatedResponseDto,
+  CursorPaginationQueryDto,
+} from '../../../common/dto/cursor-pagination.dto';
 
 @ApiSchema({ name: 'TvSeriesRole' })
 export class TvSeriesRoleDto {
@@ -50,4 +54,21 @@ export class TvSeriesCastingDto {
   @ValidateNested({ each: true })
   @Type(() => TvSeriesRoleDto)
   roles!: TvSeriesRoleDto[];
+}
+
+@ApiSchema({ name: 'ListInfiniteTvSeriesCastingQuery' })
+export class ListInfiniteTvSeriesCastingQueryDto extends CursorPaginationQueryDto {}
+
+@ApiSchema({ name: 'ListInfiniteTvSeriesCasting' })
+export class ListInfiniteTvSeriesCastingDto extends CursorPaginatedResponseDto<TvSeriesCastingDto> {
+  @ApiProperty({ type: () => [TvSeriesCastingDto] })
+  @Type(() => TvSeriesCastingDto)
+  @ValidateNested({ each: true })
+  @Expose()
+  data!: TvSeriesCastingDto[];
+
+  constructor(partial: Partial<ListInfiniteTvSeriesCastingDto>) {
+    super(partial);
+    Object.assign(this, partial);
+  }
 }

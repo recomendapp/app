@@ -3,6 +3,10 @@ import { Expose, Type } from 'class-transformer';
 import { IsInt, IsString, ValidateNested } from 'class-validator';
 import { PersonCompactDto } from '../../persons/dto/persons.dto';
 import { IsNullable } from '../../../common/decorators/is-nullable.decorator';
+import {
+  CursorPaginatedResponseDto,
+  CursorPaginationQueryDto,
+} from '../../../common/dto/cursor-pagination.dto';
 
 @ApiSchema({ name: 'MovieRole' })
 export class MovieRoleDto {
@@ -50,4 +54,21 @@ export class MovieCastingDto {
   @ValidateNested({ each: true })
   @Type(() => MovieRoleDto)
   roles!: MovieRoleDto[];
+}
+
+@ApiSchema({ name: 'ListInfiniteMovieCastingQuery' })
+export class ListInfiniteMovieCastingQueryDto extends CursorPaginationQueryDto {}
+
+@ApiSchema({ name: 'ListInfiniteMovieCasting' })
+export class ListInfiniteMovieCastingDto extends CursorPaginatedResponseDto<MovieCastingDto> {
+  @ApiProperty({ type: () => [MovieCastingDto] })
+  @Type(() => MovieCastingDto)
+  @ValidateNested({ each: true })
+  @Expose()
+  data!: MovieCastingDto[];
+
+  constructor(partial: Partial<ListInfiniteMovieCastingDto>) {
+    super(partial);
+    Object.assign(this, partial);
+  }
 }
