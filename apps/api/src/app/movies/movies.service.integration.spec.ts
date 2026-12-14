@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'bun:test';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { tmdbMovieCredit, tmdbMovieRole } from '@libs/db/schemas';
 import { createTestMovie, createTestPerson, TestDatabase } from '@libs/testing';
@@ -184,6 +184,90 @@ describe('MoviesService', () => {
       });
 
       expect(result).toEqual([]);
+    });
+  });
+
+  describe('getCastingInfinite', () => {
+    async function addActor(movieId: number, order: number | null) {
+      const person = await createTestPerson(testDb.db);
+      const creditId = randomCreditId();
+      await testDb.db.insert(tmdbMovieCredit).values({
+        id: creditId,
+        movieId: movieId,
+        personId: person.id,
+        department: 'Acting',
+        job: 'Actor',
+      });
+      if (order !== null) {
+        await testDb.db
+          .insert(tmdbMovieRole)
+          .values({ creditId, character: `Role ${order}`, order });
+      }
+      return person;
+    }
+
+    it('walks every actor once, by role order then person id, with role-less actors last', async () => {
+      const movie = await createTestMovie(testDb.db);
+      const withoutRoleA = await addActor(movie.id, null);
+      const third = await addActor(movie.id, 2);
+      const first = await addActor(movie.id, 0);
+      const withoutRoleB = await addActor(movie.id, null);
+      const secondA = await addActor(movie.id, 1);
+      const secondB = await addActor(movie.id, 1);
+      const service = new MoviesService(testDb.db);
+
+      const seen: number[] = [];
+      let cursor: string | undefined;
+      let pages = 0;
+      do {
+        const page = await service.getCastingInfinite({
+          movieId: movie.id,
+          query: { per_page: 2, cursor, include_total_count: !cursor },
+          locale: defaultSupportedLocale,
+        });
+        if (!cursor) expect(page.meta.total_results).toBe(6);
+        else expect(page.meta.total_results).toBeUndefined();
+        seen.push(...page.data.map((c) => c.personId));
+        cursor = page.meta.next_cursor ?? undefined;
+        pages++;
+      } while (cursor);
+
+      const byId = (a: number, b: number) => a - b;
+      expect(pages).toBe(3);
+      expect(seen).toEqual([
+        first.id,
+        ...[secondA.id, secondB.id].sort(byId),
+        third.id,
+        ...[withoutRoleA.id, withoutRoleB.id].sort(byId),
+      ]);
+    });
+
+    it('returns no next cursor when the cast fits in one page', async () => {
+      const movie = await createTestMovie(testDb.db);
+      await addActor(movie.id, 0);
+      const service = new MoviesService(testDb.db);
+
+      const page = await service.getCastingInfinite({
+        movieId: movie.id,
+        query: { per_page: 10 },
+        locale: defaultSupportedLocale,
+      });
+
+      expect(page.data).toHaveLength(1);
+      expect(page.meta.next_cursor).toBeNull();
+    });
+
+    it('rejects a malformed cursor', async () => {
+      const movie = await createTestMovie(testDb.db);
+      const service = new MoviesService(testDb.db);
+
+      await expect(
+        service.getCastingInfinite({
+          movieId: movie.id,
+          query: { per_page: 10, cursor: 'not-a-cursor' },
+          locale: defaultSupportedLocale,
+        }),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 });

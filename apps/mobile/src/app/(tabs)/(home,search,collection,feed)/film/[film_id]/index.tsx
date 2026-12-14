@@ -27,9 +27,11 @@ import { Icons } from '../../../../../constants/Icons';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import { Vimeo } from 'react-native-vimeo-iframe';
 import { LegendList } from '@legendapp/list/react-native';
-import MovieWidgetCast from '../../../../../components/screens/film/MovieWidgetCast';
-import { useQuery } from '@tanstack/react-query';
-import { movieCastingOptions, movieOptions } from '@libs/query-client';
+import MovieWidgetCast, {
+  CAST_FILTERS,
+} from '../../../../../components/screens/film/MovieWidgetCast';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { movieCastingInfiniteOptions, movieOptions } from '@libs/query-client';
 import { Movie, MovieTrailer } from '@libs/api-js';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ButtonUserBookmark } from '../../../../../components/buttons/ButtonUserBookmark';
@@ -52,7 +54,7 @@ const FilmScreen = () => {
   );
 
   // Prefetch related data
-  useQuery(movieCastingOptions({ movieId: movieId }));
+  useInfiniteQuery(movieCastingInfiniteOptions({ movieId: movieId, filters: CAST_FILTERS }));
 
   // SharedValue
   const headerHeight = useSharedValue<number>(0);

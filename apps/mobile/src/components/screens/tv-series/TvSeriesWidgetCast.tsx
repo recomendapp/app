@@ -6,10 +6,12 @@ import { Text } from '../../ui/text';
 import { MultiRowHorizontalList } from '../../ui/MultiRowHorizontalList';
 import { useMemo } from 'react';
 import { CardPerson } from '../../cards/CardPerson';
-import { useQuery } from '@tanstack/react-query';
-import { tvSeriesCastingOptions } from '@libs/query-client';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { tvSeriesCastingInfiniteOptions } from '@libs/query-client';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../providers/ThemeProvider';
+
+export const CAST_FILTERS = { per_page: 20 };
 
 interface TvSeriesWidgetCastProps extends React.ComponentPropsWithoutRef<typeof View> {
   tvSeriesId: number;
@@ -25,13 +27,15 @@ const TvSeriesWidgetCast = ({ tvSeriesId, style }: TvSeriesWidgetCastProps) => {
     [screenWidth, theme],
   );
 
-  const { data } = useQuery(
-    tvSeriesCastingOptions({
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery(
+    tvSeriesCastingInfiniteOptions({
       tvSeriesId,
+      filters: CAST_FILTERS,
     }),
   );
+  const casting = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
 
-  if (!data?.length) return null;
+  if (!casting.length) return null;
 
   return (
     <View>
@@ -47,7 +51,7 @@ const TvSeriesWidgetCast = ({ tvSeriesId, style }: TvSeriesWidgetCastProps) => {
         {`${upperFirst(t('common.messages.starring'))} :`}
       </Text>
       <MultiRowHorizontalList
-        data={data}
+        data={casting}
         renderItem={(item) => <CardPerson variant="list" person={item.person} style={tw`h-12`} />}
         keyExtractor={(item) => item.personId.toString()}
         contentContainerStyle={{
@@ -61,6 +65,8 @@ const TvSeriesWidgetCast = ({ tvSeriesId, style }: TvSeriesWidgetCastProps) => {
         }}
         snapToInterval={width + theme.spaces.md}
         decelerationRate={'fast'}
+        onEndReached={() => hasNextPage && !isFetchingNextPage && fetchNextPage()}
+        onEndReachedThreshold={0.5}
       />
     </View>
   );

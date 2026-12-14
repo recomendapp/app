@@ -6,22 +6,35 @@ import { Skeleton } from '@libs/ui/components/skeleton';
 import { ImageWithFallback } from '@/components/utils/ImageWithFallback';
 import { Link } from '@/lib/i18n/navigation';
 import { getTmdbImage } from '@/lib/tmdb/getTmdbImage';
-import { movieCastingOptions } from '@libs/query-client';
+import { movieCastingInfiniteOptions } from '@libs/query-client';
 import { Movie } from '@libs/api-js';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { upperFirst } from 'lodash';
 import { useTranslations } from 'next-intl';
+import { useEffect, useMemo } from 'react';
+import { useInView } from 'react-intersection-observer';
+import { Icons } from '@/config/icons';
 
 export const MovieCasting = ({ movie }: { movie: Movie }) => {
   const t = useTranslations();
 
-  const { data, isPending } = useQuery(
-    movieCastingOptions({
+  const { ref, inView } = useInView();
+
+  const { data, isPending, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteQuery(
+    movieCastingInfiniteOptions({
       movieId: movie.id,
+      filters: { per_page: 20 },
     }),
   );
+  const casting = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
 
-  if (data?.length === 0) {
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  if (!isPending && casting.length === 0) {
     return (
       <p className="text-justify text-muted-foreground">
         {upperFirst(t('common.messages.no_cast'))}
@@ -40,9 +53,9 @@ export const MovieCasting = ({ movie }: { movie: Movie }) => {
                 style={{ animationDelay: `${i * 0.12}s` }}
               />
             ))
-          : data?.map(({ person, roles }, i) => (
+          : casting.map(({ person, roles }) => (
               <Link
-                key={i}
+                key={person.id}
                 href={{
                   pathname: `/person/${person.slug || person.id}`,
                 }}
@@ -69,6 +82,7 @@ export const MovieCasting = ({ movie }: { movie: Movie }) => {
                 </Card>
               </Link>
             ))}
+        {isFetchingNextPage ? <Icons.loader /> : <div ref={ref} />}
       </div>
       <ScrollBar orientation="horizontal" />
     </ScrollArea>

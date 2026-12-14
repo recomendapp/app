@@ -6,22 +6,35 @@ import { Skeleton } from '@libs/ui/components/skeleton';
 import { ImageWithFallback } from '@/components/utils/ImageWithFallback';
 import { Link } from '@/lib/i18n/navigation';
 import { getTmdbImage } from '@/lib/tmdb/getTmdbImage';
-import { tvSeriesCastingOptions } from '@libs/query-client';
+import { tvSeriesCastingInfiniteOptions } from '@libs/query-client';
 import { TvSeries } from '@libs/api-js';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { upperFirst } from 'lodash';
 import { useTranslations } from 'next-intl';
+import { useEffect, useMemo } from 'react';
+import { useInView } from 'react-intersection-observer';
+import { Icons } from '@/config/icons';
 
 export const TvSeriesCasting = ({ tvSeries }: { tvSeries: TvSeries }) => {
   const t = useTranslations();
 
-  const { data, isPending } = useQuery(
-    tvSeriesCastingOptions({
+  const { ref, inView } = useInView();
+
+  const { data, isPending, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteQuery(
+    tvSeriesCastingInfiniteOptions({
       tvSeriesId: tvSeries.id,
+      filters: { per_page: 20 },
     }),
   );
+  const casting = useMemo(() => data?.pages.flatMap((page) => page.data) ?? [], [data]);
 
-  if (data?.length === 0) {
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  if (!isPending && casting.length === 0) {
     return (
       <p className="text-justify text-muted-foreground">
         {upperFirst(t('common.messages.no_cast'))}
@@ -40,8 +53,8 @@ export const TvSeriesCasting = ({ tvSeries }: { tvSeries: TvSeries }) => {
                 style={{ animationDelay: `${i * 0.12}s` }}
               />
             ))
-          : data?.map(({ person, roles }, i) => (
-              <Link key={i} href={{ pathname: `/person/${person.slug || person.id}` }}>
+          : casting.map(({ person, roles }) => (
+              <Link key={person.id} href={{ pathname: `/person/${person.slug || person.id}` }}>
                 <Card className="flex flex-col gap-2 h-full w-32 p-2 hover:bg-muted-hover">
                   <div className="relative w-full aspect-3/4 rounded-md overflow-hidden">
                     <ImageWithFallback
@@ -64,6 +77,7 @@ export const TvSeriesCasting = ({ tvSeries }: { tvSeries: TvSeries }) => {
                 </Card>
               </Link>
             ))}
+        {isFetchingNextPage ? <Icons.loader /> : <div ref={ref} />}
       </div>
       <ScrollBar orientation="horizontal" />
     </ScrollArea>
