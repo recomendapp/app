@@ -125,6 +125,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           deploymentTarget: '16.4',
           useFrameworks: 'static',
         },
+        android: {
+          buildArchs: ['arm64-v8a', 'armeabi-v7a'],
+        },
       },
     ],
     [
