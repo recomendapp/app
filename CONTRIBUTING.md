@@ -132,6 +132,26 @@ An app that never applies the OTA keeps running the flaw. To shut it out, mark t
 version that contains the fix as breaking in `system.version_policy`, which forces every older binary
 to update from the stores.
 
+### The App Store listing
+
+The listing lives in `apps/mobile/store.config.ts`: texts per locale, keywords, categories, age
+rating, App Review details and the screenshots in `apps/mobile/store/apple/`. After each native iOS
+build, Mobile Router runs `eas metadata:push` (`.github/workflows/push-ios-metadata.yml`): it creates
+the App Store version from `apps/mobile/package.json` if it doesn't exist yet, and fills it from that
+file. OTA releases create no store version, so they push nothing. Change the listing in a pull
+request, not in App Store Connect: the next release would overwrite the edit.
+
+- **What's New**: put the notes for a version in `apps/mobile/store/release-notes/<version>/<locale>.txt`
+  (`en-US.txt`, `fr-FR.txt`), written for users. Without them, the version gets a generic "bug fixes
+  and performance improvements".
+- **Secrets**: the review phone number and demo password come from `INFISICAL_APP_STORE_REVIEW_PHONE`
+  and `INFISICAL_APP_STORE_REVIEW_DEMO_PASSWORD`, never from the repository.
+- **By hand**: picking the build and submitting the version for review, plus what EAS Metadata
+  doesn't cover: App Privacy, pricing and availability, content rights, and the Google Play listing.
+
+`eas metadata:pull` (from `apps/mobile`, with the variables of `.env.local` exported: EAS CLI doesn't
+load it) writes what App Store Connect holds to `store.config.json`, to compare with the file.
+
 ## License of contributions
 
 By submitting a pull request, you agree that your contribution is licensed under the project's [AGPL-3.0-or-later](./LICENSE) license.
