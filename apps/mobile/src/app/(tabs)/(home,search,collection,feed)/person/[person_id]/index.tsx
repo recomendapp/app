@@ -24,7 +24,7 @@ const PersonScreen = () => {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   // Queries
-  const { data: person, isPending: loading } = useQuery(
+  const { data: person, isPending } = useQuery(
     personOptions({
       personId: personId,
     }),
@@ -76,11 +76,11 @@ const PersonScreen = () => {
       >
         <PersonHeader
           person={person}
-          loading={loading}
+          loading={isPending}
           scrollY={scrollY}
           triggerHeight={headerHeight}
         />
-        {!loading && (
+        {!isPending && (
           <>
             <PersonWidgetFilms
               personId={personId}

@@ -50,14 +50,7 @@ const PersonFilmsScreen = () => {
       personId,
     }),
   );
-  const {
-    data,
-    isPending: loading,
-    fetchNextPage,
-    hasNextPage,
-    isRefetching,
-    refetch,
-  } = useInfiniteQuery(
+  const { data, isPending, fetchNextPage, hasNextPage, isRefetching, refetch } = useInfiniteQuery(
     personMoviesInfiniteOptions({
       personId: personId,
       filters: {
@@ -175,7 +168,7 @@ const PersonFilmsScreen = () => {
           )
         }
         ListEmptyComponent={
-          loading ? (
+          isPending ? (
             <Icons.Loader />
           ) : (
             <View style={tw`flex-1 items-center justify-center p-4`}>

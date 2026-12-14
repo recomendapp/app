@@ -30,7 +30,7 @@ const TvSeriesWidgetReviews = ({
   const t = useTranslations();
   const {
     data: reviews,
-    isPending: loading,
+    isPending,
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery(
@@ -51,11 +51,11 @@ const TvSeriesWidgetReviews = ({
         </View>
       </Link>
       <LegendList<ReviewTvSeriesWithAuthor>
-        key={loading ? 'loading' : 'reviews'}
-        data={loading ? new Array(3).fill(null) : flattenedReviews}
+        key={isPending ? 'loading' : 'reviews'}
+        data={isPending ? new Array(3).fill(null) : flattenedReviews}
         renderItem={({ item: { rating, author, ...review } }) => (
           <CardReviewTvSeries
-            {...(!loading
+            {...(!isPending
               ? {
                   review: review,
                   author: author,
@@ -76,7 +76,7 @@ const TvSeriesWidgetReviews = ({
         }
         snapToInterval={352}
         decelerationRate="fast"
-        keyExtractor={(item, index) => (loading ? index.toString() : item.id.toString())}
+        keyExtractor={(item, index) => (isPending ? index.toString() : item.id.toString())}
         horizontal
         showsHorizontalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={tw`w-2`} />}

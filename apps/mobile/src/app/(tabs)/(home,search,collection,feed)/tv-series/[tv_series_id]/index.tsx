@@ -44,7 +44,7 @@ const TvSeriesScreen = () => {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const t = useTranslations();
-  const { data: series, isPending: loading } = useQuery(
+  const { data: series, isPending } = useQuery(
     tvSeriesOptions({
       tvSeriesId: seriesId,
     }),
@@ -93,7 +93,7 @@ const TvSeriesScreen = () => {
       >
         <TvSeriesHeader
           tvSeries={series}
-          loading={loading}
+          loading={isPending}
           scrollY={scrollY}
           triggerHeight={headerHeight}
         />

@@ -27,7 +27,7 @@ const BottomSheetMovieFollowersRating = React.forwardRef<
   const insets = useSafeAreaInsets();
   const t = useTranslations();
   const { user } = useAuth();
-  const { data: followersRating, isPending: loading } = useQuery(
+  const { data: followersRating, isPending } = useQuery(
     movieFollowingLogsOptions({
       userId: user?.id,
       movieId: movieId,
@@ -77,7 +77,7 @@ const BottomSheetMovieFollowersRating = React.forwardRef<
           ) : null
         }
         ListEmptyComponent={
-          loading ? (
+          isPending ? (
             <Icons.Loader />
           ) : (
             <View style={tw`flex-1 items-center justify-center p-4`}>

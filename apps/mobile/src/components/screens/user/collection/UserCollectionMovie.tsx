@@ -41,14 +41,7 @@ const UserCollectionMovie = () => {
   );
   const [sortBy, setSortBy] = useState<sortBy>(sortByOptions[0]);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-  const {
-    data,
-    isPending: loading,
-    fetchNextPage,
-    hasNextPage,
-    isRefetching,
-    refetch,
-  } = useInfiniteQuery(
+  const { data, isPending, fetchNextPage, hasNextPage, isRefetching, refetch } = useInfiniteQuery(
     userMovieLogsInfiniteOptions({
       userId: profile?.id || undefined,
       filters: {
@@ -117,7 +110,7 @@ const UserCollectionMovie = () => {
         </View>
       }
       ListEmptyComponent={
-        loading ? (
+        isPending ? (
           <Icons.Loader />
         ) : (
           <View style={tw`flex-1 items-center justify-center p-4`}>

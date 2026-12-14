@@ -30,7 +30,7 @@ const MovieWidgetPlaylists = ({
   const t = useTranslations();
   const {
     data: playlists,
-    isPending: loading,
+    isPending,
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery(
@@ -51,11 +51,11 @@ const MovieWidgetPlaylists = ({
         </View>
       </Link>
       <LegendList<PlaylistWithOwner>
-        key={loading ? 'loading' : 'playlists'}
-        data={loading ? new Array(3).fill(null) : flattenedPlaylists}
+        key={isPending ? 'loading' : 'playlists'}
+        data={isPending ? new Array(3).fill(null) : flattenedPlaylists}
         renderItem={({ item }) => (
           <CardPlaylist
-            {...(!loading ? { playlist: item, owner: item.owner } : { skeleton: true })}
+            {...(!isPending ? { playlist: item, owner: item.owner } : { skeleton: true })}
             style={tw`w-36`}
           />
         )}
@@ -66,7 +66,7 @@ const MovieWidgetPlaylists = ({
         }
         snapToInterval={152}
         decelerationRate="fast"
-        keyExtractor={(item, index) => (loading ? index.toString() : item.id.toString())}
+        keyExtractor={(item, index) => (isPending ? index.toString() : item.id.toString())}
         horizontal
         showsHorizontalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={tw`w-2`} />}

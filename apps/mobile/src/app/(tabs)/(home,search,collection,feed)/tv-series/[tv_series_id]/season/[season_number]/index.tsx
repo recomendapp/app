@@ -222,7 +222,7 @@ const TvSeriesSeasonScreen = () => {
   const [floatingBarHeight, setFloatingBarHeight] = useState(0);
   const {
     data: season,
-    isPending: seasonLoading,
+    isPending: seasonPending,
     isRefetching,
     refetch,
   } = useQuery(
@@ -233,7 +233,7 @@ const TvSeriesSeasonScreen = () => {
   );
   const {
     data: episodes,
-    isPending: episodesLoading,
+    isPending: episodesPending,
     refetch: refetchEpisodes,
     fetchNextPage,
     hasNextPage,
@@ -344,13 +344,13 @@ const TvSeriesSeasonScreen = () => {
           <TvSeriesSeasonHeader
             season={season}
             episodes={flatEpisodes}
-            loading={seasonLoading}
+            loading={seasonPending}
             scrollY={scrollY}
             triggerHeight={headerHeight}
           />
         }
         ListEmptyComponent={
-          episodesLoading ? (
+          episodesPending ? (
             <Icons.Loader />
           ) : (
             <View

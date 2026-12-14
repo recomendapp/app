@@ -28,12 +28,7 @@ const PersonWidgetFilms = ({ personId, url, style }: PersonWidgetFilmsProps) => 
     () => clamp(screenWidth - (theme.spaces.horizontal * 2 + theme.spaces.md * 2), 400),
     [screenWidth, theme],
   );
-  const {
-    data,
-    isPending: loading,
-    fetchNextPage,
-    hasNextPage,
-  } = useInfiniteQuery(
+  const { data, isPending, fetchNextPage, hasNextPage } = useInfiniteQuery(
     personMoviesInfiniteOptions({
       personId,
     }),
@@ -56,12 +51,12 @@ const PersonWidgetFilms = ({ personId, url, style }: PersonWidgetFilmsProps) => 
         </View>
       </Link>
       <MultiRowHorizontalList<PersonMovie>
-        key={loading ? 'loading' : 'movie'}
-        data={loading ? new Array(3).fill(null) : movies}
+        key={isPending ? 'loading' : 'movie'}
+        data={isPending ? new Array(3).fill(null) : movies}
         renderItem={(item) => (
           <CardMovie
             variant="list"
-            {...(!loading
+            {...(!isPending
               ? {
                   movie: item.movie,
                 }
@@ -75,7 +70,7 @@ const PersonWidgetFilms = ({ personId, url, style }: PersonWidgetFilmsProps) => 
             {upperFirst(t('common.messages.no_films'))}
           </Text>
         }
-        keyExtractor={(item, index) => (loading ? index.toString() : item.movie.id.toString())}
+        keyExtractor={(item, index) => (isPending ? index.toString() : item.movie.id.toString())}
         contentContainerStyle={{
           paddingLeft: insets.left + theme.spaces.horizontal,
           paddingRight: insets.right + theme.spaces.horizontal,

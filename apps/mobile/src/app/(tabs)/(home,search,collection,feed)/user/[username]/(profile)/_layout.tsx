@@ -36,7 +36,7 @@ const ProfileLayout = () => {
 
   const {
     data: profile,
-    isPending: loading,
+    isPending,
     isError,
     isRefetching,
     refetch: refreshProfile,
@@ -48,7 +48,7 @@ const ProfileLayout = () => {
   return (
     <ProfileTabsProvider
       profile={profile}
-      profileIsLoading={loading}
+      profileIsLoading={isPending}
       refreshProfile={refreshProfile}
     >
       <Stack.Screen
@@ -95,7 +95,7 @@ const ProfileLayout = () => {
           ],
         }}
       />
-      {loading ? (
+      {isPending ? (
         // Nothing under the header is worth drawing yet: the lists are keyed to
         // a profile that has not arrived, and a tab bar over four empty lists
         // only invites taps that lead nowhere.
