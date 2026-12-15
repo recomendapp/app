@@ -120,6 +120,37 @@ describe('MovieImagesService', () => {
   });
 
   describe('listInfinite', () => {
+    it('walks every page in the same order as the full list, without skipping or repeating', async () => {
+      const movie = await createTestMovie(testDb.db);
+      // Inserted with rising votes, so the id order is the opposite of the vote order.
+      for (const iso6391 of ['xx', null, 'en']) {
+        for (const voteAverage of [1, 2, 2, 3]) {
+          await addImage(movie.id, { iso6391, voteAverage });
+        }
+      }
+
+      const expected = await service().listPaginated({
+        movieId: movie.id,
+        query: { page: 1, per_page: 100 },
+        locale: defaultSupportedLocale,
+      });
+
+      const walked: number[] = [];
+      let cursor: string | undefined;
+      do {
+        const page = await service().listInfinite({
+          movieId: movie.id,
+          query: { per_page: 1, cursor },
+          locale: defaultSupportedLocale,
+        });
+        walked.push(...page.data.map((i) => i.id));
+        cursor = page.meta.next_cursor ?? undefined;
+      } while (cursor);
+
+      expect(walked).toEqual(expected.data.map((i) => i.id));
+      expect(walked).toHaveLength(12);
+    });
+
     it('paginates with a cursor until there is no next page', async () => {
       const movie = await createTestMovie(testDb.db);
       const images = [];

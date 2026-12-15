@@ -7,16 +7,19 @@ import {
 } from '../../../common/modules/drizzle/drizzle.module';
 import type { SupportedLocale } from '@libs/i18n';
 import { parseResponseDto } from '../../../utils/parse-response-dto';
-import { baseCursorSchema, decodeCursor, encodeCursor } from '../../../utils/cursor';
-import { z } from 'zod';
+import { decodeCursor, encodeCursor } from '../../../utils/cursor';
+import {
+  ImageCursorSchema,
+  imageCursorWhere,
+  imageLanguageRank,
+  imageOrderBy,
+} from '../../../utils/image-cursor';
 import {
   ListInfiniteTvSeriesImagesDto,
   ListInfiniteTvSeriesImagesQueryDto,
   ListPaginatedTvSeriesImagesDto,
   ListPaginatedTvSeriesImagesQueryDto,
 } from './tv-series-images.dto';
-
-const CursorSchema = baseCursorSchema(z.number(), z.number());
 
 @Injectable()
 export class TvSeriesImagesService {
@@ -28,22 +31,6 @@ export class TvSeriesImagesService {
       whereConditions.push(eq(tmdbTvSeriesImage.type, type));
     }
     return and(...whereConditions);
-  }
-
-  private getOrderBySql() {
-    return sql`
-      (
-        CASE
-          WHEN ${tmdbTvSeriesImage.iso6391} = (language.requested_language).iso_639_1 THEN 1
-          WHEN ${tmdbTvSeriesImage.iso6391} = (language.fallback_language).iso_639_1 THEN 2
-          WHEN ${tmdbTvSeriesImage.iso6391} = (language.default_language).iso_639_1 THEN 3
-          WHEN ${tmdbTvSeriesImage.iso6391} IS NULL THEN 4
-          ELSE 5
-        END
-      ) ASC,
-      ${tmdbTvSeriesImage.voteAverage} DESC NULLS LAST,
-      ${tmdbTvSeriesImage.id} ASC
-    `;
   }
 
   async listPaginated({
@@ -72,7 +59,7 @@ export class TvSeriesImagesService {
             sql`true`,
           )
           .where(baseWhereClause)
-          .orderBy(this.getOrderBySql())
+          .orderBy(...imageOrderBy(tmdbTvSeriesImage))
           .limit(per_page)
           .offset(offset),
 
@@ -111,30 +98,28 @@ export class TvSeriesImagesService {
       await tx.execute(sql`SELECT set_config('app.current_language', ${locale}, true)`);
 
       const { per_page, cursor, type } = query;
-      const cursorData = cursor ? decodeCursor(cursor, CursorSchema) : null;
+      const cursorData = cursor ? decodeCursor(cursor, ImageCursorSchema) : null;
 
       const baseWhereClause = this.getListBaseQuery(tvSeriesId, type);
 
-      let cursorWhereClause;
-      if (cursorData) {
-        cursorWhereClause = sql`(${tmdbTvSeriesImage.id}) > (${Number(cursorData.id)})`;
-      }
-
-      const finalWhereClause = cursorWhereClause
-        ? and(baseWhereClause, cursorWhereClause)
+      const finalWhereClause = cursorData
+        ? and(baseWhereClause, imageCursorWhere(tmdbTvSeriesImage, cursorData))
         : baseWhereClause;
 
       const fetchLimit = per_page + 1;
 
       const results = await tx
-        .select({ tv_series_image: tmdbTvSeriesImage })
+        .select({
+          tv_series_image: tmdbTvSeriesImage,
+          language_rank: imageLanguageRank(tmdbTvSeriesImage),
+        })
         .from(tmdbTvSeriesImage)
         .innerJoin(
           sql`LATERAL i18n.language() language(requested_language, fallback_language, default_language)`,
           sql`true`,
         )
         .where(finalWhereClause)
-        .orderBy(this.getOrderBySql())
+        .orderBy(...imageOrderBy(tmdbTvSeriesImage))
         .limit(fetchLimit);
 
       const hasNextPage = results.length > per_page;
@@ -142,10 +127,10 @@ export class TvSeriesImagesService {
 
       let nextCursor: string | null = null;
       if (hasNextPage) {
-        const lastItem = paginatedResults[paginatedResults.length - 1].tv_series_image;
+        const last = paginatedResults[paginatedResults.length - 1];
         nextCursor = encodeCursor({
-          value: lastItem.id,
-          id: lastItem.id,
+          value: { rank: last.language_rank, vote: last.tv_series_image.voteAverage },
+          id: last.tv_series_image.id,
         });
       }
 

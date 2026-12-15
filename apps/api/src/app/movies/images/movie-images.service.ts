@@ -7,16 +7,19 @@ import {
 } from '../../../common/modules/drizzle/drizzle.module';
 import type { SupportedLocale } from '@libs/i18n';
 import { parseResponseDto } from '../../../utils/parse-response-dto';
-import { baseCursorSchema, decodeCursor, encodeCursor } from '../../../utils/cursor';
-import { z } from 'zod';
+import { decodeCursor, encodeCursor } from '../../../utils/cursor';
+import {
+  ImageCursorSchema,
+  imageCursorWhere,
+  imageLanguageRank,
+  imageOrderBy,
+} from '../../../utils/image-cursor';
 import {
   ListInfiniteMovieImagesDto,
   ListInfiniteMovieImagesQueryDto,
   ListPaginatedMovieImagesDto,
   ListPaginatedMovieImagesQueryDto,
 } from './movie-images.dto';
-
-const CursorSchema = baseCursorSchema(z.number(), z.number());
 
 @Injectable()
 export class MovieImagesService {
@@ -28,22 +31,6 @@ export class MovieImagesService {
       whereConditions.push(eq(tmdbMovieImage.type, type));
     }
     return and(...whereConditions);
-  }
-
-  private getOrderBySql() {
-    return sql`
-      (
-        CASE
-          WHEN ${tmdbMovieImage.iso6391} = (language.requested_language).iso_639_1 THEN 1
-          WHEN ${tmdbMovieImage.iso6391} = (language.fallback_language).iso_639_1 THEN 2
-          WHEN ${tmdbMovieImage.iso6391} = (language.default_language).iso_639_1 THEN 3
-          WHEN ${tmdbMovieImage.iso6391} IS NULL THEN 4
-          ELSE 5
-        END
-      ) ASC,
-      ${tmdbMovieImage.voteAverage} DESC NULLS LAST,
-      ${tmdbMovieImage.id} ASC
-    `;
   }
 
   async listPaginated({
@@ -72,7 +59,7 @@ export class MovieImagesService {
             sql`true`,
           )
           .where(baseWhereClause)
-          .orderBy(this.getOrderBySql())
+          .orderBy(...imageOrderBy(tmdbMovieImage))
           .limit(per_page)
           .offset(offset),
 
@@ -111,30 +98,25 @@ export class MovieImagesService {
       await tx.execute(sql`SELECT set_config('app.current_language', ${locale}, true)`);
 
       const { per_page, cursor, type } = query;
-      const cursorData = cursor ? decodeCursor(cursor, CursorSchema) : null;
+      const cursorData = cursor ? decodeCursor(cursor, ImageCursorSchema) : null;
 
       const baseWhereClause = this.getListBaseQuery(movieId, type);
 
-      let cursorWhereClause;
-      if (cursorData) {
-        cursorWhereClause = sql`(${tmdbMovieImage.id}) > (${Number(cursorData.id)})`;
-      }
-
-      const finalWhereClause = cursorWhereClause
-        ? and(baseWhereClause, cursorWhereClause)
+      const finalWhereClause = cursorData
+        ? and(baseWhereClause, imageCursorWhere(tmdbMovieImage, cursorData))
         : baseWhereClause;
 
       const fetchLimit = per_page + 1;
 
       const results = await tx
-        .select({ movie_image: tmdbMovieImage })
+        .select({ movie_image: tmdbMovieImage, language_rank: imageLanguageRank(tmdbMovieImage) })
         .from(tmdbMovieImage)
         .innerJoin(
           sql`LATERAL i18n.language() language(requested_language, fallback_language, default_language)`,
           sql`true`,
         )
         .where(finalWhereClause)
-        .orderBy(this.getOrderBySql())
+        .orderBy(...imageOrderBy(tmdbMovieImage))
         .limit(fetchLimit);
 
       const hasNextPage = results.length > per_page;
@@ -142,10 +124,10 @@ export class MovieImagesService {
 
       let nextCursor: string | null = null;
       if (hasNextPage) {
-        const lastItem = paginatedResults[paginatedResults.length - 1].movie_image;
+        const last = paginatedResults[paginatedResults.length - 1];
         nextCursor = encodeCursor({
-          value: lastItem.id,
-          id: lastItem.id,
+          value: { rank: last.language_rank, vote: last.movie_image.voteAverage },
+          id: last.movie_image.id,
         });
       }
 
