@@ -566,28 +566,6 @@
         "description": "ups, šī lapa nepastāv..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "uzskaite",
-        "description": "Atklāj, novērtē un dalies ar savām mīļākajām filmām un seriāliem."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "Sūti un saņem draugu reco. Viss vienā vietā."
-      },
-      "playlists": {
-        "label": "atskaņošanas saraksti",
-        "description": "Kārto, dalies un veido atskaņošanas sarakstus kopā."
-      },
-      "feed": {
-        "label": "plūsma",
-        "description": "Seko draugiem, lai redzētu, ko viņi skatās, kas viņiem patīk un ko viņi vērtē."
-      },
-      "social_sharing": {
-        "label": "dalīšanās sociālajos tīklos",
-        "description": "Dalies ar visu, ko mīli, Instagram vai citos tīklos."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {

@@ -566,28 +566,6 @@
         "description": "ups, ova stranica ne postoji..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "praćenje",
-        "description": "Otkrivaj, ocjenjuj i dijeli svoje najdraže filmove i serije."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "Šalji i primaj reco od prijatelja. Sve na jednom mjestu."
-      },
-      "playlists": {
-        "label": "liste",
-        "description": "Organiziraj, dijeli i zajedno gradite liste."
-      },
-      "feed": {
-        "label": "feed",
-        "description": "Prati prijatelje i vidi što gledaju, lajkaju i ocjenjuju."
-      },
-      "social_sharing": {
-        "label": "dijeljenje na mrežama",
-        "description": "Podijeli sve što voliš na Instagramu ili drugim mrežama."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {

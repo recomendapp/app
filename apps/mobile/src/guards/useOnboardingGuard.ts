@@ -13,9 +13,10 @@ const ROUTE: Extract<Href, string> = '/onboarding';
  */
 export const useOnboardingGuard = (): Guard => {
   const hasOnboarded = useUIStore((state) => state.hasOnboarded);
+  const isOnboardingDeferred = useUIStore((state) => state.isOnboardingDeferred);
 
   return useMemo<Guard>(
-    () => ({ id: 'onboarding', isNeeded: !hasOnboarded, route: ROUTE }),
-    [hasOnboarded],
+    () => ({ id: 'onboarding', isNeeded: !hasOnboarded && !isOnboardingDeferred, route: ROUTE }),
+    [hasOnboarded, isOnboardingDeferred],
   );
 };

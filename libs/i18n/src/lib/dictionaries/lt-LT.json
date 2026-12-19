@@ -566,28 +566,6 @@
         "description": "ups, šio puslapio nėra..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "sekimas",
-        "description": "Atrask, vertink ir dalykis mėgstamiausiais filmais bei serialais."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "Siųsk ir gauk draugų reco. Viskas vienoje vietoje."
-      },
-      "playlists": {
-        "label": "sąrašai",
-        "description": "Tvarkyk, dalykis ir kurk sąrašus kartu."
-      },
-      "feed": {
-        "label": "srautas",
-        "description": "Sek draugus ir matyk, ką jie žiūri, kas jiems patinka ir ką jie vertina."
-      },
-      "social_sharing": {
-        "label": "dalijimasis socialiniuose tinkluose",
-        "description": "Dalykis tuo, kas tau patinka, Instagrame ar kituose tinkluose."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {

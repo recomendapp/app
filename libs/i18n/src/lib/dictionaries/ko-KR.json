@@ -566,28 +566,6 @@
         "description": "앗, 이 페이지는 존재하지 않습니다..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "기록",
-        "description": "좋아하는 영화와 시리즈를 발견하고, 평점을 주고, 공유하세요."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "친구들의 reco를 보내고 받아보세요. 모두 한곳에서."
-      },
-      "playlists": {
-        "label": "플레이리스트",
-        "description": "정리하고, 공유하고, 함께 만들어 보세요."
-      },
-      "feed": {
-        "label": "피드",
-        "description": "친구를 팔로우하면 무엇을 보고, 무엇을 좋아하고, 무엇을 쓰는지 알 수 있어요."
-      },
-      "social_sharing": {
-        "label": "소셜 공유",
-        "description": "좋아하는 것을 Instagram이나 다른 소셜에 공유하세요."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
