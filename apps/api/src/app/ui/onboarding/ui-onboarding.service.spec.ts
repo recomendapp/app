@@ -55,6 +55,6 @@ describe('UiOnboardingService', () => {
   });
 
   it('serves the images shipped in libs/assets', () => {
-    expect(service().listAll(query, 'en-US')).toHaveLength(5);
+    expect(service().listAll(query, 'en-US')).toHaveLength(6);
   });
 });

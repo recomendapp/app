@@ -25,7 +25,7 @@ const APP_ID = 'com.recomend.app';
 const API_PORT = 19101;
 // Serves the flow the sign-in code the API just stored (apps/mobile/.maestro/showcase/otp.js).
 const OTP_PORT = 19102;
-const SLIDES = ['tracking', 'recos', 'playlists', 'feed', 'social-sharing'];
+const SLIDES = ['home', 'tracking', 'recos', 'playlists', 'feed', 'social-sharing'];
 const LOCALE = 'en-US';
 
 interface Frame {
@@ -171,6 +171,7 @@ const buildEnv = {
   APP_VARIANT: 'development',
   EXPO_PUBLIC_API_URL: `http://localhost:${API_PORT}`,
   EXPO_PUBLIC_SKIP_ONBOARDING: 'true',
+  EXPO_PUBLIC_DISABLE_AUTO_PLAY: 'true',
   SHOWCASE_BUILD: 'true',
   SENTRY_DISABLE_AUTO_UPLOAD: 'true',
 };
