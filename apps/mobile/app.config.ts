@@ -181,12 +181,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     ['expo-apple-authentication'],
     [
-      'expo-asset',
-      {
-        assets: ['./src/assets/images/screens/onboarding/'],
-      },
-    ],
-    [
       '@sentry/react-native/expo',
       {
         url: 'https://sentry.io/',

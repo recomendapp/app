@@ -566,28 +566,6 @@
         "description": "hoppala, bu sayfa yok..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "takip",
-        "description": "Favori film ve dizilerini keşfet, puanla ve paylaş."
-      },
-      "recos": {
-        "label": "reco'lar",
-        "description": "Arkadaşlarının reco'larını gönder ve al. Hepsi tek yerde."
-      },
-      "playlists": {
-        "label": "listeler",
-        "description": "Listeleri düzenle, paylaş ve birlikte oluştur."
-      },
-      "feed": {
-        "label": "akış",
-        "description": "Arkadaşlarını takip et; ne izlediklerini, neyi beğendiklerini ve ne yazdıklarını gör."
-      },
-      "social_sharing": {
-        "label": "sosyal paylaşım",
-        "description": "Sevdiğin her şeyi Instagram'da ya da diğer sosyal ağlarda paylaş."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {

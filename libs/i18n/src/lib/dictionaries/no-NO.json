@@ -566,28 +566,6 @@
         "description": "oi, denne siden finnes ikke..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "oversikt",
-        "description": "Oppdag, vurder og del favorittfilmene og -seriene dine."
-      },
-      "recos": {
-        "label": "recoer",
-        "description": "Send og motta recoene fra vennene dine. Alt på ett sted."
-      },
-      "playlists": {
-        "label": "spillelister",
-        "description": "Organiser, del og bygg spillelister sammen."
-      },
-      "feed": {
-        "label": "feed",
-        "description": "Følg vennene dine og se hva de ser, liker og vurderer."
-      },
-      "social_sharing": {
-        "label": "deling på sosiale medier",
-        "description": "Del det du elsker på Instagram eller andre nettverk."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {

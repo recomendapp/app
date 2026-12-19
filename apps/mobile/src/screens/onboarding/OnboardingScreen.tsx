@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, View, FlatList } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, FlatList } from 'react-native';
+import { useRouter } from 'expo-router';
 import Animated, {
   useSharedValue,
   useAnimatedScrollHandler,
@@ -13,6 +14,8 @@ import Pagination from './components/Pagination';
 import CustomButton from './components/CustomButton';
 import RenderItem from './components/RenderItem';
 import useOnboardingData, { OnboardingData } from './data';
+import { useUIStore } from '../../stores/useUIStore';
+import { useAuth } from '../../providers/AuthProvider';
 import { useTheme } from '../../providers/ThemeProvider';
 import { withHaptic } from '../../utils/with-haptic';
 
@@ -21,13 +24,25 @@ const FOOTER_HEIGHT = 60;
 const stepHaptic = withHaptic(() => {});
 
 const OnboardingScreen = () => {
-  const { theme } = useTheme();
+  const { theme, colors } = useTheme();
+  const router = useRouter();
+  const { user } = useAuth();
+  const deferOnboarding = useUIStore((state) => state.deferOnboarding);
   const flatListRef = useAnimatedRef<FlatList<OnboardingData>>();
   const x = useSharedValue(0);
   const flatListIndex = useSharedValue(0);
   // The offset the next button is scrolling to, or -1 when the finger drives.
   const autoScrollX = useSharedValue(-1);
-  const data = useOnboardingData();
+  const { data = [], isPending, isError } = useOnboardingData();
+  const isUnavailable = isError || (!isPending && data.length === 0);
+
+  // Offline, or nothing to show for this version: the tour waits for the next launch.
+  useEffect(() => {
+    if (!isUnavailable) return;
+    deferOnboarding();
+    router.replace('/');
+    if (!user) router.push('/auth');
+  }, [isUnavailable, deferOnboarding, router, user]);
   const insets = useSafeAreaInsets();
   const { width: frameWidth, height: frameHeight } = useSafeAreaFrame();
 
@@ -80,6 +95,14 @@ const OnboardingScreen = () => {
     },
   );
 
+  if (isPending || isUnavailable) {
+    return (
+      <View style={[styles.container, styles.centered]}>
+        <ActivityIndicator color={colors.foreground} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Animated.FlatList
@@ -95,7 +118,7 @@ const OnboardingScreen = () => {
             contentInsets={contentInsets}
           />
         )}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item.key}
         getItemLayout={(_, index) => ({ length: frameWidth, offset: frameWidth * index, index })}
         scrollEventThrottle={16}
         horizontal
@@ -132,6 +155,10 @@ export default OnboardingScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  centered: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   bottomContainer: {
     flexDirection: 'row',

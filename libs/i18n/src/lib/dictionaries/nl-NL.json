@@ -566,28 +566,6 @@
         "description": "oeps, deze pagina bestaat niet..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "bijhouden",
-        "description": "Ontdek, beoordeel en deel je favoriete films en series."
-      },
-      "recos": {
-        "label": "reco's",
-        "description": "Stuur en ontvang de reco's van je vrienden. Alles op één plek."
-      },
-      "playlists": {
-        "label": "playlists",
-        "description": "Organiseer, deel en bouw samen playlists."
-      },
-      "feed": {
-        "label": "feed",
-        "description": "Volg je vrienden om te zien wat ze kijken, liken en beoordelen."
-      },
-      "social_sharing": {
-        "label": "delen op social",
-        "description": "Deel alles waar je van houdt op Instagram of andere netwerken."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {

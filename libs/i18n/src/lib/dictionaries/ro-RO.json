@@ -566,28 +566,6 @@
         "description": "oops, această pagină nu există..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "urmărire",
-        "description": "Descoperă, notează și împarte filmele și serialele tale preferate."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "Trimite și primește reco de la prietenii tăi. Totul într-un singur loc."
-      },
-      "playlists": {
-        "label": "playlisturi",
-        "description": "Organizează, împarte și construiți playlisturi împreună."
-      },
-      "feed": {
-        "label": "feed",
-        "description": "Urmărește-ți prietenii ca să vezi ce privesc, ce le place și ce notează."
-      },
-      "social_sharing": {
-        "label": "partajare socială",
-        "description": "Împarte tot ce iubești pe Instagram sau pe alte rețele."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {

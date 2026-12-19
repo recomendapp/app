@@ -566,28 +566,6 @@
         "description": "ep, aquesta pàgina no existeix..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "seguiment",
-        "description": "Descobreix, valora i comparteix les teves pel·lícules i sèries preferides."
-      },
-      "recos": {
-        "label": "recomanacions",
-        "description": "Envia i rep les recos dels teus amics. Tot al mateix lloc."
-      },
-      "playlists": {
-        "label": "playlists",
-        "description": "Organitza, comparteix i crea playlists entre diversos."
-      },
-      "feed": {
-        "label": "feed",
-        "description": "Segueix els teus amics per veure què miren, què els agrada i què valoren."
-      },
-      "social_sharing": {
-        "label": "compartir a les xarxes",
-        "description": "Comparteix el que t'agrada a Instagram o a altres xarxes."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {

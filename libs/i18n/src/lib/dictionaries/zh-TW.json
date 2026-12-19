@@ -566,28 +566,6 @@
         "description": "哎呀，這個頁面不存在..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "記錄",
-        "description": "發現、評分並分享你最愛的電影和影集。"
-      },
-      "recos": {
-        "label": "reco",
-        "description": "發出和收到朋友們的 reco，全都在一個地方。"
-      },
-      "playlists": {
-        "label": "片單",
-        "description": "整理、分享，和大家一起搭建片單。"
-      },
-      "feed": {
-        "label": "動態",
-        "description": "追蹤朋友，看看他們在看什麼、喜歡什麼、寫了什麼。"
-      },
-      "social_sharing": {
-        "label": "社交分享",
-        "description": "把喜歡的一切分享到 Instagram 或其他社交平臺。"
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
