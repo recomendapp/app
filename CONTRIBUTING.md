@@ -176,6 +176,41 @@ carries the version's release notes, from the same files as the App Store
 `fastlane supply init --metadata_path store/google` (from `apps/mobile`, with the publisher key)
 downloads what Google Play holds, to compare with the files.
 
+## The showcase stack
+
+Screenshots need a realistic account without touching anyone's data. `bun showcase` runs a local
+stack of fictional data in place of the dev one: the same `docker-compose.yaml`, ports and
+credentials, but its own Compose project (`recomend-showcase`) and data (`tmp/showcase/`). Once it is
+up, `bun start` serves it unchanged.
+
+- `bun showcase up` stops the dev stack, starts the showcase, migrates and seeds it.
+- `bun showcase down` stops it and starts the dev stack again, its data untouched.
+- `bun showcase seed` replaces the showcase's data with a fresh seed; `bun showcase reset` deletes it
+  and starts over.
+- Sign in as `alex@example.com` / `Recomend-showcase-2026!`. The other accounts (`maya`, `theo`,
+  `jules`...) share the password, with `example.com` addresses that reach nobody.
+
+The seed refuses any database but the showcase's: `up` marks it with a comment when it creates it.
+
+**Films and series** come from `libs/db/showcase/tmdb/`, one JSON file per TMDB table, never from
+the TMDB API. They hold the titles listed in `libs/db/showcase/selection.json`, their English, French
+and original-language translations, their first six cast members and their directors (creators too,
+for series). To change the selection, edit that file and extract again from production, read-only:
+
+```sh
+kubectl port-forward -n backend pod/postgres-0 25432:5432   # with the infra repo's kubeconfig
+SHOWCASE_SOURCE_URL=postgres://<user>:<password>@127.0.0.1:25432/<db> bun showcase extract
+```
+
+**People and their activity** are in `libs/db/showcase/users.ts`: ratings, reviews, recommendations,
+playlists, watchlists and follows, with fixed ids so that a screen can be opened by deep link, and
+dates counted back from the seed so that the feed always looks recent. Their avatars are drawn at
+each seed with DiceBear's Lorelei style (CC0: no credit needed, store screenshots included) and
+uploaded to the local RustFS, so no image is stored in git.
+
+Search covers users and playlists only: films, series and people are indexed by `db-sync`, which the
+showcase doesn't run.
+
 ## License of contributions
 
 By submitting a pull request, you agree that your contribution is licensed under the project's [AGPL-3.0-or-later](./LICENSE) license.
