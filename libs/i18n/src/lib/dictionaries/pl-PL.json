@@ -566,28 +566,6 @@
         "description": "ups, ta strona nie istnieje..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "śledzenie",
-        "description": "Odkrywaj, oceniaj i dziel się swoimi ulubionymi filmami i serialami."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "Wysyłaj i odbieraj reco od znajomych. Wszystko w jednym miejscu."
-      },
-      "playlists": {
-        "label": "playlisty",
-        "description": "Porządkuj, udostępniaj i twórzcie playlisty razem."
-      },
-      "feed": {
-        "label": "feed",
-        "description": "Obserwuj znajomych, aby zobaczyć, co oglądają, lubią i oceniają."
-      },
-      "social_sharing": {
-        "label": "udostępnianie w social media",
-        "description": "Dziel się tym, co kochasz, na Instagramie lub w innych sieciach."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
