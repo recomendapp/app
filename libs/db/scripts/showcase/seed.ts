@@ -40,6 +40,7 @@ import {
 import { TMDB_TABLES } from './tmdb-tables';
 import { readRows } from './files';
 import { uploadAvatar } from './avatars';
+import { uploadPlaylistPosters } from './playlist-posters';
 import { SHOWCASE_MARKER } from './marker';
 import {
   FOLLOWED_DIRECTORS,
@@ -48,6 +49,7 @@ import {
   PLAYLISTS,
   RECOS,
   REVIEW_COMMENTS,
+  RECENT_LOGS,
   REVIEW_LIKES,
   REVIEWS,
   TYPICAL_RATING,
@@ -73,6 +75,9 @@ const ratingOf = (username: string, mediaId: number) =>
     10,
     Math.max(1, TYPICAL_RATING[mediaId] + [-1, 0, 0, 1][hash(`${username}:${mediaId}`) % 4]),
   );
+
+const recentLog = (user: Username, media: Media) =>
+  RECENT_LOGS.find((log) => log.user === user && mediaKey(log.media) === mediaKey(media));
 
 const mediaKey = (media: Media) =>
   'movie' in media ? `movie:${media.movie}` : `tv:${media.tvSeries}`;
@@ -175,21 +180,24 @@ async function seedUsers() {
 
   const reviewDay = new Map(REVIEWS.map((r) => [`${r.user}:${mediaKey(r.media)}`, r.daysAgo]));
   const logIds = new Map<string, number>();
+  // A placed log (recent, or dated by its review) to the hour; any other spread over its day.
+  const logDate = (user: Username, media: Media, spreadDays: number) => {
+    const placed = recentLog(user, media)?.daysAgo ?? reviewDay.get(`${user}:${mediaKey(media)}`);
+    return placed !== undefined ? ago(placed) : ago(spreadDays, hash(`${user}${mediaKey(media)}`));
+  };
 
   for (const [name, person] of Object.entries(USERS) as [Username, ShowcaseUser][]) {
     const movies = person.movies.map((movieId, i) => {
-      const at = ago(
-        reviewDay.get(`${name}:movie:${movieId}`) ?? 3 + i * 5,
-        hash(`${name}${movieId}`),
-      );
-      const rating = ratingOf(name, movieId);
+      const at = logDate(name, { movie: movieId }, 3 + i * 5);
+      const recent = recentLog(name, { movie: movieId });
+      const rating = recent?.rating === null ? null : ratingOf(name, movieId);
       return {
         movieId,
         userId: person.id,
         rating,
-        ratedAt: at,
-        isLiked: rating >= 9,
-        likedAt: rating >= 9 ? at : null,
+        ratedAt: rating === null ? null : at,
+        isLiked: rating !== null && rating >= 9,
+        likedAt: rating !== null && rating >= 9 ? at : null,
         watchCount: 1,
         firstWatchedAt: at,
         lastWatchedAt: at,
@@ -213,10 +221,7 @@ async function seedUsers() {
     }
 
     const series = person.tvSeries.map((tvSeriesId, i) => {
-      const at = ago(
-        reviewDay.get(`${name}:tv:${tvSeriesId}`) ?? 2 + i * 6,
-        hash(`${name}${tvSeriesId}`),
-      );
+      const at = logDate(name, { tvSeries: tvSeriesId }, 2 + i * 6);
       const rating = ratingOf(name, tvSeriesId);
       const watching = WATCHING.find((w) => w.user === name && w.tvSeries === tvSeriesId);
       return {
@@ -265,7 +270,7 @@ async function seedUsers() {
     const values = {
       reviewId: logOf(like.review.user, like.review.media),
       userId: idOf(like.user),
-      createdAt: ago(1, hash(like.user)),
+      createdAt: ago(like.daysAgo),
     };
     await db
       .insert('movie' in like.review.media ? reviewMovieLike : reviewTvSeriesLike)
@@ -305,6 +310,7 @@ async function seedUsers() {
     })),
   );
 
+  const posters = await uploadPlaylistPosters(PLAYLISTS);
   const playlistIds = new Map<string, number>();
   for (const p of PLAYLISTS) {
     const [created] = await db
@@ -313,6 +319,7 @@ async function seedUsers() {
         userId: idOf(p.owner),
         title: p.title,
         description: p.description ?? null,
+        poster: posters.get(p.id) ?? null,
         visibility: p.visibility,
         createdAt: ago(p.daysAgo),
         updatedAt: ago(p.daysAgo),
@@ -346,11 +353,15 @@ async function seedUsers() {
     }
     if (p.likedBy?.length) {
       await db.insert(playlistLike).values(
-        p.likedBy.map((name, i) => ({
-          playlistId: created.id,
-          userId: idOf(name),
-          createdAt: ago(Math.max(0, p.daysAgo - 3 - i), hash(name)),
-        })),
+        p.likedBy.map((like, i) =>
+          typeof like === 'string'
+            ? {
+                playlistId: created.id,
+                userId: idOf(like),
+                createdAt: ago(Math.max(0, p.daysAgo - 3 - i), hash(like)),
+              }
+            : { playlistId: created.id, userId: idOf(like.user), createdAt: ago(like.daysAgo) },
+        ),
       );
     }
     if (p.savedBy?.length) {

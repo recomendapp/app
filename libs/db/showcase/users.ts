@@ -1,6 +1,9 @@
 // The showcase's fictional people and what they do. Ids are fixed so that captures can open a
 // screen by deep link; dates are days before the seed runs, so the feed always looks recent.
 
+// An hour, in days: the most recent activity is placed to the hour, so the feed mixes its kinds.
+export const H = 1 / 24;
+
 const userId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 export const M = {
@@ -279,7 +282,7 @@ export const REVIEWS: {
   {
     user: 'maya',
     media: { movie: M.inTheMoodForLove },
-    daysAgo: 1,
+    daysAgo: 1 * H,
     title: 'Corridors and cheongsams',
     body: 'Nothing happens and everything does. Every frame is a confession they never make out loud. Watch it on the biggest screen you can find, then go for noodles alone.',
   },
@@ -337,15 +340,35 @@ export const REVIEWS: {
   },
 ];
 
-export const REVIEW_LIKES: { user: Username; review: { user: Username; media: Media } }[] = [
-  { user: 'alex', review: { user: 'maya', media: { movie: M.inTheMoodForLove } } },
-  { user: 'alex', review: { user: 'jules', media: { movie: M.acrossTheSpiderVerse } } },
-  { user: 'maya', review: { user: 'alex', media: { movie: M.interstellar } } },
-  { user: 'theo', review: { user: 'alex', media: { movie: M.interstellar } } },
-  { user: 'chloe', review: { user: 'alex', media: { movie: M.interstellar } } },
-  { user: 'nina', review: { user: 'alex', media: { tvSeries: T.dark } } },
-  { user: 'sam', review: { user: 'theo', media: { tvSeries: T.twinPeaks } } },
-  { user: 'alex', review: { user: 'iris', media: { tvSeries: T.fullmetalAlchemist } } },
+export const REVIEW_LIKES: {
+  user: Username;
+  review: { user: Username; media: Media };
+  daysAgo: number;
+}[] = [
+  { user: 'nina', review: { user: 'alex', media: { tvSeries: T.dark } }, daysAgo: 12 * H },
+  { user: 'maya', review: { user: 'alex', media: { movie: M.interstellar } }, daysAgo: 2.5 },
+  { user: 'theo', review: { user: 'alex', media: { movie: M.interstellar } }, daysAgo: 5 },
+  { user: 'chloe', review: { user: 'alex', media: { movie: M.interstellar } }, daysAgo: 1.8 },
+  { user: 'sam', review: { user: 'theo', media: { tvSeries: T.twinPeaks } }, daysAgo: 3 },
+  { user: 'alex', review: { user: 'maya', media: { movie: M.inTheMoodForLove } }, daysAgo: 9 },
+  {
+    user: 'alex',
+    review: { user: 'jules', media: { movie: M.acrossTheSpiderVerse } },
+    daysAgo: 10,
+  },
+  {
+    user: 'alex',
+    review: { user: 'iris', media: { tvSeries: T.fullmetalAlchemist } },
+    daysAgo: 12,
+  },
+];
+
+// Logs placed to the hour, on top of the feed: a plain watch (no rating), a rating, a series
+// being watched. Every other log gets a date spread over the past weeks.
+export const RECENT_LOGS: { user: Username; media: Media; daysAgo: number; rating?: null }[] = [
+  { user: 'leo', media: { movie: M.paul }, daysAgo: 5 * H, rating: null },
+  { user: 'omar', media: { movie: M.anotherRound }, daysAgo: 8 * H },
+  { user: 'sam', media: { tvSeries: T.theStudio }, daysAgo: 20 * H },
 ];
 
 export const REVIEW_COMMENTS: {
@@ -434,8 +457,10 @@ export interface ShowcasePlaylist {
   description?: string;
   visibility: 'public' | 'private' | 'followers';
   items: Media[];
+  // A mosaic of the first four titles' posters, or one title's backdrop. None keeps the placeholder.
+  cover?: 'mosaic' | { backdrop: Media };
   members?: { user: Username; role: 'viewer' | 'editor' | 'admin' }[];
-  likedBy?: Username[];
+  likedBy?: (Username | { user: Username; daysAgo: number })[];
   savedBy?: Username[];
   daysAgo: number;
 }
@@ -447,6 +472,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     title: 'Mind-bending',
     description: 'Things that rewired my brain.',
     visibility: 'public',
+    cover: { backdrop: { movie: M.interstellar } },
     items: [
       { movie: M.interstellar },
       { tvSeries: T.dark },
@@ -455,7 +481,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
       { movie: M.parasite },
       { movie: M.theOdyssey },
     ],
-    likedBy: ['maya', 'theo', 'nina', 'chloe'],
+    likedBy: [{ user: 'theo', daysAgo: 3 * H }, 'maya', 'nina', 'chloe'],
     savedBy: ['theo', 'nina'],
     daysAgo: 20,
   },
@@ -479,6 +505,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     owner: 'alex',
     title: 'Comfort rewatches',
     visibility: 'public',
+    cover: 'mosaic',
     items: [
       { movie: M.backToTheFuture },
       { movie: M.paul },
@@ -494,6 +521,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     title: 'Best of world cinema',
     description: 'Subtitles are a door, not a wall.',
     visibility: 'public',
+    cover: 'mosaic',
     items: [
       { movie: M.parasite },
       { movie: M.inTheMoodForLove },
@@ -511,6 +539,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     owner: 'jules',
     title: 'Animation masterpieces',
     visibility: 'public',
+    cover: 'mosaic',
     items: [
       { movie: M.acrossTheSpiderVerse },
       { tvSeries: T.arcane },
@@ -527,6 +556,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     owner: 'iris',
     title: 'Anime starter pack',
     visibility: 'public',
+    cover: 'mosaic',
     items: [
       { tvSeries: T.fullmetalAlchemist },
       { tvSeries: T.hunterXHunter },
@@ -542,6 +572,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     owner: 'sam',
     title: 'Prestige TV essentials',
     visibility: 'public',
+    cover: { backdrop: { tvSeries: T.theWire } },
     items: [
       { tvSeries: T.theWire },
       { tvSeries: T.breakingBad },
