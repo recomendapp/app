@@ -1,20 +1,11 @@
 name: 🤖 Push Play Listing
 
-# The Google Play listing doesn't belong to a version, unlike the App Store's: it goes out as soon as
-# a change to apps/mobile/store/google/ reaches main, with no release. Release notes go with each
-# Android upload instead (.github/scripts/play-release-notes.sh).
+# The Google Play listing goes out with each release: in the same edit as the bundle on a native
+# Android build, through this workflow on an Android OTA release that changes it (Mobile Router).
+# Run it by hand to correct a listing between releases: it pushes the listing of the ref it runs on.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/mobile/store/google/**'
-      - '.github/fastlane/**'
-      - '.github/workflows/push-play-listing.yml'
+  workflow_call:
   workflow_dispatch:
-
-concurrency:
-  group: push-play-listing
-  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -23,6 +14,9 @@ jobs:
   push-listing:
     name: 🤖 Push Play Listing
     runs-on: ubuntu-latest
+    concurrency:
+      group: push-play-listing
+      cancel-in-progress: false
     env:
       BUNDLE_GEMFILE: ${{ github.workspace }}/.github/fastlane/Gemfile
       FASTLANE_OPT_OUT_USAGE: '1'
@@ -50,7 +44,7 @@ jobs:
       # sync_image_upload compares checksums: only changed images are uploaded again.
       - name: 🚀 Push the listing
         run: |
-          bundle exec fastlane supply \
+          .github/scripts/play-supply.sh \
             --json_key "$RUNNER_TEMP/google-play.json" \
             --package_name com.recomend.app \
             --metadata_path apps/mobile/store/google \

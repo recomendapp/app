@@ -20,7 +20,8 @@ Read CONTRIBUTING's "Versioning" and "Shipping the mobile app" before touching r
 - App Store: `store.config.ts` (EAS Metadata, loaded by Node's type stripping: plain TypeScript, no
   enum or namespace), screenshots in `store/apple/`. Pushed after each native iOS build, then the
   version is submitted for review; releasing it stays manual.
-- Google Play: `store/google/<locale>/` in fastlane's layout, pushed as soon as it changes on `main`.
+- Google Play: `store/google/<locale>/` in fastlane's layout. Ships with each release: in the same
+  edit as the bundle on a native build, alone on an OTA release that changes it.
 - Change listings in a pull request, never in the store consoles: the next push overwrites them.
 - What's New for both stores: `store/release-notes/<version>/<locale>.txt` (500 characters at most
   for Google Play), else `store/release-notes/default/`. Merge them into `main` in their own pull

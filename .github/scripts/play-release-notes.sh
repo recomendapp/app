@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Writes Google Play's "What's new" for a version, as `whatsnew-<locale>` files in <out dir> (the
-# layout r0adkll/upload-google-play reads), one per locale of the Play listing.
+# Writes Google Play's "What's new" for a version, as <out dir>/<locale>/changelogs/default.txt (the
+# layout fastlane supply reads, next to the listing), one per locale of the Play listing.
 #
 # Usage: play-release-notes.sh <version> <out dir>
 #   Env: STORE_DIR   apps/mobile/store by default
@@ -18,7 +18,6 @@ MAX_CHARS=500
 # Play counts characters, not bytes.
 export LC_ALL=C.UTF-8
 
-mkdir -p "$OUT"
 for LISTING in "$STORE_DIR"/google/*/; do
   LOCALE=$(basename "$LISTING")
   NOTES="$STORE_DIR/release-notes/$VERSION/$LOCALE.txt"
@@ -36,6 +35,7 @@ for LISTING in "$STORE_DIR"/google/*/; do
     echo "::warning::No release notes for $LOCALE, not even $DEFAULT: Google Play gets none for it."
     continue
   fi
-  printf '%s' "$(cat "$NOTES")" > "$OUT/whatsnew-$LOCALE"
+  mkdir -p "$OUT/$LOCALE/changelogs"
+  printf '%s' "$(cat "$NOTES")" > "$OUT/$LOCALE/changelogs/default.txt"
   echo "$LOCALE: ${NOTES#"$STORE_DIR"/}"
 done
