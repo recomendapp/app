@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "ponovno si oglej uvod"
+      },
       "subscription": {
         "label": "Naročnina",
         "description": "Upravljaj svojo premium naročnino."

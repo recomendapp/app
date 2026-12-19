@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "rivedi la presentazione"
+      },
       "subscription": {
         "label": "Abbonamento",
         "description": "Gestisci il tuo abbonamento premium."

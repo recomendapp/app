@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "introductie opnieuw bekijken"
+      },
       "subscription": {
         "label": "Abonnement",
         "description": "Beheer je premium-abonnement."

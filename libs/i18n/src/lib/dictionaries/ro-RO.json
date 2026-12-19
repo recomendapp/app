@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "revezi prezentarea"
+      },
       "subscription": {
         "label": "Abonament",
         "description": "Gestionează abonamentul tău premium."

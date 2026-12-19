@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "ponovno pogledaj uvod"
+      },
       "subscription": {
         "label": "Pretplata",
         "description": "Upravljaj svojom premium pretplatom."

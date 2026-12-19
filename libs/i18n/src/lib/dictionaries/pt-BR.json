@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "rever a apresentação"
+      },
       "subscription": {
         "label": "Assinatura",
         "description": "Gerencie sua assinatura premium."

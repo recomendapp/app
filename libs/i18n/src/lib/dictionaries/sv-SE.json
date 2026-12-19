@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "visa introduktionen igen"
+      },
       "subscription": {
         "label": "Prenumeration",
         "description": "Hantera din premium-prenumeration."
