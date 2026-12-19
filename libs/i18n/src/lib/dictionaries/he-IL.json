@@ -566,28 +566,6 @@
         "description": "אופס, הדף הזה לא קיים..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "מעקב",
-        "description": "גלו, דרגו ושתפו את הסרטים והסדרות האהובים עליכם."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "שלחו וקבלו reco מחברים. הכול במקום אחד."
-      },
-      "playlists": {
-        "label": "רשימות",
-        "description": "סדרו, שתפו ובנו רשימות ביחד."
-      },
-      "feed": {
-        "label": "פיד",
-        "description": "עקבו אחרי החברים שלכם כדי לראות במה הם צופים, מה הם אוהבים ועל מה הם כותבים."
-      },
-      "social_sharing": {
-        "label": "שיתוף חברתי",
-        "description": "שתפו כל מה שאתם אוהבים באינסטגרם או ברשתות אחרות."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {

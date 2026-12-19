@@ -16,8 +16,8 @@ const ENTRANCE_OFFSET = 100;
 // A fixed text block, so every step's image gets the same height.
 const TEXT_LINE_HEIGHT = 28;
 const TEXT_LINES = 3;
-// The screenshots' own ratio, so none of them is cropped.
-const IMAGE_RATIO = 1228 / 2540;
+// Until an image loads and tells its own ratio, so that none of them is cropped.
+const DEFAULT_IMAGE_RATIO = 1228 / 2540;
 
 type Props = {
   index: number;
@@ -48,7 +48,8 @@ const RenderItem = ({ index, x, item, height, contentInsets }: Props) => {
 
   // The largest frame at the screenshots' ratio that fits the room the text leaves.
   const [imageArea, setImageArea] = useState({ width: 0, height: 0 });
-  const imageWidth = Math.min(imageArea.width, imageArea.height * IMAGE_RATIO);
+  const [imageRatio, setImageRatio] = useState(DEFAULT_IMAGE_RATIO);
+  const imageWidth = Math.min(imageArea.width, imageArea.height * imageRatio);
 
   return (
     <View
@@ -75,12 +76,16 @@ const RenderItem = ({ index, x, item, height, contentInsets }: Props) => {
           {imageWidth > 0 && (
             <Image
               transition={500}
-              source={item.image}
+              source={item.images.dark}
+              cachePolicy="disk"
+              onLoad={({ source }) => {
+                if (source.width && source.height) setImageRatio(source.width / source.height);
+              }}
               style={[
                 tw`overflow-hidden`,
                 {
                   width: imageWidth,
-                  height: imageWidth / IMAGE_RATIO,
+                  height: imageWidth / imageRatio,
                   borderRadius: theme.border.radius.lg,
                 },
               ]}

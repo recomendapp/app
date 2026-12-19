@@ -566,28 +566,6 @@
         "description": "ồ, trang này không tồn tại..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "ghi lại",
-        "description": "Khám phá, cho điểm và chia sẻ những phim và phim bộ bạn yêu thích."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "Gửi và nhận reco của bạn bè. Tất cả ở một nơi."
-      },
-      "playlists": {
-        "label": "danh sách",
-        "description": "Sắp xếp, chia sẻ và cùng nhau xây dựng các danh sách."
-      },
-      "feed": {
-        "label": "bảng tin",
-        "description": "Theo dõi bạn bè để xem họ xem gì, thích gì và viết gì."
-      },
-      "social_sharing": {
-        "label": "chia sẻ lên mạng xã hội",
-        "description": "Chia sẻ mọi thứ bạn yêu thích lên Instagram hoặc các mạng khác."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {

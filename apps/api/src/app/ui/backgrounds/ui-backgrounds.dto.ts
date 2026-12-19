@@ -23,14 +23,14 @@ export class UiBackgroundDto {
   url!: string;
 
   @ApiProperty({
-      description: 'The type of the media',
-      enum: uiBackgroundTypeEnum.enumValues, 
-      example: uiBackgroundTypeEnum.enumValues[0],
+    description: 'The type of the media',
+    enum: uiBackgroundTypeEnum.enumValues,
+    example: uiBackgroundTypeEnum.enumValues[0],
   })
   @Expose()
   @IsString()
   @IsIn(uiBackgroundTypeEnum.enumValues)
-  type!: typeof uiBackgroundTypeEnum.enumValues[number];
+  type!: (typeof uiBackgroundTypeEnum.enumValues)[number];
 
   @ApiProperty({ example: 123456 })
   @Expose()
@@ -73,13 +73,13 @@ export type UiBackgroundWithMediaUnion = UiBackgroundWithMovieDto | UiBackground
 
 @ApiSchema({ name: 'BaseListUiBackgroundsQuery' })
 export class BaseListUiBackgroundsQueryDto {
-    @ApiPropertyOptional({
-      description: 'Filter backgrounds by type',
-      enum: uiBackgroundTypeEnum.enumValues,
-    })
-    @IsOptional()
-    @IsIn(uiBackgroundTypeEnum.enumValues)
-    type?: typeof uiBackgroundTypeEnum.enumValues[number];
+  @ApiPropertyOptional({
+    description: 'Filter backgrounds by type',
+    enum: uiBackgroundTypeEnum.enumValues,
+  })
+  @IsOptional()
+  @IsIn(uiBackgroundTypeEnum.enumValues)
+  type?: (typeof uiBackgroundTypeEnum.enumValues)[number];
 }
 
 @ApiSchema({ name: 'ListAllUiBackgroundsQuery' })

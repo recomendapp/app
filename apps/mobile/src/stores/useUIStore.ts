@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { omit } from 'lodash';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { zustandStorage } from './storage';
 import { ViewType } from '@libs/api-js';
@@ -27,6 +28,9 @@ interface UIStore {
 
   hasOnboarded: boolean;
   setHasOnboarded: (hasOnboarded: boolean) => void;
+  // The tour couldn't load: skipped for this launch only, never persisted.
+  isOnboardingDeferred: boolean;
+  deferOnboarding: () => void;
 
   // Rate app
   appOpenCount: number;
@@ -70,6 +74,8 @@ export const useUIStore = create<UIStore>()(
       // Onboarding
       hasOnboarded: false,
       setHasOnboarded: (hasOnboarded) => set({ hasOnboarded }),
+      isOnboardingDeferred: false,
+      deferOnboarding: () => set({ isOnboardingDeferred: true }),
 
       // Rate app
       appOpenCount: 0,
@@ -95,6 +101,7 @@ export const useUIStore = create<UIStore>()(
     {
       name: 'ui-storage',
       storage: createJSONStorage(() => zustandStorage),
+      partialize: (state) => omit(state, 'isOnboardingDeferred'),
     },
   ),
 );
