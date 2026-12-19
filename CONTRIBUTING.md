@@ -211,6 +211,26 @@ uploaded to the local RustFS, so no image is stored in git.
 Search covers users and playlists only: films, series and people are indexed by `db-sync`, which the
 showcase doesn't run.
 
+### Onboarding screenshots
+
+The onboarding tour comes from the API (`GET /v1/ui/onboarding`), which picks its images in
+`libs/assets/static/onboarding/<version>/<locale>/<platform>/<device>/`: the highest version up to
+the app's, so a folder merged before its release reaches no installed app until that version ships.
+
+```sh
+bun showcase up
+bun showcase capture --version 1.20.0 [--platform ios|android] [--build]
+```
+
+The capture serves its own API on port 19101 (`bun start` can keep running), builds the development variant in
+Release against it (`--build`, or the first time), and drives it with Maestro
+(`apps/mobile/.maestro/showcase/capture.yaml`): one sign-in, then every screen by deep link. It runs
+on dedicated simulators (iPhone 17 Pro Max, iPad Pro 13", iPhone Duo) and the
+`SHOWCASE_ANDROID_AVD` emulator (`Medium_Phone_API_37.0` by default), in English, dark, at 9:41, then
+frames each screenshot into a WebP mockup. Take the version from Release Please's pull request and
+merge the new folder in its own pull request before it, like the release notes. Never delete a
+folder an installed version may still fall back to.
+
 ## License of contributions
 
 By submitting a pull request, you agree that your contribution is licensed under the project's [AGPL-3.0-or-later](./LICENSE) license.
