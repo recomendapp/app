@@ -37,6 +37,7 @@ jobs:
       android: ${{ steps.decide.outputs.android }}
       ios_runtime: ${{ steps.current.outputs.ios }}
       android_runtime: ${{ steps.current.outputs.android }}
+      play_listing: ${{ steps.listing.outputs.push }}
     steps:
       - name: 🏷️ Check the ref is a release tag
         run: |
@@ -139,6 +140,31 @@ jobs:
           source .env
           set +a
           ../../.github/scripts/mobile-release-plan.sh "${GITHUB_REF_NAME#mobile@v}" "$FORCE_NATIVE"
+
+      # A native build ships the listing with its bundle; an OTA release ships no bundle, so the
+      # listing goes alone, if this release changes it. Never from a maintenance release: its
+      # listing is older than the one in the store.
+      - name: 🛍️ Decide whether the Play listing goes alone
+        id: listing
+        shell: bash
+        env:
+          ANDROID: ${{ steps.decide.outputs.android }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#mobile@v}"
+          MAIN_VERSION=$(git show origin/main:.release-please-manifest.json | jq -r '."apps/mobile"')
+          PREVIOUS=$(git tag -l 'mobile@v*' --sort=-v:refname | grep -xF -A1 "$GITHUB_REF_NAME" | sed -n 2p)
+          PUSH=false
+          if [ "$ANDROID" != "ota" ]; then
+            echo "Android: $ANDROID, no listing to push on its own"
+          elif [ "$VERSION" != "$MAIN_VERSION" ]; then
+            echo "$VERSION isn't main's version ($MAIN_VERSION): the store keeps the newer listing"
+          elif [ -n "$PREVIOUS" ] && git diff --quiet "$PREVIOUS" HEAD -- apps/mobile/store/google; then
+            echo "The Play listing hasn't changed since $PREVIOUS"
+          else
+            echo "The Play listing changed since ${PREVIOUS:-the first release}: pushing it"
+            PUSH=true
+          fi
+          echo "push=$PUSH" >> "$GITHUB_OUTPUT"
 
       - name: 🧹 Cleanup
         if: always()
@@ -305,6 +331,16 @@ jobs:
     uses: ./.github/workflows/push-ios-metadata.yml
     with:
       build_number: ${{ needs.call-ios-build.outputs.build_number }}
+    secrets: inherit
+
+  # Apart from the OTA update: a refused listing leaves the update alone.
+  push-play-listing:
+    name: 🤖 Push Play Listing
+    needs: plan
+    if: needs.plan.outputs.play_listing == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/push-play-listing.yml
     secrets: inherit
 
   save-android-runtime:

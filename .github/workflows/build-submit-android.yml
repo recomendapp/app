@@ -157,24 +157,40 @@ jobs:
           base64 -d <<< "$KEY_B64" > "$RUNNER_TEMP/google-play.json"
           jq -e '.client_email' "$RUNNER_TEMP/google-play.json" > /dev/null
 
-      - name: 📝 Prepare the release notes
+      - uses: ruby/setup-ruby@v1
+        env:
+          BUNDLE_GEMFILE: ${{ github.workspace }}/.github/fastlane/Gemfile
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: 📝 Prepare the listing and release notes
         shell: bash
         run: |
+          cp -R apps/mobile/store/google "$RUNNER_TEMP/play"
           # Notes are never worth a failed release: without them, Play just shows none.
-          mkdir -p "$RUNNER_TEMP/whatsnew"
           VERSION=$(jq -r '.version' apps/mobile/package.json)
-          .github/scripts/play-release-notes.sh "$VERSION" "$RUNNER_TEMP/whatsnew" ||
+          .github/scripts/play-release-notes.sh "$VERSION" "$RUNNER_TEMP/play" ||
             echo "::warning::Couldn't prepare the Google Play release notes: $VERSION ships without them."
 
+      # One edit: the listing goes to review with the bundle that delivers it.
       - name: 🚀 Upload to Google Play
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
-        with:
-          serviceAccountJson: ${{ runner.temp }}/google-play.json
-          packageName: ${{ steps.package.outputs.value }}
-          releaseFiles: apps/mobile/build.aab
-          track: production
-          status: completed
-          whatsNewDirectory: ${{ runner.temp }}/whatsnew
+        shell: bash
+        env:
+          BUNDLE_GEMFILE: ${{ github.workspace }}/.github/fastlane/Gemfile
+          FASTLANE_OPT_OUT_USAGE: '1'
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          LISTING_OPTIONAL: 'true'
+          PACKAGE: ${{ steps.package.outputs.value }}
+        run: |
+          .github/scripts/play-supply.sh \
+            --json_key "$RUNNER_TEMP/google-play.json" \
+            --package_name "$PACKAGE" \
+            --aab apps/mobile/build.aab \
+            --track production \
+            --release_status completed \
+            --metadata_path "$RUNNER_TEMP/play" \
+            --sync_image_upload true
 
       - name: 🧹 Cleanup
         if: always()

@@ -167,11 +167,21 @@ load it) writes what App Store Connect holds to `store.config.json`, to compare 
 ### The Google Play listing
 
 The listing lives in `apps/mobile/store/google/<locale>/`, in fastlane's layout: `title.txt`,
-`short_description.txt` (80 characters), `full_description.txt` and `images/`. It doesn't belong to a
-version: `.github/workflows/push-play-listing.yml` pushes it with fastlane `supply` as soon as a
-change to it reaches `main`, uploading only the images whose checksum changed. Each Android upload
-carries the version's release notes, from the same files as the App Store
-(`.github/scripts/play-release-notes.sh`).
+`short_description.txt` (80 characters), `full_description.txt` and `images/`. It goes out with each
+release, through fastlane `supply` (`.github/scripts/play-supply.sh`), uploading only the images whose
+checksum changed:
+
+- **Native Android build**: one edit carries the bundle, the version's release notes (from the same
+  files as the App Store, `.github/scripts/play-release-notes.sh`) and the listing, sent to review
+  together. If Google refuses it, the bundle and its notes are uploaded again without the listing,
+  with a warning: a bad listing never holds back a release.
+- **Android OTA release**: no bundle, so Mobile Router runs `.github/workflows/push-play-listing.yml`
+  when the listing changed since the previous release. Never from a maintenance release.
+- **By hand**: run Push Play Listing to correct the listing between releases. It pushes the listing
+  of the branch it runs on, unreleased changes included.
+
+When Google won't send an edit for review on its own (after a rejection, for instance), the edit is
+committed all the same and the job warns: send it for review from the Play Console.
 
 `fastlane supply init --metadata_path store/google` (from `apps/mobile`, with the publisher key)
 downloads what Google Play holds, to compare with the files.

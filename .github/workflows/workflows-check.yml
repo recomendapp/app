@@ -40,3 +40,6 @@ jobs:
 
       - name: 🧪 Test play-release-notes.sh
         run: .github/scripts/play-release-notes.test.sh
+
+      - name: 🧪 Test play-supply.sh
+        run: .github/scripts/play-supply.test.sh

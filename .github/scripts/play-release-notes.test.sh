@@ -29,21 +29,21 @@ check() {
   fi
 }
 run() { "$SCRIPT" "$1" "$TMP/out-$1" > "$TMP/log-$1"; }
-# files <dir>: its file names, space-separated.
-files() { find "$1" -type f -exec basename {} \; | sort | tr '\n' ' ' | sed 's/ $//'; }
+# files <dir>: its files' paths relative to it, space-separated.
+files() { (cd "$1" && find . -type f | sed 's|^\./||' | sort | tr '\n' ' ' | sed 's/ $//'); }
 
 run 1.0.0
-check "falls back to the default notes" "Bug fixes." "$(cat "$TMP/out-1.0.0/whatsnew-en-US")"
-check "writes no trailing newline" "10" "$(wc -c < "$TMP/out-1.0.0/whatsnew-en-US" | tr -d ' ')"
-check "leaves out a locale without any notes" "whatsnew-en-US whatsnew-fr-FR" "$(files "$TMP/out-1.0.0")"
+check "falls back to the default notes" "Bug fixes." "$(cat "$TMP/out-1.0.0/en-US/changelogs/default.txt")"
+check "writes no trailing newline" "10" "$(wc -c < "$TMP/out-1.0.0/en-US/changelogs/default.txt" | tr -d ' ')"
+check "leaves out a locale without any notes" "en-US/changelogs/default.txt fr-FR/changelogs/default.txt" "$(files "$TMP/out-1.0.0")"
 check "warns about the locale without notes" "1" "$(grep -c '::warning::No release notes for de-DE' "$TMP/log-1.0.0")"
 
 run 2.0.0
-check "takes the version's notes" "New profile." "$(cat "$TMP/out-2.0.0/whatsnew-en-US")"
-check "counts characters, not bytes" "$(cat "$STORE_DIR/release-notes/2.0.0/fr-FR.txt")" "$(cat "$TMP/out-2.0.0/whatsnew-fr-FR")"
+check "takes the version's notes" "New profile." "$(cat "$TMP/out-2.0.0/en-US/changelogs/default.txt")"
+check "counts characters, not bytes" "$(cat "$STORE_DIR/release-notes/2.0.0/fr-FR.txt")" "$(cat "$TMP/out-2.0.0/fr-FR/changelogs/default.txt")"
 
 run 2.1.0
-check "falls back when over the limit" "Bug fixes." "$(cat "$TMP/out-2.1.0/whatsnew-en-US")"
+check "falls back when over the limit" "Bug fixes." "$(cat "$TMP/out-2.1.0/en-US/changelogs/default.txt")"
 check "warns when over the limit" "1" "$(grep -c "::warning::.*2.1.0/en-US.txt is over Google Play's 500 characters" "$TMP/log-2.1.0")"
 
 if [ "$FAILURES" -gt 0 ]; then
