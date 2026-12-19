@@ -4,6 +4,7 @@
 // Within it, the device falls back towards its platform's base device, then the locale to en-US.
 
 export const ONBOARDING_SLIDES = [
+  { key: 'home', file: 'home' },
   { key: 'tracking', file: 'tracking' },
   { key: 'recos', file: 'recos' },
   { key: 'playlists', file: 'playlists' },

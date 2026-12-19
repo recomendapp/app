@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "Einführung erneut ansehen"
+      },
       "subscription": {
         "label": "Abo",
         "description": "Verwalte dein Abo, um Premium-Funktionen zu nutzen."

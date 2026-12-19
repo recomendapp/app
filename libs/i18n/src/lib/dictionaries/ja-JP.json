@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "紹介をもう一度見る"
+      },
       "subscription": {
         "label": "サブスクリプション",
         "description": "Premium機能を使うために、サブスクリプションを管理します。"

@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "परिचय फिर से देखें"
+      },
       "subscription": {
         "label": "सदस्यता",
         "description": "Premium फ़ीचर पाने के लिए अपनी सदस्यता प्रबंधित करें।"

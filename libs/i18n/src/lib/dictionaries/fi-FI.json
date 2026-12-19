@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "katso esittely uudelleen"
+      },
       "subscription": {
         "label": "Tilaus",
         "description": "Hallitse premium-tilaustasi."

@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "bemutató újbóli megtekintése"
+      },
       "subscription": {
         "label": "Előfizetés",
         "description": "Kezeld az előfizetésedet a prémium funkciók eléréséhez."

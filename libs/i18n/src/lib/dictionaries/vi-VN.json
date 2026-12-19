@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "xem lại phần giới thiệu"
+      },
       "subscription": {
         "label": "Gói đăng ký",
         "description": "Quản lý gói đăng ký để dùng các tính năng Premium."

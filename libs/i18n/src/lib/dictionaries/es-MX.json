@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "volver a ver la presentación"
+      },
       "subscription": {
         "label": "Suscripción",
         "description": "Administra tu suscripción premium."

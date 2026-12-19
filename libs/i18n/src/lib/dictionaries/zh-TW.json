@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "重新觀看介紹"
+      },
       "subscription": {
         "label": "訂閱",
         "description": "管理訂閱，解鎖 Premium 功能。"

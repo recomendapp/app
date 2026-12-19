@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "replay the introduction"
+      },
       "subscription": {
         "label": "Subscription",
         "description": "Manage your subscription to access premium features."

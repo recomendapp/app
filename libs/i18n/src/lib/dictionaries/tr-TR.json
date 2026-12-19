@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "tanıtımı yeniden izle"
+      },
       "subscription": {
         "label": "Abonelik",
         "description": "Premium özelliklere erişmek için aboneliğini yönet."

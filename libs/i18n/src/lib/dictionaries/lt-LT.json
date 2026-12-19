@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "peržiūrėti įvadą dar kartą"
+      },
       "subscription": {
         "label": "Prenumerata",
         "description": "Tvarkyk savo premium prenumeratą."

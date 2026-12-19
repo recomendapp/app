@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "إعادة عرض المقدمة"
+      },
       "subscription": {
         "label": "الاشتراك",
         "description": "أدِر اشتراكك للوصول إلى ميزات Premium."

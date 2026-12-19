@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "skatīt ievadu vēlreiz"
+      },
       "subscription": {
         "label": "Abonements",
         "description": "Pārvaldi savu premium abonementu."

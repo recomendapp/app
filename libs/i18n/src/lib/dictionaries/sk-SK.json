@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "znova zobraziť úvod"
+      },
       "subscription": {
         "label": "Predplatné",
         "description": "Spravuj svoje prémiové predplatné."

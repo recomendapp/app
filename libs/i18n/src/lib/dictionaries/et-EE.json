@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "vaata tutvustust uuesti"
+      },
       "subscription": {
         "label": "Tellimus",
         "description": "Halda oma premium-tellimust."

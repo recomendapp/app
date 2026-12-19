@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "se introduksjonen igjen"
+      },
       "subscription": {
         "label": "Abonnement",
         "description": "Administrer premium-abonnementet ditt."

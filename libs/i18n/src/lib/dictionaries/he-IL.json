@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "צפייה חוזרת בהיכרות"
+      },
       "subscription": {
         "label": "מינוי",
         "description": "נהלו את המינוי שלכם כדי לקבל גישה לפיצ'רים של Premium."

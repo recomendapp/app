@@ -943,6 +943,9 @@
           }
         }
       },
+      "onboarding": {
+        "label": "소개 다시 보기"
+      },
       "subscription": {
         "label": "구독",
         "description": "Premium 기능을 쓰려면 구독을 관리하세요."
