@@ -316,6 +316,7 @@ async function seedUsers() {
     const [created] = await db
       .insert(playlist)
       .values({
+        id: p.id,
         userId: idOf(p.owner),
         title: p.title,
         description: p.description ?? null,
@@ -374,6 +375,10 @@ async function seedUsers() {
       );
     }
   }
+
+  await db.execute(
+    sql`SELECT setval(pg_get_serial_sequence('public.playlist', 'id'), (SELECT max(id) FROM public.playlist))`,
+  );
 
   let rank = LexoRank.middle();
   await db.insert(pinnedItem).values(

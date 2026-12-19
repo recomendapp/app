@@ -1,0 +1,36 @@
+# Signs Alex in on the showcase stack (`bun showcase up`), by one-time code: iOS offers to save a
+# typed password in a system alert Maestro can't see, which covers the next screen. Run by
+# apps/mobile/scripts/showcase-capture.ts one device at a time, as each new code voids the last;
+# OTP_URL serves the code the API just stored.
+appId: com.recomend.app
+env:
+  EMAIL: alex@example.com
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+# A link sent while the app still starts is lost.
+- extendedWaitUntil:
+    visible: Welcome to Recomend
+    timeout: 20000
+- openLink: recomend://auth/login/otp
+# iOS asks to confirm the first link opened from outside the app, sometimes twice.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - repeat:
+          while:
+            visible: 'Open in .*'
+          commands:
+            - tapOn: Open
+- tapOn: jeanluc.godard@gmail.com
+- inputText: ${EMAIL}
+- pressKey: Enter
+# Waits for the new code itself: on iPad, the floating keypad hides the code step from Maestro.
+- runScript: otp.js
+- inputText: ${output.otp}
+- extendedWaitUntil:
+    notVisible: '.*receive a code.*'
+    timeout: 20000
