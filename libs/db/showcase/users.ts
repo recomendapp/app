@@ -430,6 +430,8 @@ export const WATCHLIST: { user: Username; media: Media; daysAgo: number }[] = [
 ];
 
 export interface ShowcasePlaylist {
+  // Fixed, so that a capture can open it by deep link.
+  id: number;
   key: string;
   owner: Username;
   title: string;
@@ -444,6 +446,7 @@ export interface ShowcasePlaylist {
 
 export const PLAYLISTS: ShowcasePlaylist[] = [
   {
+    id: 101,
     key: 'mind-bending',
     owner: 'alex',
     title: 'Mind-bending',
@@ -462,6 +465,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     daysAgo: 20,
   },
   {
+    id: 102,
     key: 'movie-night',
     owner: 'alex',
     title: 'Movie night with Maya',
@@ -477,6 +481,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     daysAgo: 14,
   },
   {
+    id: 103,
     key: 'comfort',
     owner: 'alex',
     title: 'Comfort rewatches',
@@ -491,6 +496,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     daysAgo: 30,
   },
   {
+    id: 104,
     key: 'world-cinema',
     owner: 'maya',
     title: 'Best of world cinema',
@@ -509,6 +515,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     daysAgo: 25,
   },
   {
+    id: 105,
     key: 'animation',
     owner: 'jules',
     title: 'Animation masterpieces',
@@ -525,6 +532,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     daysAgo: 18,
   },
   {
+    id: 106,
     key: 'anime-starter',
     owner: 'iris',
     title: 'Anime starter pack',
@@ -540,6 +548,7 @@ export const PLAYLISTS: ShowcasePlaylist[] = [
     daysAgo: 22,
   },
   {
+    id: 107,
     key: 'prestige-tv',
     owner: 'sam',
     title: 'Prestige TV essentials',
