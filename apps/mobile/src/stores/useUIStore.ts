@@ -72,7 +72,8 @@ export const useUIStore = create<UIStore>()(
       notificationsView: 'all',
       setNotificationsView: (view) => set({ notificationsView: view }),
       // Onboarding
-      hasOnboarded: false,
+      // Screenshot builds start past the tour (apps/mobile/scripts/showcase-capture.ts).
+      hasOnboarded: process.env.EXPO_PUBLIC_SKIP_ONBOARDING === 'true',
       setHasOnboarded: (hasOnboarded) => set({ hasOnboarded }),
       isOnboardingDeferred: false,
       deferOnboarding: () => set({ isOnboardingDeferred: true }),

@@ -250,6 +250,7 @@ const LoginOtpScreen = () => {
               onChange={setOtp}
               onComplete={handleVerifyOtp}
               disabled={isLoading}
+              autoFocus
             />
             <View style={tw`items-center`}>
               <Text textColor="muted">{t('common.form.error.not_received_code')} </Text>
