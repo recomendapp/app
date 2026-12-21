@@ -566,28 +566,6 @@
         "description": "哎呀，这个页面不存在..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "记录",
-        "description": "发现、评分并分享你最爱的电影和剧集。"
-      },
-      "recos": {
-        "label": "reco",
-        "description": "发出和收到朋友们的 reco，全都在一个地方。"
-      },
-      "playlists": {
-        "label": "片单",
-        "description": "整理、分享，和大家一起搭建片单。"
-      },
-      "feed": {
-        "label": "动态",
-        "description": "关注朋友，看看他们在看什么、喜欢什么、写了什么。"
-      },
-      "social_sharing": {
-        "label": "社交分享",
-        "description": "把喜欢的一切分享到 Instagram 或其他社交平台。"
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
@@ -964,6 +942,9 @@
             "dark": "深色"
           }
         }
+      },
+      "onboarding": {
+        "label": "重新查看介绍"
       },
       "subscription": {
         "label": "订阅",

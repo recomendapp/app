@@ -566,28 +566,6 @@
         "description": "oho, tätä sivua ei ole olemassa..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "seuranta",
-        "description": "Löydä, arvioi ja jaa suosikkielokuvasi ja -sarjasi."
-      },
-      "recos": {
-        "label": "recot",
-        "description": "Lähetä ja vastaanota ystäviesi recoja. Kaikki samassa paikassa."
-      },
-      "playlists": {
-        "label": "soittolistat",
-        "description": "Järjestä, jaa ja rakenna soittolistoja yhdessä."
-      },
-      "feed": {
-        "label": "syöte",
-        "description": "Seuraa ystäviäsi ja näe mitä he katsovat, tykkäävät ja arvioivat."
-      },
-      "social_sharing": {
-        "label": "jakaminen someen",
-        "description": "Jaa kaikki mistä pidät Instagramissa tai muissa verkostoissa."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
@@ -964,6 +942,9 @@
             "dark": "Tumma"
           }
         }
+      },
+      "onboarding": {
+        "label": "katso esittely uudelleen"
       },
       "subscription": {
         "label": "Tilaus",

@@ -8,10 +8,19 @@ const OUTPUT_FILE = path.join(OUTPUT_DIR, 'manifest.ts');
 
 type AssetTree = { [key: string]: AssetTree | string };
 
-function toCamelCase(basename: string): string {
-  return basename
-    .replace(/\.[^/.]+$/, '')
-    .replace(/[-_](.)/g, (_match, char: string) => char.toUpperCase());
+function toCamelCase(name: string): string {
+  return name.replace(/[-_](.)/g, (_match, char: string) => char.toUpperCase());
+}
+
+// Only files lose their extension: a folder such as `1.0.0` keeps its dots, so that two versions
+// never collapse into the same key.
+const keyOf = (name: string, isDirectory: boolean) =>
+  toCamelCase(isDirectory ? name : name.replace(/\.[^/.]+$/, ''));
+
+function flatten(tree: AssetTree): string[] {
+  return Object.values(tree).flatMap((value) =>
+    typeof value === 'string' ? [value] : flatten(value),
+  );
 }
 
 function walk(dir: string, relPrefix: string): AssetTree {
@@ -23,7 +32,7 @@ function walk(dir: string, relPrefix: string): AssetTree {
   const tree: AssetTree = {};
 
   for (const entry of entries) {
-    const key = toCamelCase(entry.name);
+    const key = keyOf(entry.name, entry.isDirectory());
     const relPath = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
 
     tree[key] = entry.isDirectory() ? walk(path.join(dir, entry.name), relPath) : relPath;
@@ -61,6 +70,12 @@ function run() {
 export const assetPaths = {
 ${body}
 } as const;
+
+export const assetPathList = [
+${flatten(tree)
+  .map((assetPath) => `  ${JSON.stringify(assetPath)},`)
+  .join('\n')}
+] as const;
 `;
 
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });

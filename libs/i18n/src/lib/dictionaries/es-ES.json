@@ -566,28 +566,6 @@
         "description": "ups, esta página no existe..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "seguimiento",
-        "description": "Descubre, valora y comparte tus películas y series favoritas."
-      },
-      "recos": {
-        "label": "recomendaciones",
-        "description": "Envía y recibe las recos de tus amigos. Todo en el mismo sitio."
-      },
-      "playlists": {
-        "label": "playlists",
-        "description": "Organiza, comparte y crea playlists entre varios."
-      },
-      "feed": {
-        "label": "feed",
-        "description": "Sigue a tus amigos para ver qué ven, qué les gusta y qué valoran."
-      },
-      "social_sharing": {
-        "label": "compartir en redes",
-        "description": "Comparte lo que te gusta en Instagram u otras redes."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
@@ -964,6 +942,9 @@
             "dark": "Oscuro"
           }
         }
+      },
+      "onboarding": {
+        "label": "volver a ver la presentación"
       },
       "subscription": {
         "label": "Suscripción",

@@ -566,28 +566,6 @@
         "description": "ups, táto stránka neexistuje..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "prehľad",
-        "description": "Objavuj, hodnoť a zdieľaj svoje obľúbené filmy a seriály."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "Posielaj a prijímaj reco od priateľov. Všetko na jednom mieste."
-      },
-      "playlists": {
-        "label": "playlisty",
-        "description": "Organizuj, zdieľaj a tvorte playlisty spoločne."
-      },
-      "feed": {
-        "label": "feed",
-        "description": "Sleduj priateľov a uvidíš, čo pozerajú, čo lajkujú a čo hodnotia."
-      },
-      "social_sharing": {
-        "label": "zdieľanie na sieťach",
-        "description": "Zdieľaj všetko, čo máš rád, na Instagrame alebo iných sieťach."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
@@ -964,6 +942,9 @@
             "dark": "Tmavý"
           }
         }
+      },
+      "onboarding": {
+        "label": "znova zobraziť úvod"
       },
       "subscription": {
         "label": "Predplatné",

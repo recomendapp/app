@@ -566,28 +566,6 @@
         "description": "oj, den här sidan finns inte..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "koll",
-        "description": "Upptäck, betygsätt och dela dina favoritfilmer och -serier."
-      },
-      "recos": {
-        "label": "recos",
-        "description": "Skicka och ta emot dina vänners recos. Allt på samma plats."
-      },
-      "playlists": {
-        "label": "spellistor",
-        "description": "Organisera, dela och bygg spellistor tillsammans."
-      },
-      "feed": {
-        "label": "flöde",
-        "description": "Följ dina vänner och se vad de ser, gillar och betygsätter."
-      },
-      "social_sharing": {
-        "label": "dela socialt",
-        "description": "Dela det du älskar på Instagram eller andra nätverk."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
@@ -964,6 +942,9 @@
             "dark": "Mörkt"
           }
         }
+      },
+      "onboarding": {
+        "label": "visa introduktionen igen"
       },
       "subscription": {
         "label": "Prenumeration",

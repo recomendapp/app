@@ -566,28 +566,6 @@
         "description": "oops, this page does not exist..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "tracking",
-        "description": "Discover, rate, and share your favorite films & series."
-      },
-      "recos": {
-        "label": "recos",
-        "description": "Send and receive friends’ recos. All in one place."
-      },
-      "playlists": {
-        "label": "playlists",
-        "description": "Organize, share, and build playlists together."
-      },
-      "feed": {
-        "label": "feed",
-        "description": "Follow your friends to see what they watch, like, and review."
-      },
-      "social_sharing": {
-        "label": "social sharing",
-        "description": "Share anything you love on Instagram or other socials."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
@@ -964,6 +942,9 @@
             "dark": "Dark"
           }
         }
+      },
+      "onboarding": {
+        "label": "replay the introduction"
       },
       "subscription": {
         "label": "Subscription",

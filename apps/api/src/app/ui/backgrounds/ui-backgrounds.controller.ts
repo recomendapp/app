@@ -3,11 +3,11 @@ import { ApiExtraModels, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/s
 import { CurrentLocale } from '../../../common/decorators/current-locale.decorator';
 import { SupportedLocale } from '@libs/i18n';
 import { UiBackgroundsService } from './ui-backgrounds.service';
-import { 
-    ListAllUiBackgroundsQueryDto, 
-    UiBackgroundWithMediaUnion, 
-    UiBackgroundWithMovieDto, 
-    UiBackgroundWithTvSeriesDto 
+import {
+  ListAllUiBackgroundsQueryDto,
+  UiBackgroundWithMediaUnion,
+  UiBackgroundWithMovieDto,
+  UiBackgroundWithTvSeriesDto,
 } from './ui-backgrounds.dto';
 
 @ApiTags('UI')

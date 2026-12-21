@@ -566,28 +566,6 @@
         "description": "jejda, tahle stránka neexistuje..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "přehled",
-        "description": "Objevuj, hodnoť a sdílej své oblíbené filmy a seriály."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "Posílej a přijímej reco od přátel. Všechno na jednom místě."
-      },
-      "playlists": {
-        "label": "playlisty",
-        "description": "Organizuj, sdílej a tvořte playlisty společně."
-      },
-      "feed": {
-        "label": "feed",
-        "description": "Sleduj přátele a uvidíš, co koukají, co lajkují a co hodnotí."
-      },
-      "social_sharing": {
-        "label": "sdílení na sítích",
-        "description": "Sdílej vše, co miluješ, na Instagramu nebo jiných sítích."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
@@ -964,6 +942,9 @@
             "dark": "Tmavý"
           }
         }
+      },
+      "onboarding": {
+        "label": "Znovu zobrazit úvod"
       },
       "subscription": {
         "label": "Předplatné",
