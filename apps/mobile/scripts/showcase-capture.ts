@@ -1,19 +1,23 @@
-// Captures the onboarding screenshots on the showcase stack and frames them into
-//   libs/assets/static/onboarding/<version>/en-US/<platform>/<device>/<slide>-dark.webp
+// Captures the app on the showcase stack, for the onboarding tour and the store listings:
+//   --version  frames them into libs/assets/static/onboarding/<version>/en-US/<platform>/<device>/
+//              <slide>-dark.webp, for the release Release Please's pull request names
+//   --store    lays them out under the onboarding texts, in English and French, into
+//              apps/mobile/store/apple/screenshot/ and store/google/<locale>/images/
 //
-// Usage: bun showcase capture --version <x.y.z> [--platform ios|android] [--build]
-//   --version   the release the screenshots belong to (Release Please's pull request names it)
-//   --build     rebuilds the app; otherwise the last capture build is reused
+// Usage: bun showcase capture [--version <x.y.z>] [--store] [--platform ios|android] [--build]
+//   --build    rebuilds the app; otherwise the last capture build is reused
 //
 // Needs `bun showcase up`, Maestro, Xcode and the Android SDK. Everything runs against
 // localhost: the script serves the API itself, with its public URLs pointing there.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { $ } from 'bun';
 import sharp from 'sharp';
 import { Client } from 'pg';
+import Colors from '../src/constants/Colors';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const MOBILE = path.join(ROOT, 'apps/mobile');
@@ -26,13 +30,25 @@ const API_PORT = 19101;
 // Serves the flow the sign-in code the API just stored (apps/mobile/.maestro/showcase/otp.js).
 const OTP_PORT = 19102;
 const SLIDES = ['home', 'tracking', 'recos', 'playlists', 'feed', 'social-sharing'];
-const LOCALE = 'en-US';
+// The onboarding images are English only; the store listings are in English and French.
+const ONBOARDING_LOCALE = 'en-US';
+const STORE_LOCALES = ['en-US', 'fr-FR'];
+const STORE_DEVICES = ['iphone', 'ipad', 'iphone-duo', 'phone'];
 
 interface Frame {
   width: number;
   bezel: number;
   radius: number;
   camera?: 'island' | 'hole';
+}
+
+interface Capture {
+  locale: string;
+  platform: string;
+  device: string;
+  frame: Frame;
+  // The slides' screenshots, as <slide>.png.
+  dir: string;
 }
 
 interface IosDevice {
@@ -71,15 +87,25 @@ const { values } = parseArgs({
   options: {
     version: { type: 'string' },
     platform: { type: 'string' },
+    store: { type: 'boolean', default: false },
     build: { type: 'boolean', default: false },
   },
 });
-const version = values.version ?? '';
-if (!/^\d+\.\d+\.\d+$/.test(version)) {
-  console.error('Usage: bun showcase capture --version <x.y.z> [--platform ios|android] [--build]');
+const version = values.version;
+if ((!version && !values.store) || (version && !/^\d+\.\d+\.\d+$/.test(version))) {
+  console.error(
+    'Usage: bun showcase capture [--version <x.y.z>] [--store] [--platform ios|android] [--build]',
+  );
   process.exit(1);
 }
 const platforms = values.platform ? [values.platform] : ['ios', 'android'];
+const locales = [
+  ...new Set([...(version ? [ONBOARDING_LOCALE] : []), ...(values.store ? STORE_LOCALES : [])]),
+];
+// The devices a locale needs: every one for the onboarding, the store's for the store only.
+const needs = (locale: string, device: string) =>
+  (version !== undefined && locale === ONBOARDING_LOCALE) ||
+  (values.store && STORE_DEVICES.includes(device));
 
 const log = (message: string) =>
   console.log(`\x1b[2m${new Date().toLocaleTimeString()}\x1b[0m ${message}`);
@@ -243,7 +269,7 @@ async function runMaestro(devices: string[], dir: string) {
 // iOS: dedicated simulators, in English, dark, the status bar at 9:41.
 const simctl = (...args: string[]) => $`xcrun simctl ${args}`.quiet();
 
-async function iosSimulator(device: IosDevice): Promise<string> {
+async function iosSimulator(device: IosDevice, locale: string): Promise<string> {
   const name = `Recomend Showcase ${device.device}`;
   const { devices } = JSON.parse(await simctl('list', 'devices', 'available', '-j').text()) as {
     devices: Record<string, { name: string; udid: string }[]>;
@@ -272,9 +298,9 @@ async function iosSimulator(device: IosDevice): Promise<string> {
     .quiet()
     .nothrow()
     .text();
-  if (!languages.includes(LOCALE)) {
-    await simctl('spawn', udid, 'defaults', 'write', '-g', 'AppleLanguages', '-array', LOCALE);
-    await simctl('spawn', udid, 'defaults', 'write', '-g', 'AppleLocale', LOCALE.replace('-', '_'));
+  if (languages.match(/[\w-]+/)?.[0] !== locale) {
+    await simctl('spawn', udid, 'defaults', 'write', '-g', 'AppleLanguages', '-array', locale);
+    await simctl('spawn', udid, 'defaults', 'write', '-g', 'AppleLocale', locale.replace('-', '_'));
     await simctl('shutdown', udid);
     await simctl('boot', udid);
     await simctl('bootstatus', udid, '-b');
@@ -303,7 +329,10 @@ async function iosSimulator(device: IosDevice): Promise<string> {
   return udid;
 }
 
-async function buildIos(): Promise<string> {
+let iosBuild: Promise<string> | undefined;
+const buildIos = () => (iosBuild ??= buildIosOnce());
+
+async function buildIosOnce(): Promise<string> {
   const derivedData = path.join(MOBILE, 'ios/build/showcase');
   const findApp = () => {
     const products = path.join(derivedData, 'Build/Products/Release-iphonesimulator');
@@ -331,16 +360,22 @@ async function buildIos(): Promise<string> {
   return app;
 }
 
-async function captureIos(dir: string) {
-  const [app, udids] = await Promise.all([buildIos(), Promise.all(IOS_DEVICES.map(iosSimulator))]);
+async function captureIos(dir: string, locale: string): Promise<Capture[]> {
+  const devices = IOS_DEVICES.filter((d) => needs(locale, d.device));
+  if (devices.length === 0) return [];
+  const [app, udids] = await Promise.all([
+    buildIos(),
+    Promise.all(devices.map((d) => iosSimulator(d, locale))),
+  ]);
   for (const udid of udids) {
     await simctl('install', udid, app);
     // The session lives in the keychain, which survives a clean install.
     await simctl('keychain', udid, 'reset');
   }
-  log(`Capturing on ${IOS_DEVICES.map((d) => d.device).join(', ')}...`);
+  log(`Capturing on ${devices.map((d) => d.device).join(', ')} in ${locale}...`);
   await runMaestro(udids, dir);
-  return IOS_DEVICES.map((device, i) => ({
+  return devices.map((device, i) => ({
+    locale,
     platform: 'ios',
     device: device.device,
     frame: device.frame,
@@ -477,7 +512,10 @@ async function androidEmulator(ports: number[]): Promise<string> {
   return serial;
 }
 
-async function buildAndroid(): Promise<string> {
+let androidBuild: Promise<string> | undefined;
+const buildAndroid = () => (androidBuild ??= buildAndroidOnce());
+
+async function buildAndroidOnce(): Promise<string> {
   const apk = path.join(MOBILE, 'android/app/build/outputs/apk/release/app-release.apk');
   if (fs.existsSync(apk) && !values.build) return apk;
   log('Building the Android app in Release (long the first time)...');
@@ -490,25 +528,37 @@ async function buildAndroid(): Promise<string> {
   return apk;
 }
 
-async function captureAndroid(dir: string, ports: number[]) {
+async function captureAndroid(dir: string, ports: number[], locale: string): Promise<Capture[]> {
+  if (!needs(locale, 'phone')) return [];
   const [apk, serial] = await Promise.all([buildAndroid(), androidEmulator(ports)]);
   await adb(serial, 'uninstall', APP_ID).nothrow();
   await adb(serial, 'install', apk);
-  log('Capturing on the Android phone...');
+  // Before the account's, the app starts in the device's language, and keeps what it fetched then.
+  await adb(serial, 'shell', 'cmd', 'locale', 'set-device-locale', locale);
+  log(`Capturing on the Android phone in ${locale}...`);
   await runMaestro([serial], dir);
   return [
-    { platform: 'android', device: 'phone', frame: ANDROID_FRAME, dir: path.join(dir, serial) },
+    {
+      locale,
+      platform: 'android',
+      device: 'phone',
+      frame: ANDROID_FRAME,
+      dir: path.join(dir, serial),
+    },
   ];
 }
 
 // ---------------------------------------------------------------------------------------------
-// The mockup: the capture in a drawn device frame on a transparent canvas, as WebP.
-async function frame(input: string, output: string, spec: Frame) {
-  const { width = 0, height = 0 } = await sharp(input).metadata();
-  const screenWidth = spec.width - 2 * spec.bezel;
-  const screenHeight = Math.round((screenWidth / width) * height);
-  const canvas = { width: spec.width, height: screenHeight + 2 * spec.bezel };
+// The capture in a drawn device frame on a transparent canvas, `width` wide, and where its screen
+// sits in it.
+async function mockup(input: string, spec: Frame, width = spec.width) {
+  const { width: inputWidth = 0, height: inputHeight = 0 } = await sharp(input).metadata();
+  const bezel = Math.round((spec.bezel * width) / spec.width);
+  const screenWidth = width - 2 * bezel;
+  const screenHeight = Math.round((screenWidth / inputWidth) * inputHeight);
+  const canvas = { width, height: screenHeight + 2 * bezel };
   const radius = Math.round(screenWidth * spec.radius);
+  const stroke = Math.max(2, Math.round((4 * width) / spec.width));
   const svg = (body: string, w = canvas.width, h = canvas.height) =>
     Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`);
 
@@ -527,29 +577,232 @@ async function frame(input: string, output: string, spec: Frame) {
     .png()
     .toBuffer();
   const cx = canvas.width / 2;
-  const top = spec.bezel;
   const camera =
     spec.camera === 'island'
-      ? `<rect x="${cx - screenWidth * 0.143}" y="${top + screenWidth * 0.026}" width="${screenWidth * 0.286}" height="${screenWidth * 0.084}" rx="${screenWidth * 0.042}"/>`
+      ? `<rect x="${cx - screenWidth * 0.143}" y="${bezel + screenWidth * 0.026}" width="${screenWidth * 0.286}" height="${screenWidth * 0.084}" rx="${screenWidth * 0.042}"/>`
       : spec.camera === 'hole'
-        ? `<circle cx="${cx}" cy="${top + screenWidth * 0.04}" r="${screenWidth * 0.022}"/>`
+        ? `<circle cx="${cx}" cy="${bezel + screenWidth * 0.04}" r="${screenWidth * 0.022}"/>`
         : '';
 
-  fs.mkdirSync(path.dirname(output), { recursive: true });
-  await sharp({ create: { ...canvas, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+  const data = await sharp({
+    create: { ...canvas, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
     .composite([
       {
         input: svg(
-          `<rect x="2" y="2" width="${canvas.width - 4}" height="${canvas.height - 4}" rx="${radius + spec.bezel}" fill="#0b0b0c" stroke="#4a4a4f" stroke-width="4"/>`,
+          `<rect x="${stroke / 2}" y="${stroke / 2}" width="${canvas.width - stroke}" height="${canvas.height - stroke}" rx="${radius + bezel}" fill="#0b0b0c" stroke="#4a4a4f" stroke-width="${stroke}"/>`,
         ),
         left: 0,
         top: 0,
       },
-      { input: screen, left: spec.bezel, top: spec.bezel },
+      { input: screen, left: bezel, top: bezel },
       { input: svg(camera), left: 0, top: 0 },
     ])
+    .png()
+    .toBuffer();
+  return { data, ...canvas, screenTop: bezel, screenHeight };
+}
+
+// The onboarding image: the mockup as WebP.
+async function frame(input: string, output: string, spec: Frame) {
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  await sharp((await mockup(input, spec)).data)
     .webp({ quality: 78, alphaQuality: 90, effort: 6, smartSubsample: true })
     .toFile(output);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Store screenshots: the slide's onboarding text above the framed capture, cut above its tab bar,
+// on the app's background, at the sizes each store asks.
+interface StoreTarget {
+  device: string;
+  width: number;
+  height: number;
+  // Where the tab bar starts, as a share of the capture's height; the iPad and the iPhone Duo
+  // (tabs at the top, on the side) show seven eighths of themselves instead.
+  tabsFrom?: number;
+  path: (locale: string, n: number) => string;
+}
+
+const STORE_TARGETS: StoreTarget[] = [
+  ...(['APP_IPHONE_67', 'APP_IPHONE_65'] as const).map((type) => ({
+    device: 'iphone',
+    ...(type === 'APP_IPHONE_67' ? { width: 1320, height: 2868 } : { width: 1284, height: 2778 }),
+    tabsFrom: 0.91,
+    path: (locale: string, n: number) =>
+      `store/apple/screenshot/${locale}/${type}/screenshot_${n}.jpg`,
+  })),
+  {
+    device: 'ipad',
+    width: 2064,
+    height: 2752,
+    path: (locale, n) =>
+      `store/apple/screenshot/${locale}/APP_IPAD_PRO_3GEN_129/screenshot_${n}.jpg`,
+  },
+  // Its outer display only: the simulator doesn't unfold. App Store Connect's API reference doesn't
+  // list this display type yet, so store.config.ts leaves it out until it does.
+  {
+    device: 'iphone-duo',
+    width: 1398,
+    height: 2034,
+    path: (locale, n) => `store/apple/screenshot/${locale}/APP_IPHONE_DUO/screenshot_${n}.jpg`,
+  },
+  {
+    device: 'phone',
+    width: 1080,
+    height: 1920,
+    tabsFrom: 0.885,
+    path: (locale, n) => `store/google/${locale}/images/phoneScreenshots/${n}_${locale}.jpg`,
+  },
+];
+
+const hslToHex = (hsl: string) => {
+  const [h, s, l] = (hsl.match(/[\d.]+/g) ?? []).map(Number);
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const value = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(value * 255)
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${channel(0)}${channel(8)}${channel(4)}`;
+};
+const BACKGROUND = hslToHex(Colors.dark.background);
+const FOREGROUND = hslToHex(Colors.dark.foreground);
+
+// Wraps on an average glyph width into as few lines as fit, cut where the longest line is
+// shortest, so no word is left alone on the last one.
+function wrap(text: string, maxChars: number): string[] {
+  const words = text.split(' ');
+  const best = (from: number, count: number): string[] => {
+    if (count === 1) return [words.slice(from).join(' ')];
+    let choice: { lines: string[]; longest: number } | undefined;
+    for (let to = from + 1; to <= words.length - count + 1; to++) {
+      const lines = [words.slice(from, to).join(' '), ...best(to, count - 1)];
+      const longest = Math.max(...lines.map((line) => line.length));
+      if (!choice || longest < choice.longest) choice = { lines, longest };
+    }
+    return choice?.lines ?? [];
+  };
+  for (let count = 1; count < words.length; count++) {
+    const lines = best(0, count);
+    if (Math.max(...lines.map((line) => line.length)) <= maxChars) return lines;
+  }
+  return words;
+}
+
+function captionLayout(target: StoreTarget, caption: string) {
+  const fontSize = Math.round(Math.min(target.width * 0.068, target.height * 0.042));
+  const margin = Math.round(target.width * 0.08);
+  return {
+    fontSize,
+    lineHeight: Math.round(fontSize * 1.16),
+    lines: wrap(caption, Math.floor((target.width - 2 * margin) / (fontSize * 0.5))),
+  };
+}
+
+let captionBinary: Promise<string> | undefined;
+const captionRenderer = () =>
+  (captionBinary ??= (async () => {
+    const binary = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'showcase-')), 'caption');
+    await $`swiftc -O ${path.join(MOBILE, 'scripts/showcase-caption.swift')} -o ${binary}`.quiet();
+    return binary;
+  })());
+
+async function renderCaption(width: number, layout: ReturnType<typeof captionLayout>) {
+  const binary = await captionRenderer();
+  const out = `${binary}-${process.hrtime.bigint()}.png`;
+  await $`${binary} ${out} ${width} ${layout.fontSize} ${layout.lineHeight} ${FOREGROUND} ${layout.lines}`.quiet();
+  const png = fs.readFileSync(out);
+  fs.rmSync(out);
+  return png;
+}
+
+// `reservedLines`: the most any caption of the set takes, so that the devices of a store's
+// screenshots all sit at the same place and size.
+async function storeScreenshot(
+  capture: string,
+  spec: Frame,
+  caption: string,
+  target: StoreTarget,
+  reservedLines: number,
+  output: string,
+) {
+  const { width, height } = target;
+  const layout = captionLayout(target, caption);
+  const textBottom =
+    Math.round(height * 0.06) +
+    layout.fontSize +
+    (reservedLines - 1) * layout.lineHeight +
+    Math.round(height * 0.04);
+  // A phone shrinks if its screen down to the tab bar doesn't fit under the caption.
+  const cut = (device: { screenTop: number; screenHeight: number }) =>
+    target.tabsFrom
+      ? Math.round(device.screenTop + device.screenHeight * target.tabsFrom)
+      : undefined;
+  let device = await mockup(capture, spec, Math.round(width * (target.tabsFrom ? 0.9 : 0.86)));
+  const fullCut = cut(device);
+  if (fullCut && fullCut > height - textBottom)
+    device = await mockup(
+      capture,
+      spec,
+      Math.floor((device.width * (height - textBottom)) / fullCut),
+    );
+  const shown = cut(device) ?? Math.round((device.height * 7) / 8);
+  const deviceTop = Math.max(textBottom, height - shown);
+  const visible = Math.min(device.height, height - deviceTop);
+  const deviceImage = await sharp(device.data)
+    .extract({ left: 0, top: 0, width: device.width, height: visible })
+    .toBuffer();
+
+  // The caption sits halfway between the top edge and the device.
+  const captionPng = await renderCaption(width, layout);
+  const { height: captionHeight = 0 } = await sharp(captionPng).metadata();
+  const textTop = Math.max(0, Math.round((deviceTop - captionHeight) / 2));
+
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  await sharp({ create: { width, height, channels: 3, background: BACKGROUND } })
+    .composite([
+      { input: captionPng, left: 0, top: textTop },
+      { input: deviceImage, left: Math.round((width - device.width) / 2), top: deviceTop },
+    ])
+    // The stores take JPEG or PNG only. Full-resolution colour keeps the captions sharp.
+    .jpeg({ quality: 85, mozjpeg: true, chromaSubsampling: '4:4:4' })
+    .toFile(output);
+}
+
+// The onboarding texts of the API (apps/api/src/assets/i18n/<locale>/onboarding.json).
+const onboardingTexts = (locale: string): Record<string, string> =>
+  JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'apps/api/src/assets/i18n', locale, 'onboarding.json'), 'utf8'),
+  );
+
+async function composeStore(captures: Capture[]) {
+  for (const locale of STORE_LOCALES) {
+    const texts = onboardingTexts(locale);
+    const captions = SLIDES.map((slide) => texts[slide.replaceAll('-', '_')]);
+    for (const target of STORE_TARGETS) {
+      const capture = captures.find((c) => c.locale === locale && c.device === target.device);
+      if (!capture) continue;
+      const dir = path.dirname(path.join(MOBILE, target.path(locale, 1)));
+      fs.rmSync(dir, { recursive: true, force: true });
+      const reservedLines = Math.max(
+        ...captions.map((caption) => captionLayout(target, caption).lines.length),
+      );
+      for (const [i, slide] of SLIDES.entries()) {
+        await storeScreenshot(
+          path.join(capture.dir, `${slide}.png`),
+          capture.frame,
+          captions[i],
+          target,
+          reservedLines,
+          path.join(MOBILE, target.path(locale, i + 1)),
+        );
+      }
+      log(`Laid out ${path.relative(ROOT, dir)}`);
+    }
+  }
 }
 
 // The next sign-in code of an email, from the verification table (emailOTP stores it in plain
@@ -587,42 +840,68 @@ async function serveOtp() {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The signed-in app speaks its account's language, not the device's.
+async function setAccountLanguage(locale: string) {
+  const db = new Client({ connectionString: process.env['DATABASE_URL'] });
+  await db.connect();
+  try {
+    await db.query('UPDATE auth."user" SET language = $1 WHERE email = $2', [
+      locale,
+      'alex@example.com',
+    ]);
+  } finally {
+    await db.end();
+  }
+}
+
 async function main() {
   const started = Date.now();
   fs.mkdirSync(OUTPUT, { recursive: true });
   const { api, ports } = await startApi();
   const stopOtp = await serveOtp();
+  const captures: Capture[] = [];
   try {
-    // Every platform runs to its end, so that one failing leaves no capture running behind.
-    const results = await Promise.allSettled([
-      platforms.includes('ios') ? captureIos(path.join(OUTPUT, 'ios')) : Promise.resolve([]),
-      platforms.includes('android')
-        ? captureAndroid(path.join(OUTPUT, 'android'), ports)
-        : Promise.resolve([]),
-    ]);
-    const failures = results.flatMap((r) => (r.status === 'rejected' ? [r.reason] : []));
-    if (failures.length > 0)
-      throw failures.length === 1
-        ? failures[0]
-        : new Error(failures.map((f) => (f instanceof Error ? f.message : String(f))).join('\n'));
-    const captures = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
-
-    const target = path.join(ROOT, 'libs/assets/static/onboarding', version, LOCALE);
+    for (const locale of locales) {
+      await setAccountLanguage(locale);
+      const dir = path.join(OUTPUT, locale);
+      // Every platform runs to its end, so that one failing leaves no capture running behind.
+      const results = await Promise.allSettled([
+        platforms.includes('ios') ? captureIos(path.join(dir, 'ios'), locale) : [],
+        platforms.includes('android')
+          ? captureAndroid(path.join(dir, 'android'), ports, locale)
+          : [],
+      ]);
+      const failures = results.flatMap((r) => (r.status === 'rejected' ? [r.reason] : []));
+      if (failures.length > 0)
+        throw failures.length === 1
+          ? failures[0]
+          : new Error(failures.map((f) => (f instanceof Error ? f.message : String(f))).join('\n'));
+      captures.push(...results.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])));
+    }
     for (const capture of captures) {
       for (const slide of SLIDES) {
-        const input = path.join(capture.dir, `${slide}.png`);
-        if (!fs.existsSync(input))
+        if (!fs.existsSync(path.join(capture.dir, `${slide}.png`)))
           throw new Error(`No ${slide} capture on ${capture.platform} ${capture.device}.`);
-        await frame(
-          input,
-          path.join(target, capture.platform, capture.device, `${slide}-dark.webp`),
-          capture.frame,
-        );
       }
-      log(`Framed ${capture.platform}/${capture.device}`);
     }
-    log(`Done in ${Math.round((Date.now() - started) / 1000)} s: ${path.relative(ROOT, target)}`);
+
+    if (version) {
+      const target = path.join(ROOT, 'libs/assets/static/onboarding', version, ONBOARDING_LOCALE);
+      for (const capture of captures.filter((c) => c.locale === ONBOARDING_LOCALE)) {
+        for (const slide of SLIDES) {
+          await frame(
+            path.join(capture.dir, `${slide}.png`),
+            path.join(target, capture.platform, capture.device, `${slide}-dark.webp`),
+            capture.frame,
+          );
+        }
+        log(`Framed ${capture.platform}/${capture.device}`);
+      }
+    }
+    if (values.store) await composeStore(captures);
+    log(`Done in ${Math.round((Date.now() - started) / 1000)} s`);
   } finally {
+    await setAccountLanguage(ONBOARDING_LOCALE).catch(() => undefined);
     await stopOtp();
     stopProcessGroup(api);
   }

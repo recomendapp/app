@@ -57,11 +57,19 @@ const releaseNotes = (locale: Locale) => {
   ).trim();
 };
 
-const screenshots = (displayType: ScreenshotDisplayType, count: number) =>
-  Array.from(
-    { length: count },
-    (_, i) => `store/apple/screenshot/en-US/${displayType}/screenshot_${i + 1}.png`,
-  );
+// Laid out by `bun showcase capture --store` (apps/mobile/scripts/showcase-capture.ts).
+const screenshots = (locale: Locale): LocalizedInfo['screenshots'] => {
+  const of = (displayType: ScreenshotDisplayType) =>
+    Array.from(
+      { length: 6 },
+      (_, i) => `store/apple/screenshot/${locale}/${displayType}/screenshot_${i + 1}.jpg`,
+    );
+  return {
+    APP_IPHONE_67: of('APP_IPHONE_67'),
+    APP_IPHONE_65: of('APP_IPHONE_65'),
+    APP_IPAD_PRO_3GEN_129: of('APP_IPAD_PRO_3GEN_129'),
+  };
+};
 
 // An unset GitHub secret is an empty string: `undefined` leaves the field out of the request,
 // so App Store Connect keeps its current value instead of clearing it.
@@ -123,11 +131,7 @@ const config: StoreConfig = {
         marketingUrl: 'https://recomend.app',
         supportUrl: 'https://help.recomend.app',
         privacyPolicyUrl: 'https://recomend.app/legal/privacy-policy',
-        screenshots: {
-          APP_IPHONE_67: screenshots('APP_IPHONE_67', 6),
-          APP_IPHONE_65: screenshots('APP_IPHONE_65', 6),
-          APP_IPAD_PRO_3GEN_129: screenshots('APP_IPAD_PRO_3GEN_129', 6),
-        },
+        screenshots: screenshots('en-US'),
       },
       'fr-FR': {
         // Non-breaking spaces (U+00A0) before ? ! : as French typography wants: keep them.
@@ -174,6 +178,7 @@ const config: StoreConfig = {
         marketingUrl: 'https://recomend.app/fr-FR',
         supportUrl: 'https://help.recomend.app/fr',
         privacyPolicyUrl: 'https://recomend.app/fr-FR/legal/privacy-policy',
+        screenshots: screenshots('fr-FR'),
       },
     },
     advisory: {

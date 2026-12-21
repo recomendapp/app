@@ -7,7 +7,7 @@
 //   seed     seeds the showcase again from libs/db/showcase
 //   reset    deletes the showcase's data, then `up`
 //   extract  refreshes libs/db/showcase/tmdb from SHOWCASE_SOURCE_URL (read-only)
-//   capture  takes the onboarding screenshots (apps/mobile/scripts/showcase-capture.ts)
+//   capture  takes the onboarding and store screenshots (apps/mobile/scripts/showcase-capture.ts)
 import fs from 'node:fs';
 import path from 'node:path';
 import { $ } from 'bun';

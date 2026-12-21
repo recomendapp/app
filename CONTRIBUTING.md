@@ -231,6 +231,21 @@ frames each screenshot into a WebP mockup. Take the version from Release Please'
 merge the new folder in its own pull request before it, like the release notes. Never delete a
 folder an installed version may still fall back to.
 
+### Store screenshots
+
+```sh
+bun showcase capture --store [--platform ios|android] [--build]
+```
+
+Captures the same screens on the iPhone, iPad, iPhone Duo (outer display) and Android phone, in English then French (the account
+and the device switch language), and lays each out under its onboarding text
+(`apps/api/src/assets/i18n/<locale>/onboarding.json`), on the app's dark background, at the sizes
+the stores ask: `apps/mobile/store/apple/screenshot/<locale>/` and
+`apps/mobile/store/google/<locale>/images/phoneScreenshots/`. The captions use the system font,
+rendered by `apps/mobile/scripts/showcase-caption.swift` (macOS only). `--version` and `--store`
+combine into a single run. The iPhone Duo set (`APP_IPHONE_DUO`) stays out of `store.config.ts`
+until App Store Connect's API reference lists that display type.
+
 ## License of contributions
 
 By submitting a pull request, you agree that your contribution is licensed under the project's [AGPL-3.0-or-later](./LICENSE) license.
