@@ -33,6 +33,7 @@ export interface InputOTPProps {
   /** Fired once, on the transition to a full code. */
   onComplete?: (value: string) => void;
   disabled?: boolean;
+  autoFocus?: boolean;
   accessibilityLabel?: string;
 }
 
@@ -42,6 +43,7 @@ export const InputOTP = ({
   onChange,
   onComplete,
   disabled = false,
+  autoFocus = false,
   accessibilityLabel,
 }: InputOTPProps) => {
   const t = useTranslations();
@@ -50,6 +52,15 @@ export const InputOTP = ({
   const [focused, setFocused] = useState(false);
   const reducedMotion = useReducedMotion();
   const progress = useSharedValue(0);
+
+  // Not the native autoFocus: it fires in the same commit that unmounts the field focused before,
+  // whose blur then closes the keyboard, and while the field may still be disabled, which Android
+  // refuses to focus. One frame after it becomes editable, it keeps the keyboard.
+  useEffect(() => {
+    if (!autoFocus || disabled) return;
+    const frame = requestAnimationFrame(() => inputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [autoFocus, disabled]);
 
   useEffect(() => {
     const filled = value.length / length;

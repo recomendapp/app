@@ -1,12 +1,13 @@
 // A local stack of fictional data for store and onboarding screenshots, in place of the dev stack:
 // same docker-compose.yaml, ports and credentials, but its own project and data (tmp/showcase).
 //
-// Usage: bun showcase <up|down|seed|reset|extract>
+// Usage: bun showcase <up|down|seed|reset|extract|capture>
 //   up       stops the dev stack, starts the showcase, migrates and seeds it
 //   down     stops the showcase and starts the dev stack again, its data untouched
 //   seed     seeds the showcase again from libs/db/showcase
 //   reset    deletes the showcase's data, then `up`
 //   extract  refreshes libs/db/showcase/tmdb from SHOWCASE_SOURCE_URL (read-only)
+//   capture  takes the onboarding screenshots (apps/mobile/scripts/showcase-capture.ts)
 import fs from 'node:fs';
 import path from 'node:path';
 import { $ } from 'bun';
@@ -96,6 +97,9 @@ const commands: Record<string, () => Promise<void>> = {
   reset,
   extract: async () => {
     await $`bun libs/db/scripts/showcase/extract.ts`;
+  },
+  capture: async () => {
+    await $`bun apps/mobile/scripts/showcase-capture.ts ${process.argv.slice(3)}`;
   },
 };
 

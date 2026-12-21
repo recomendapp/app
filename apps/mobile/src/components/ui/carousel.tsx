@@ -20,6 +20,8 @@ import { useTheme } from '../../providers/ThemeProvider';
 import tw from '../../lib/tw';
 
 const AUTO_PLAY_INTERVAL = 6000;
+// Screenshot builds hold every carousel on its first slide (apps/mobile/scripts/showcase-capture.ts).
+const AUTO_PLAY_DEFAULT = process.env.EXPO_PUBLIC_DISABLE_AUTO_PLAY !== 'true';
 // A tap on a dot is a direct action and stays quick. The autoplay crossfade is
 // ambient -- nobody is waiting on it -- so it gets to be slow and soft, which
 // is why it is allowed past the 300ms that applies to UI the user is waiting for.
@@ -85,7 +87,7 @@ export function Carousel<T>({
   renderItem,
   height,
   width: widthProp,
-  autoPlay = true,
+  autoPlay = AUTO_PLAY_DEFAULT,
   autoPlayInterval = AUTO_PLAY_INTERVAL,
   autoPlayTransitionDuration = AUTO_PLAY_TRANSITION_DURATION,
   transitionDuration = TRANSITION_DURATION,
