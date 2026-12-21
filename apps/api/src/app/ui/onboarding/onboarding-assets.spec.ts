@@ -102,10 +102,12 @@ describe('resolveOnboarding', () => {
     ).toBeNull();
   });
 
-  it('returns nothing for a version older than every folder', () => {
-    expect(
-      resolveOnboarding({ ...request, version: '1.0.0' }, set('1.19.0', 'en-US', 'ios', 'iphone')),
-    ).toBeNull();
+  it('takes the oldest version for an app older than every folder', () => {
+    const paths = [
+      ...set('1.19.0', 'en-US', 'ios', 'iphone'),
+      ...set('1.21.0', 'en-US', 'ios', 'iphone'),
+    ];
+    expect(resolveOnboarding({ ...request, version: '1.0.0' }, paths)?.version).toBe('1.19.0');
   });
 
   it('keeps both themes of a slide', () => {

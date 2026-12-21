@@ -36,9 +36,14 @@ const OnboardingScreen = () => {
   const { data = [], isPending, isError } = useOnboardingData();
   const isUnavailable = isError || (!isPending && data.length === 0);
 
-  // Offline, or nothing to show for this version: the tour waits for the next launch.
+  // Offline, or nothing to show for this version: the tour waits for the next launch. Opened from
+  // settings or the sign-in screen, it hands the reader back to where they were.
   useEffect(() => {
     if (!isUnavailable) return;
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
     deferOnboarding();
     router.replace('/');
     if (!user) router.push('/auth');

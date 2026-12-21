@@ -1,6 +1,8 @@
 // Picks the onboarding images for an app, from libs/assets/static/onboarding/:
 //   <version>/<locale>/<platform>/<device>/<slide>-<theme>.webp
-// The highest version up to the app's wins, as a whole folder: never a mix of two versions.
+// The highest version up to the app's wins, as a whole folder: never a mix of two versions. An app
+// older than every folder takes the oldest: only a development build, still on the last release's
+// version, asks for one, as older releases never call this route.
 // Within it, the device falls back towards its platform's base device, then the locale to en-US.
 
 export const ONBOARDING_SLIDES = [
@@ -99,10 +101,11 @@ function resolveForPlatform(
     images.set(file, { ...images.get(file), [theme]: assetPath });
   }
 
-  const versions = [...folders.keys()]
+  const all = [...folders.keys()]
     .map((version) => ({ version, parsed: parseVersion(version) as Version }))
-    .filter(({ parsed }) => compareVersions(parsed, requested) <= 0)
     .sort((a, b) => compareVersions(b.parsed, a.parsed));
+  const upToApp = all.filter(({ parsed }) => compareVersions(parsed, requested) <= 0);
+  const versions = upToApp.length ? upToApp : all.slice(-1);
 
   const devices = deviceChain(request.platform, request.device);
   const locales = [...new Set([request.locale, DEFAULT_ONBOARDING_LOCALE])];
