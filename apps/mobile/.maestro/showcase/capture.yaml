@@ -1,0 +1,78 @@
+# The onboarding screenshots, signed in as Alex (sign-in.yaml runs first). Run by
+# apps/mobile/scripts/showcase-capture.ts, which collects the screenshots.
+#
+# Shortest paths only: every screen opened by deep link (the seed's ids are fixed), the share sheet
+# being the one screen two taps away. Links shared by several tabs name the group of the tab to
+# show selected: (search), (collection), (feed). The capture build starts past the onboarding tour
+# (EXPO_PUBLIC_SKIP_ONBOARDING).
+appId: com.recomend.app
+env:
+  FILM: '157336' # Interstellar, rated and reviewed by Alex
+  PLAYLIST: '101' # Mind-bending
+---
+# Started cold on the home's own tab (a plain launch selects another tab). The capture build holds
+# the carousel on its first slide (EXPO_PUBLIC_DISABLE_AUTO_PLAY).
+- stopApp
+- openLink: recomend://(home)
+- extendedWaitUntil:
+    visible: '.*Most recommended.*'
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: home
+
+# Alex's log of the film, as a sheet over its page.
+- openLink: recomend://(search)/film/${FILM}
+- extendedWaitUntil:
+    visible: Christopher Nolan
+    timeout: 20000
+- openLink: recomend://film/${FILM}/log
+- extendedWaitUntil:
+    visible: '.*Watched dates.*'
+    timeout: 20000
+# The rating picker lays its values out after the sheet opens.
+- extendedWaitUntil:
+    visible: '9'
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: tracking
+
+- openLink: recomend://(collection)/collection/my-recos
+- extendedWaitUntil:
+    visible: My recos
+    timeout: 20000
+# As a list: a few recos leave a grid mostly empty. The view sits in the header menu on iOS, in the
+# toolbar on Android.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: Menu
+- tapOn: Grid
+- waitForAnimationToEnd
+- takeScreenshot: recos
+
+- openLink: recomend://playlist/${PLAYLIST}
+- extendedWaitUntil:
+    visible: Mind-bending
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: playlists
+
+- openLink: recomend://(feed)/feed
+- extendedWaitUntil:
+    visible: '.*maya.*'
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: feed
+
+- openLink: recomend://(search)/film/${FILM}
+- extendedWaitUntil:
+    visible: Christopher Nolan
+    timeout: 20000
+- tapOn: Menu
+- tapOn: Share
+- extendedWaitUntil:
+    visible: WhatsApp
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: social-sharing

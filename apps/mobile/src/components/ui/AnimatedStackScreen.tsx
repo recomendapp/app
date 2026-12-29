@@ -8,6 +8,8 @@ import { HeaderTitle, HeaderTitleProps } from 'expo-router/react-navigation';
 import { useTheme } from '../../providers/ThemeProvider';
 import { LinearGradient } from 'expo-linear-gradient';
 import Color from 'color';
+import { useTranslations } from 'use-intl';
+import { upperFirst } from 'lodash';
 
 export interface AnimatedStackScreenProps extends React.ComponentProps<typeof Stack.Screen> {
   scrollY: SharedValue<number>;
@@ -118,11 +120,19 @@ const AnimatedStackScreen = forwardRef<
     );
 
     // Renders
+    const t = useTranslations();
+    const menuLabel = upperFirst(t('common.messages.menu'));
     const renderHeaderRight = useCallback(
       () => (
-        <Button variant="ghost" size="icon" icon={Icons.EllipsisVertical} onPress={onMenuPress} />
+        <Button
+          variant="ghost"
+          size="icon"
+          icon={Icons.EllipsisVertical}
+          onPress={onMenuPress}
+          accessibilityLabel={menuLabel}
+        />
       ),
-      [onMenuPress],
+      [onMenuPress, menuLabel],
     );
 
     const renderHeaderBackground = useCallback(

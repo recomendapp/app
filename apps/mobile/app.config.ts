@@ -66,6 +66,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       tinted: './src/assets/images/app/icons/icon-tinted.png',
     },
     infoPlist: {
+      // Screenshot builds are development builds under the store name, which iPadOS shows in its
+      // status bar (apps/mobile/scripts/showcase-capture.ts).
+      ...(process.env.SHOWCASE_BUILD === 'true' && { CFBundleDisplayName: 'Recomend' }),
       ITSAppUsesNonExemptEncryption: false,
       // UIDesignRequiresCompatibility: true, // Disable iOS 26 Liquid Glass effect
       NSLocationWhenInUseUsageDescription:
@@ -127,6 +130,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         },
         android: {
           buildArchs: ['arm64-v8a', 'armeabi-v7a'],
+          // The development variant talks to a local API over plain HTTP, Release builds included.
+          usesCleartextTraffic: IS_DEV,
         },
       },
     ],
