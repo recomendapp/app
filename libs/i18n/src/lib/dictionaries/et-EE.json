@@ -566,28 +566,6 @@
         "description": "oih, seda lehte pole olemas..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "jälgimine",
-        "description": "Avasta, hinda ja jaga oma lemmikfilme ja -sarju."
-      },
-      "recos": {
-        "label": "recod",
-        "description": "Saada ja võta vastu sõprade recosid. Kõik ühes kohas."
-      },
-      "playlists": {
-        "label": "esitusloendid",
-        "description": "Korralda, jaga ja koosta esitusloendeid koos."
-      },
-      "feed": {
-        "label": "voog",
-        "description": "Jälgi sõpru, et näha, mida nad vaatavad, millele meeldivaks märgivad ja mida hindavad."
-      },
-      "social_sharing": {
-        "label": "jagamine sotsiaalmeedias",
-        "description": "Jaga kõike, mida armastad, Instagramis või teistes võrgustikes."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
@@ -964,6 +942,9 @@
             "dark": "Tume"
           }
         }
+      },
+      "onboarding": {
+        "label": "vaata tutvustust uuesti"
       },
       "subscription": {
         "label": "Tellimus",

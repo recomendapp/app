@@ -566,28 +566,6 @@
         "description": "ups, ta stran ne obstaja..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "sledenje",
-        "description": "Odkrivaj, ocenjuj in deli svoje najljubše filme in serije."
-      },
-      "recos": {
-        "label": "reco",
-        "description": "Pošiljaj in prejemaj reco od prijateljev. Vse na enem mestu."
-      },
-      "playlists": {
-        "label": "seznami",
-        "description": "Urejaj, deli in skupaj gradite sezname."
-      },
-      "feed": {
-        "label": "vir",
-        "description": "Spremljaj prijatelje in glej, kaj gledajo, všečkajo in ocenjujejo."
-      },
-      "social_sharing": {
-        "label": "deljenje na omrežjih",
-        "description": "Deli vse, kar imaš rad, na Instagramu ali drugih omrežjih."
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
@@ -964,6 +942,9 @@
             "dark": "Temna"
           }
         }
+      },
+      "onboarding": {
+        "label": "ponovno si oglej uvod"
       },
       "subscription": {
         "label": "Naročnina",

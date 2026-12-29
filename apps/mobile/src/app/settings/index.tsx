@@ -159,6 +159,11 @@ const SettingsScreen = () => {
         icon: Icons.Eye,
       },
       {
+        label: upperFirst(t('pages.settings.onboarding.label')),
+        route: '/onboarding',
+        icon: Icons.onboarding,
+      },
+      {
         label: upperFirst(t('common.messages.terms_of_use')),
         route: '/legal/terms-of-use',
         icon: Icons.TermsOfUse,

@@ -566,28 +566,6 @@
         "description": "おっと、このページは存在しません..."
       }
     },
-    "onboarding": {
-      "tracking": {
-        "label": "記録",
-        "description": "お気に入りの映画やシリーズを見つけて、評価して、シェアしよう。"
-      },
-      "recos": {
-        "label": "reco",
-        "description": "友達のrecoを送ったり受け取ったり。すべてひとつの場所で。"
-      },
-      "playlists": {
-        "label": "プレイリスト",
-        "description": "整理して、シェアして、みんなで一緒に作ろう。"
-      },
-      "feed": {
-        "label": "フィード",
-        "description": "友達をフォローすれば、何を観て、何にいいねして、何を書いたかがわかります。"
-      },
-      "social_sharing": {
-        "label": "SNSでシェア",
-        "description": "好きなものをInstagramやほかのSNSでシェアしよう。"
-      }
-    },
     "showcase": {
       "features": {
         "tracking": {
@@ -964,6 +942,9 @@
             "dark": "ダーク"
           }
         }
+      },
+      "onboarding": {
+        "label": "紹介をもう一度見る"
       },
       "subscription": {
         "label": "サブスクリプション",
