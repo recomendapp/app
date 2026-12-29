@@ -43,3 +43,5 @@ cache/
 *.ico
 *.webp
 *.gif
+
+libs/db/showcase/tmdb/
