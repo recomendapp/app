@@ -32,10 +32,7 @@ this file is what an agent needs before touching the code. Each area adds its ow
   traps; the rationale goes in the commit or pull request.
 - **Secrets**: never commit one, the repository is public. CI reads them from `INFISICAL_*` secrets;
   local values live in untracked `.env.local` files.
-- **Git**: commit, push or open a pull request only when asked. Pull request titles follow
-  Conventional Commits, and the type is a release decision for the mobile app (`fix` patch, `feat`
-  minor, `!` major, others release nothing): see CONTRIBUTING's Versioning. The squash commit is the
-  pull request's title and body, so keep the body accurate.
+- **Git**: commit, push or open a pull request only when asked. See "Pull requests" below.
 - **Compatibility**: installed mobile builds keep calling the API for months. Never change or remove
   what an existing route returns; add a new route or field instead.
 - **Translations** (`libs/i18n/src/lib/dictionaries/<locale>.json`): `en-US` is the reference and
@@ -43,3 +40,28 @@ this file is what an agent needs before touching the code. Each area adds its ow
   written by hand; only French dictionaries may branch on `{gender, select}`, with the noun gender
   hard-coded at the call site.
 - **Production** is deployed through a separate GitOps repository: never change it from here.
+
+## Pull requests
+
+The squash commit is the pull request: its title becomes the subject on `main`, its description the
+body. Both are permanent once merged.
+
+- **Title**: Conventional Commits, `type(scope): what it does`, lower case and imperative, saying
+  what changes for the user or the code, not how:
+  `fix(mobile): give the share sheet a margin on iPad`. The type is a release decision for the
+  mobile app (`fix` patch, `feat` minor, `!` major, others release nothing): see CONTRIBUTING's
+  Versioning. The scope is free, usually the app or lib (`mobile`, `api`, `web`, `db`), or none
+  when it spans several.
+- **Body**: the sections of `.github/pull_request_template.md`, which `gh pr create --body` or
+  `--fill` skips: write them yourself.
+  - **Summary**: what changes and why, in bullets; the trade-offs and what is left out.
+  - **Release**: for `apps/mobile`, whether it ships as an OTA update or a native build and why;
+    for the API, what old builds still get.
+  - **Test plan**: checkboxes, ticked only for what was actually run.
+  - `Closes #<issue>` when one exists.
+- **Keep it true**: after a rebase, a squash or a scope change, update the title and body before the
+  merge. A body that describes an earlier state ends up on `main` as is.
+- **One change per pull request**. A stack of dependent pull requests goes through `gh stack`, so
+  each one gets CI.
+- **Labels**: the `area: *` labels are set from the paths by `.github/labeler.yml`; don't add type
+  labels, the title carries the type.

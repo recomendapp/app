@@ -1,0 +1,24 @@
+name: PR Labeler
+
+# Labels each pull request with the areas it touches (.github/labeler.yml).
+#
+# `pull_request`, not `pull_request_target`, which GitHub blocks on public repositories: a pull
+# request from a fork gets a read-only token, so it stays unlabelled.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    name: 🏷️ Label
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@v7
+        with:
+          sync-labels: true
