@@ -4,41 +4,51 @@
 # Shortest paths only: every screen opened by deep link (the seed's ids are fixed), the share sheet
 # being the one screen two taps away. Links shared by several tabs name the group of the tab to
 # show selected: (search), (collection), (feed). The capture build starts past the onboarding tour
-# (EXPO_PUBLIC_SKIP_ONBOARDING).
+# (EXPO_PUBLIC_SKIP_ONBOARDING). Texts match the English and French apps (store screenshots).
 appId: com.recomend.app
 env:
   FILM: '157336' # Interstellar, rated and reviewed by Alex
   PLAYLIST: '101' # Mind-bending
+  SHARED_FILM: '1339713' # Obsession: Interstellar already shows in the tracking slide
 ---
 # Started cold on the home's own tab (a plain launch selects another tab). The capture build holds
 # the carousel on its first slide (EXPO_PUBLIC_DISABLE_AUTO_PLAY).
 - stopApp
 - openLink: recomend://(home)
 - extendedWaitUntil:
-    visible: '.*Most recommended.*'
+    visible: '.*(Most recommended|plus recommandé).*'
     timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: home
 
-# Alex's log of the film, as a sheet over its page.
+# Alex's log of the film, as a sheet over its page. Its rating picker lays its values out after
+# the sheet opens, and sometimes never does: the sheet is closed and opened again.
 - openLink: recomend://(search)/film/${FILM}
 - extendedWaitUntil:
     visible: Christopher Nolan
     timeout: 20000
-- openLink: recomend://film/${FILM}/log
-- extendedWaitUntil:
-    visible: '.*Watched dates.*'
-    timeout: 20000
-# The rating picker lays its values out after the sheet opens.
-- extendedWaitUntil:
-    visible: '9'
-    timeout: 10000
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            visible: '(Close|Fermer)'
+          commands:
+            - tapOn: '(Close|Fermer)'
+            - waitForAnimationToEnd
+      - openLink: recomend://film/${FILM}/log
+      - extendedWaitUntil:
+          visible: '.*(Watched dates|Dates de visionnage).*'
+          timeout: 20000
+      - extendedWaitUntil:
+          visible: '9'
+          timeout: 10000
 - waitForAnimationToEnd
 - takeScreenshot: tracking
 
 - openLink: recomend://(collection)/collection/my-recos
 - extendedWaitUntil:
-    visible: My recos
+    visible: '(My recos|Mes recos)'
     timeout: 20000
 # As a list: a few recos leave a grid mostly empty. The view sits in the header menu on iOS, in the
 # toolbar on Android.
@@ -47,7 +57,7 @@ env:
       platform: iOS
     commands:
       - tapOn: Menu
-- tapOn: Grid
+- tapOn: '(Grid|Grille)'
 - waitForAnimationToEnd
 - takeScreenshot: recos
 
@@ -65,12 +75,12 @@ env:
 - waitForAnimationToEnd
 - takeScreenshot: feed
 
-- openLink: recomend://(search)/film/${FILM}
+- openLink: recomend://(search)/film/${SHARED_FILM}
 - extendedWaitUntil:
-    visible: Christopher Nolan
+    visible: Curry Barker
     timeout: 20000
 - tapOn: Menu
-- tapOn: Share
+- tapOn: '(Share|Partager)'
 - extendedWaitUntil:
     visible: WhatsApp
     timeout: 10000

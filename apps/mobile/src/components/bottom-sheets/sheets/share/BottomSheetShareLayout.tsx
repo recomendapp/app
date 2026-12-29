@@ -24,6 +24,7 @@ import { File, Directory, Paths } from 'expo-file-system';
 import { FlashList } from '@shopify/flash-list';
 import { logger } from '../../../../logger';
 import { Href, Link } from 'expo-router';
+import { isIpad } from '../../../../platform/detection';
 
 const SHARE_DIRECTORY = new Directory(Paths.cache, 'share_temp');
 
@@ -265,7 +266,12 @@ const BottomSheetShareLayout = forwardRef<
     >
       <ScrollView
         bounces={false}
-        contentContainerStyle={{ gap: theme.spaces.md, paddingTop: theme.spaces.md * 2 }}
+        contentContainerStyle={{
+          gap: theme.spaces.md,
+          paddingTop: theme.spaces.md * 2,
+          // A sheet floating on an iPad leaves its contents on its bottom edge.
+          paddingBottom: isIpad ? theme.spaces.vertical : 0,
+        }}
         nestedScrollEnabled
       >
         <Text variant="title" style={tw`text-center`}>
