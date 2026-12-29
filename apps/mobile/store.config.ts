@@ -9,7 +9,13 @@ type Locale = 'en-US' | 'fr-FR';
 
 type Rating = 'NONE' | 'INFREQUENT_OR_MILD' | 'FREQUENT_OR_INTENSE';
 
-type ScreenshotDisplayType = 'APP_IPHONE_67' | 'APP_IPHONE_65' | 'APP_IPAD_PRO_3GEN_129';
+// APP_IPHONE_DUO is accepted by the API but missing from Apple's reference and from EAS's types: EAS
+// passes the key through as is.
+type ScreenshotDisplayType =
+  | 'APP_IPHONE_67'
+  | 'APP_IPHONE_65'
+  | 'APP_IPHONE_DUO'
+  | 'APP_IPAD_PRO_3GEN_129';
 
 interface LocalizedInfo {
   title: string;
@@ -67,6 +73,7 @@ const screenshots = (locale: Locale): LocalizedInfo['screenshots'] => {
   return {
     APP_IPHONE_67: of('APP_IPHONE_67'),
     APP_IPHONE_65: of('APP_IPHONE_65'),
+    APP_IPHONE_DUO: of('APP_IPHONE_DUO'),
     APP_IPAD_PRO_3GEN_129: of('APP_IPAD_PRO_3GEN_129'),
   };
 };

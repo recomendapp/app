@@ -253,8 +253,8 @@ and the device switch language), and lays each out under its onboarding text
 the stores ask: `apps/mobile/store/apple/screenshot/<locale>/` and
 `apps/mobile/store/google/<locale>/images/phoneScreenshots/`. The captions use the system font,
 rendered by `apps/mobile/scripts/showcase-caption.swift` (macOS only). `--version` and `--store`
-combine into a single run. The iPhone Duo set (`APP_IPHONE_DUO`) stays out of `store.config.ts`
-until App Store Connect's API reference lists that display type.
+combine into a single run. The iPhone Duo set (`APP_IPHONE_DUO`) holds the outer display only: the
+simulator doesn't unfold.
 
 ## License of contributions
 
