@@ -1,5 +1,27 @@
 # mobile
 
+## [1.9.0](https://github.com/recomendapp/app/compare/mobile@v1.8.2...mobile@v1.9.0) (2026-12-30)
+
+
+### Features
+
+* **mobile:** capture the onboarding screenshots from the showcase stack with Maestro ([#141](https://github.com/recomendapp/app/issues/141)) ([192141a](https://github.com/recomendapp/app/commit/192141a8509568c27cdcd362994e19d15946d450))
+* **mobile:** lay out the store screenshots from the showcase captures, in English and French ([#142](https://github.com/recomendapp/app/issues/142)) ([85f4672](https://github.com/recomendapp/app/commit/85f46728890b494951b1f071696f4c123f77a43b))
+* **mobile:** list the iPhone Duo screenshots in the App Store listing ([#144](https://github.com/recomendapp/app/issues/144)) ([11ad77c](https://github.com/recomendapp/app/commit/11ad77cd73b443b2c1e9027f66eb94fb260df4f5))
+* **mobile:** offer the store update from settings ([#122](https://github.com/recomendapp/app/issues/122)) ([5d93ea0](https://github.com/recomendapp/app/commit/5d93ea05ee4f85b099f68a0a89dfa8afe618bc05))
+* **mobile:** rework the onboarding layout and animations ([#125](https://github.com/recomendapp/app/issues/125)) ([a1223b7](https://github.com/recomendapp/app/commit/a1223b7abb8b9a9148ccc2c808ff44d4d7a82017))
+* serve the onboarding tour from the API, by app version and device ([#139](https://github.com/recomendapp/app/issues/139)) ([7b68939](https://github.com/recomendapp/app/commit/7b68939e24986bb487e2df74ab82c9f056cfdc94))
+
+
+### Bug Fixes
+
+* **mobile:** keep the onboarding steps clear of the status bar ([#126](https://github.com/recomendapp/app/issues/126)) ([870e937](https://github.com/recomendapp/app/commit/870e9377a1c2c9d5ce1bb392dfff6ad4763a93fd))
+* **mobile:** make the toast action button respond to taps ([#121](https://github.com/recomendapp/app/issues/121)) ([13d8a11](https://github.com/recomendapp/app/commit/13d8a1112c11cd9ea66ba4b17b40443b06dec914))
+* **mobile:** rewrite the web's links before routing, and translate the not-found screen ([#143](https://github.com/recomendapp/app/issues/143)) ([44ca2cf](https://github.com/recomendapp/app/commit/44ca2cf43d5bac429f11695cf73dc8cbaab7139d))
+* **mobile:** show only the toast for a notification received with the app open ([#146](https://github.com/recomendapp/app/issues/146)) ([c08e74b](https://github.com/recomendapp/app/commit/c08e74b56a8f9dd68e2252e9985439bbe7bf09fc))
+* paginate the film and tv series casting ([#127](https://github.com/recomendapp/app/issues/127)) ([7eed556](https://github.com/recomendapp/app/commit/7eed55638783788f44cde619a7366353ff684c2f))
+* switch React Query first-load checks to isPending ([#129](https://github.com/recomendapp/app/issues/129)) ([6b9c673](https://github.com/recomendapp/app/commit/6b9c673796a9c4953d89ad1ce24b7f33d9dc8d7d))
+
 ## [1.8.2](https://github.com/recomendapp/app/compare/mobile@v1.8.1...mobile@v1.8.2) (2026-12-10)
 
 
