@@ -10,6 +10,17 @@ import { usePushTokenUpdateMutation } from '@libs/query-client';
 import { useTranslations } from 'use-intl';
 import { PushNotificationPayload } from '@libs/api-js';
 
+// Since expo-notifications 58, a notification that arrives in the foreground is shown unless a
+// handler says otherwise: the open app shows its own toast instead.
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: false,
+    shouldShowList: false,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
+});
+
 type NotificationsContextType = {
   permissionStatus: Notifications.PermissionStatus | null;
   pushToken: string | null;
