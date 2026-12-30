@@ -1,0 +1,18 @@
+'area: mobile':
+  - changed-files:
+      - any-glob-to-any-file: apps/mobile/**
+'area: web':
+  - changed-files:
+      - any-glob-to-any-file: apps/web/**
+'area: api':
+  - changed-files:
+      - any-glob-to-any-file: apps/api/**
+'area: workers':
+  - changed-files:
+      - any-glob-to-any-file: [apps/worker/**, apps/notify/**]
+'area: libs':
+  - changed-files:
+      - any-glob-to-any-file: [libs/**, apps/postgres/**]
+'area: ci':
+  - changed-files:
+      - any-glob-to-any-file: .github/**

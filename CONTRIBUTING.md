@@ -14,6 +14,7 @@ Thanks for your interest in contributing! This project is open source under the 
 3. Keep pull requests focused on a single change.
 4. Make sure the project builds and lints locally (`bun run lint`, `bun run test`) before opening the PR.
 5. PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (checked automatically, see `.github/workflows/pr-title.yml`).
+6. Fill in the template's sections (Summary, Release, Test plan): the description becomes the squash commit's body. The labels for the areas you touched are added automatically.
 
 ## Versioning
 
